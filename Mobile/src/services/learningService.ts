@@ -2,6 +2,7 @@ import { useAuth } from '@clerk/expo';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Platform } from 'react-native';
 import { applyPracticalEvent, emptyPracticalState, practicalAchievements, practicalStatistics, type PracticalEvent, type PracticalState } from '../data/practicalProgress';
 import { class9Labs } from '../data/class9Labs';
 import { SINDH_PHYSICS_CHAPTERS, type PhysicsChapter } from '../data/physicsTopics';
@@ -51,9 +52,16 @@ class RequestError extends Error {
 }
 
 export async function learningRequest<T>(path: string, options?: RequestInit): Promise<T> {
-  const base = process.env.EXPO_PUBLIC_LEARNING_API_URL ||
+  let base = process.env.EXPO_PUBLIC_LEARNING_API_URL ||
     process.env.EXPO_PUBLIC_DIAGRAM_MATCH_URL?.replace(/\/api\/[^/]+\/?$/, '');
   if (!base) throw new Error('Learning API URL is missing');
+  // The web preview runs on this computer even when its bundled LAN IP is stale.
+  if (Platform.OS === 'web' && typeof window !== 'undefined' &&
+      ['localhost', '127.0.0.1'].includes(window.location.hostname) &&
+      /^https?:\/\/(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(base)) {
+    const configured = new URL(base);
+    base = `${configured.protocol}//${window.location.hostname}:${configured.port || '5001'}`;
+  }
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8000);
   try {
@@ -277,6 +285,10 @@ export function usePracticalOverview() {
   const statistics = practicalStatistics(states, states.find(state => state.timeZone)?.timeZone);
   return {
     statistics,
+    practicalProgress: class9Labs.map((_, index) => {
+      const state = states[index] ?? emptyPracticalState;
+      return 25 * (Number(state.learned) + Number(state.viewed) + Number(state.calculated) + Number(state.attempts.length > 0));
+    }),
     loaded: Boolean(userId && result?.owner === userId),
     percentage: Math.round(100 * completedSections / (class9Labs.length * 4)),
     completed: states.filter(state => state.learned && state.viewed && state.calculated && state.attempts.length > 0).length,

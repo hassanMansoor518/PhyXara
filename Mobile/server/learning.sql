@@ -28,10 +28,25 @@ CREATE TABLE IF NOT EXISTS practical_events (
   user_id text NOT NULL,
   practical_number smallint NOT NULL CHECK (practical_number BETWEEN 1 AND 16),
   event_id text NOT NULL,
-  kind text NOT NULL CHECK (kind IN ('learn', 'view', 'bookmark', 'quiz')),
+  kind text NOT NULL CHECK (kind IN ('learn', 'view', 'calculation', 'bookmark', 'quiz')),
   payload jsonb NOT NULL,
   occurred_at timestamptz NOT NULL,
   PRIMARY KEY (user_id, event_id)
 );
 CREATE INDEX IF NOT EXISTS practical_events_history_idx
   ON practical_events (user_id, practical_number, occurred_at DESC);
+CREATE TABLE IF NOT EXISTS learning_notification_reads (
+  user_id text NOT NULL,
+  notification_id text NOT NULL,
+  read_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, notification_id)
+);
+CREATE TABLE IF NOT EXISTS learning_notification_dismissals (
+  user_id text NOT NULL,
+  notification_id text NOT NULL,
+  dismissed_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, notification_id)
+);
+ALTER TABLE practical_events DROP CONSTRAINT IF EXISTS practical_events_kind_check;
+ALTER TABLE practical_events ADD CONSTRAINT practical_events_kind_check
+  CHECK (kind IN ('learn', 'view', 'calculation', 'bookmark', 'quiz'));

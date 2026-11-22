@@ -1,3 +1,4 @@
+/* global Buffer */
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
 const { test } = require('node:test');
@@ -45,10 +46,17 @@ test('learning routes require sign-in and preserve the Gemini health endpoint', 
   await once(server, 'listening');
   try {
     const url = 'http://127.0.0.1:' + server.address().port;
-    for (const endpoint of ['/home', '/progress', '/me/preferences']) {
+    for (const endpoint of ['/home', '/progress', '/me/preferences', '/notifications', '/notifications/learning:example-id/read']) {
       const response = await fetch(url + '/api/v1' + endpoint);
       assert.equal(response.status, 401);
     }
+    assert.equal((await fetch(url + '/api/v1/notifications/practical:example-id', { method: 'DELETE' })).status, 401);
+    const preflight = await fetch(url + '/api/v1/notifications/practical:example-id', {
+      method: 'OPTIONS',
+      headers: { Origin: 'http://localhost:8081', 'Access-Control-Request-Method': 'DELETE' },
+    });
+    assert.equal(preflight.status, 204);
+    assert.match(preflight.headers.get('access-control-allow-methods'), /\bDELETE\b/);
     const health = await fetch(url + '/api/health');
     assert.equal(health.status, 200);
   } finally {

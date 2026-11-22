@@ -1,8 +1,8 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { ArrowRight, BookOpen, Box, Calculator, CheckCircle2, ClipboardCheck, Lock, X } from 'lucide-react-native';
-import React, { useEffect, useState } from 'react';
-import { Animated, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import type { PracticalAchievement } from '../../data/practicalProgress';
 import { Floating } from './motion';
 import { ProgressArtwork } from './ProgressArtwork';
@@ -52,7 +52,15 @@ export function AchievementSection({ achievements, loaded, motion, expanded, onE
   const { fontScale } = useWindowDimensions();
   const compact = fontScale > 1.2;
   const [selectedId, setSelectedId] = useState<string>();
+  const continuePending = useRef(false);
   const selected = achievements.find(item => item.id === selectedId);
+  // Android removes a hidden Modal during the render commit; iOS and web
+  // report completion through onDismiss after their exit animation.
+  useEffect(() => {
+    if (Platform.OS !== 'android' || !continuePending.current || selectedId) return;
+    continuePending.current = false;
+    router.push('/library');
+  }, [selectedId]);
   const unlocked = achievements.filter(item => item.unlocked).length;
   const visible = expanded ? achievements : [...achievements].sort((a, b) =>
     Number(b.unlocked) - Number(a.unlocked) || b.progress - a.progress).slice(0, 4);
@@ -108,7 +116,13 @@ export function AchievementSection({ achievements, loaded, motion, expanded, onE
         ))}
       </View>}
 
-      <Modal visible={Boolean(selected) && loaded} transparent animationType={motion ? 'fade' : 'none'} onRequestClose={() => setSelectedId(undefined)}>
+      <Modal visible={Boolean(selected) && loaded} transparent animationType={motion ? 'fade' : 'none'}
+        onRequestClose={() => setSelectedId(undefined)}
+        onDismiss={() => {
+          if (!continuePending.current) return;
+          continuePending.current = false;
+          router.push('/library');
+        }}>
         <View style={styles.scrim}>
           <View accessibilityViewIsModal style={[common.card, styles.modal]}>
             <ScrollView contentContainerStyle={styles.modalContent}>
@@ -123,7 +137,7 @@ export function AchievementSection({ achievements, loaded, motion, expanded, onE
                 <Text style={common.body}>{selected.description}</Text>
                 <Text style={common.label}>{selected.completedCount} / {selected.targetCount} · {selected.unlocked ? 'Earned' : selected.progress + '% completed'}</Text>
                 <AnimatedProgressBar percentage={selected.progress} motion={false} />
-                <Pressable accessibilityRole="button" onPress={() => { setSelectedId(undefined); router.push('/library'); }} style={styles.continue}>
+                <Pressable accessibilityRole="button" onPress={() => { continuePending.current = true; setSelectedId(undefined); }} style={styles.continue}>
                   <Text style={[common.title, styles.white]}>{selected.unlocked ? 'Explore practicals' : 'Continue learning'}</Text>
                 </Pressable>
               </>}

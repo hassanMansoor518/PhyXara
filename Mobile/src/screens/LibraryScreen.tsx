@@ -2,13 +2,13 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppHeader } from '../components/AppHeader';
 import { BottomTabBar } from '../components/BottomTabBar';
 import { class9Labs } from '../data/class9Labs';
 import { ClassBannerAtomSvg } from '../components/illustrations/ClassBannerAtomSvg';
-import { learningRequest, Progress, useLearningData } from '../services/learningService';
+import { learningRequest, Progress, useLearningData, usePracticalOverview } from '../services/learningService';
 import { PhysicsChapter, SINDH_PHYSICS_CHAPTERS } from '../data/physicsTopics';
 
 export const LibraryScreen: React.FC = () => {
@@ -23,6 +23,7 @@ export const LibraryScreen: React.FC = () => {
   ];
 
   const { data } = useLearningData<Progress>('/progress');
+  const overview = usePracticalOverview();
   const [catalog, setCatalog] = useState<{ key: string; topics: PhysicsChapter[] }>();
   const queryKey = selectedClass + ':' + searchQuery;
   useEffect(() => {
@@ -81,14 +82,6 @@ export const LibraryScreen: React.FC = () => {
       <AppHeader
         title="Explore Physics"
         rightIcon="bell"
-        onRightPress={() => Alert.alert('Learning updates',
-          data ? 'You have unlocked ' + data.achievements.filter(item => item.unlocked).length +
-            ' of ' + data.achievements.length + ' badges. View your progress for details.'
-            : 'Open your progress to see learning updates and achievements.',
-          [
-            { text: 'Close', style: 'cancel' },
-            { text: 'View progress', onPress: () => router.push('/progress') },
-          ])}
       />
 
       <ScrollView
@@ -171,6 +164,16 @@ export const LibraryScreen: React.FC = () => {
                     </View>
                     <Text style={styles.poppinsSemiBold} className="text-base text-[#0F172A]" numberOfLines={2}>{lab.title}</Text>
                     <Text style={styles.interRegular} className="text-xs text-[#64748B] mt-0.5" numberOfLines={1}>PDF pp. {lab.pages} • {lab.apparatus}</Text>
+                    <View className="flex-row items-center gap-2 mt-2.5">
+                      <View accessibilityRole="progressbar" accessibilityLabel={'Practical ' + number + ' completion'}
+                        accessibilityValue={overview.loaded ? { min: 0, max: 100, now: overview.practicalProgress[number - 1] } : undefined}
+                        className="flex-1 h-1.5 rounded-full bg-[#EAF1FF] overflow-hidden">
+                        <View style={{ width: (overview.practicalProgress[number - 1] + '%') as `${number}%`, height: '100%', borderRadius: 8, backgroundColor: '#1751F0' }} />
+                      </View>
+                      <Text style={styles.interMedium} className="text-[11px] text-[#1751F0]">
+                        {overview.loaded ? overview.practicalProgress[number - 1] + '%' : '…'}
+                      </Text>
+                    </View>
                   </View>
                   <ChevronRight size={18} color="#94A3B8" />
                 </Pressable>

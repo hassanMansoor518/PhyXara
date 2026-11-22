@@ -53,6 +53,11 @@ async function practicalRoute({ endpoint, method, req, res, send, readBody, getD
     const timestamp = typeof body.occurredAt === 'string' ? Date.parse(body.occurredAt) : NaN;
     const occurredAt = new Date(Number.isFinite(timestamp) ? Math.min(timestamp, Date.now()) : Date.now());
     if (occurredAt.getUTCFullYear() < 2020) return send(res, 400, { error: 'Invalid activity date' });
+    if (db.kind === 'local') {
+      const event = db.savePracticalEvent(user, number, body.eventId, body.kind, payload, occurredAt);
+      if (event.practical_number !== number || event.kind !== body.kind) return send(res, 409, { error: 'Event ID already used' });
+      return send(res, 200, event.payload);
+    }
     await db.query(
       `INSERT INTO practical_events (user_id, practical_number, event_id, kind, payload, occurred_at)
        VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT DO NOTHING`,
@@ -68,6 +73,7 @@ async function practicalRoute({ endpoint, method, req, res, send, readBody, getD
   }
   const db = await getDatabase();
   const { timeZone } = await getPreferences(db, user);
+  if (db.kind === 'local') return send(res, 200, db.getPracticalState(user, number, timeZone));
   const [status, attempts, perfect, totals, days] = await Promise.all([
     db.query(`SELECT DISTINCT ON (kind) kind, payload FROM practical_events
       WHERE user_id = $1 AND practical_number = $2 AND kind <> 'quiz'

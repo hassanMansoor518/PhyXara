@@ -1,7 +1,8 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ArrowLeft, Bell, Bookmark, Settings, Share2, Star } from 'lucide-react-native';
+import { ArrowLeft, Bookmark, Settings, Share2, Star } from 'lucide-react-native';
 import { router } from 'expo-router';
+import { NotificationBell } from './NotificationBell';
 
 interface AppHeaderProps {
   title?: string;
@@ -42,20 +43,19 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 
   const renderRightAction = () => {
     if (rightIcon === 'none') return null;
+    if (rightIcon === 'bell') return <NotificationBell />;
 
     const icon = {
       star: <Star size={20} color={isStarred ? '#FFB020' : '#737A96'} fill={isStarred ? '#FFB020' : 'none'} />,
       share: <Share2 size={18} color="#737A96" />,
       settings: <Settings size={20} color="#101A43" />,
       bookmark: <Bookmark size={20} color={isStarred ? '#2563EB' : '#737A96'} fill={isStarred ? '#DBEAFE' : 'none'} />,
-      bell: <Bell size={18} color="#101A43" />,
     }[rightIcon];
     const accessibilityLabel = {
       star: isStarred ? 'Remove from favorites' : 'Add to favorites',
       share: 'Share',
       settings: 'Settings',
       bookmark: isStarred ? 'Remove bookmark' : 'Bookmark',
-      bell: 'Notifications',
     }[rightIcon];
 
     return (

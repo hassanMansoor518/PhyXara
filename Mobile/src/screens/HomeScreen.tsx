@@ -3,7 +3,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import {
   Activity,
-  Bell,
   Box,
   ChevronRight,
   FileText,
@@ -18,6 +17,7 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppHeader } from '../components/AppHeader';
 import { BottomTabBar } from '../components/BottomTabBar';
+import { NotificationBell } from '../components/NotificationBell';
 import { HeroLabIllustration } from '../components/illustrations/HeroLabIllustration';
 import { VernierHeroIllustration } from '../components/illustrations/VernierHeroIllustration';
 import { emptyPracticalState, type PracticalState } from '../data/practicalProgress';
@@ -65,15 +65,7 @@ export const HomeScreen: React.FC = () => {
         }
         rightAccessory={
           <View className="flex-row items-center gap-2">
-            <Pressable
-              onPress={() => router.push('/profile')}
-              accessibilityRole="button"
-              accessibilityLabel="Notifications"
-              className="w-10 h-10 rounded-full bg-white border border-[#E2E8F0] items-center justify-center"
-            >
-              <Bell size={18} color="#0F172A" />
-              <View className="absolute right-[9px] top-[8px] w-2 h-2 rounded-full bg-[#702EFF]" />
-            </Pressable>
+            <NotificationBell />
             <Pressable
               onPress={() => router.push('/profile')}
               accessibilityRole="button"

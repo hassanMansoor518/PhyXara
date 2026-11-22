@@ -2,7 +2,7 @@ import { useFonts } from 'expo-font';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Animated, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppHeader } from '../components/AppHeader';
 import { BottomTabBar } from '../components/BottomTabBar';
@@ -19,7 +19,6 @@ export const ProgressScreen: React.FC = () => {
   const stats = { ...emptyStats, ...practicalOverview.statistics };
   const achievements = practicalOverview.achievements;
   const [expanded, setExpanded] = useState(false);
-  const [notifications, setNotifications] = useState(false);
   const [fontsLoaded] = useFonts({ 'ProgressCaveat-Bold': require('../../assets/fonts/Caveat-Bold.ttf') });
   const motion = useProgressMotion();
   const [entrance] = useState(() => new Animated.Value(1));
@@ -34,7 +33,7 @@ export const ProgressScreen: React.FC = () => {
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
       <StatusBar style="dark" />
-      <AppHeader title="Your Progress" rightIcon="bell" onRightPress={() => setNotifications(true)} />
+      <AppHeader title="Your Progress" rightIcon="bell" />
       <LinearGradient colors={['#F5F8FF', '#F5F8FF', '#FFFFFF']} style={styles.main}>
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
           <Animated.View style={[styles.content, { opacity: entrance, transform: [{ translateY: entrance.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]}>
@@ -48,14 +47,6 @@ export const ProgressScreen: React.FC = () => {
         </ScrollView>
       </LinearGradient>
       <BottomTabBar activeTab="progress" />
-      <Modal visible={notifications} transparent animationType={motion ? 'fade' : 'none'} onRequestClose={() => setNotifications(false)}>
-        <View style={styles.scrim}><View accessibilityViewIsModal style={[common.card, styles.modal]}>
-          <Text accessibilityRole="header" style={common.title}>Learning updates</Text>
-          <Text style={common.body}>{practicalOverview.loaded ? `You have unlocked ${achievements.filter(achievement => achievement.unlocked).length} of ${achievements.length} badges. Explore your achievements to see your next milestones.` : 'Your achievements will appear here once your progress is loaded.'}</Text>
-          <Pressable accessibilityRole="button" onPress={() => { setNotifications(false); setExpanded(true); }} style={common.action}><Text style={common.link}>View achievements</Text></Pressable>
-          <Pressable accessibilityRole="button" onPress={() => setNotifications(false)} style={common.action}><Text style={common.link}>Close</Text></Pressable>
-        </View></View>
-      </Modal>
     </SafeAreaView>
   );
 };
@@ -67,8 +58,6 @@ const styles = StyleSheet.create({
   content: { width: '100%', maxWidth: 540, alignSelf: 'center', gap: 8 },
   message: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 12 },
   empty: { textAlign: 'center', padding: 16 },
-  scrim: { flex: 1, backgroundColor: '#080F3866', justifyContent: 'center', padding: 24 },
-  modal: { padding: 24, gap: 12, width: '100%', maxWidth: 440, alignSelf: 'center' },
 });
 
 export default ProgressScreen;
