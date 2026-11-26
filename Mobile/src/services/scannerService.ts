@@ -1,4 +1,4 @@
-import { unityConfig } from '../unity/config';
+import { getDiagramMatchUrl } from '../unity/config';
 
 export interface ImageAssetData {
   uri: string;
@@ -57,7 +57,7 @@ export const SCAN_MESSAGES = {
   NO_IMAGE: 'No diagram image was captured. Please point your camera at a textbook diagram and tap Scan.',
   UNSUPPORTED_FORMAT: 'Unsupported file format. Please upload a valid PNG, JPG, or JPEG image.',
   CORRUPTED_FILE: 'Corrupted image file. The selected file contains no readable data.',
-  NETWORK_ERROR: 'Network connection error. Unable to reach recognition server. Please check your internet connection.',
+  NETWORK_ERROR: 'Could not reach the PhyXara recognition server. Check that your phone and computer are on the same Wi-Fi, then retry.',
   API_ERROR: (status: number) => `Image recognition service returned an error (HTTP ${status}). Please try again shortly.`,
 };
 
@@ -317,6 +317,7 @@ export const DIAGRAM_ALIASES: Record<string, string> = {
   'micrometer-screw-gauge': 'micrometer',
   'micrometer_screw_gauge': 'micrometer',
   'exp1_vernier': 'vernier',
+  'exp_vernier_caliper': 'vernier',
   'vernier-caliper': 'vernier',
   'vernier_caliper': 'vernier',
   'circuit': 'circuit',
@@ -554,9 +555,11 @@ export const scannerService = {
     options?: { timeoutMs?: number; signal?: AbortSignal; forcedTopicId?: string }
   ): Promise<ScanResponse> => {
     const scanId = `scan_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
-    const timeoutMs = options?.timeoutMs ?? 7000;
+    // The backend may try several Gemini models for up to 90 seconds.
+    const timeoutMs = options?.timeoutMs ?? 100000;
     const activeAsset = getActiveImageAsset();
     const effectiveUri = imageUri || activeAsset?.uri || '';
+    const localScenario = Boolean(options?.forcedTopicId) || effectiveUri.startsWith('sample_');
 
     // Validation: Empty image
     if (!effectiveUri || effectiveUri.trim() === '') {
@@ -604,10 +607,8 @@ export const scannerService = {
 
     try {
       // 1. Google Gemini AI Backend Recognition Endpoint
-      const backendUrl =
-        unityConfig.matchUrl && unityConfig.matchUrl.startsWith('http')
-          ? unityConfig.matchUrl
-          : '';
+      const matchUrl = getDiagramMatchUrl();
+      const backendUrl = matchUrl.startsWith('http') ? matchUrl : '';
 
       try {
         if (!backendUrl) {
@@ -645,7 +646,9 @@ export const scannerService = {
           },
         });
 
-        clearTimeout(timeoutHandle);
+        if (!response.ok) {
+          return { success: false, error: SCAN_MESSAGES.API_ERROR(response.status), canRetry: true, scanId, imageUri: effectiveUri };
+        }
 
         if (response.ok) {
           const result = await response.json();
@@ -684,13 +687,23 @@ export const scannerService = {
               };
             }
           }
+
+          return { success: false, error: SCAN_MESSAGES.EMPTY_RESPONSE, canRetry: true, scanId, imageUri: effectiveUri };
         }
       } catch (backendErr: any) {
-        // Backend not reachable, proceed to local image identification
-        console.warn('[ScannerService] Backend not reachable, falling back to local identification:', backendErr?.message || backendErr);
+        console.warn('[ScannerService] Recognition request failed:', backendErr?.message || backendErr);
+        if (!localScenario) {
+          return {
+            success: false,
+            error: controller.signal.aborted ? SCAN_MESSAGES.TIMEOUT : SCAN_MESSAGES.NETWORK_ERROR,
+            canRetry: true,
+            scanId,
+            imageUri: effectiveUri,
+          };
+        }
       }
 
-      // 2. Intelligent Computer Vision Processing (When backend is offline / local evaluation)
+      // 2. Explicit local test scenarios only. A photo filename is not image recognition.
       await new Promise((resolve, reject) => {
         const timer = setTimeout(resolve, 500);
         controller.signal.addEventListener('abort', () => {
@@ -743,7 +756,6 @@ export const scannerService = {
         imageUri: effectiveUri,
       };
     } catch (err: any) {
-      clearTimeout(timeoutHandle);
       const isTimeout = err?.name === 'AbortError' || err?.message?.includes('timed out');
 
       return {
@@ -753,6 +765,8 @@ export const scannerService = {
         scanId,
         imageUri: effectiveUri,
       };
+    } finally {
+      clearTimeout(timeoutHandle);
     }
   },
 

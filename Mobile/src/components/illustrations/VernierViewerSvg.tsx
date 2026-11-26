@@ -322,6 +322,7 @@ const Labels: React.FC = () => (
 
 // ---------------------------------------------------------------- rendering
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+const finite = (value: number, fallback: number) => Number.isFinite(value) ? value : fallback;
 const LIGHT: V3 = (() => { const l = Math.hypot(-0.45, 0.65, 0.62); return [-0.45 / l, 0.65 / l, 0.62 / l]; })();
 const FILL: V3 = (() => { const l = Math.hypot(0.7, -0.1, 0.45); return [0.7 / l, -0.1 / l, 0.45 / l]; })();
 const HALF: V3 = (() => { const x = LIGHT[0], y = LIGHT[1], z = LIGHT[2] + 1; const l = Math.hypot(x, y, z); return [x / l, y / l, z / l]; })();
@@ -365,7 +366,9 @@ export const VernierViewerSvg: React.FC<VernierViewerSvgProps> = ({
   thickness = 2.4,
   autoFit = true,
 }) => {
-  const T = clamp(thickness, 0.5, 6); // multiplies the depth of every part
+  const safeWidth = Math.max(1, finite(width, 340));
+  const safeHeight = Math.max(1, finite(height, 200));
+  const T = clamp(finite(thickness, 2.4), 0.5, 6); // multiplies the depth of every part
   // ----- optional built-in drag (one finger), inertia, double-tap reset
   const [drag, setDrag] = useState({ yaw: 0, pitch: 0 });
   const dragRef = useRef(drag);
@@ -411,16 +414,16 @@ export const VernierViewerSvg: React.FC<VernierViewerSvgProps> = ({
   );
 
   // ----- geometry (fixed part built once, slider part rebuilt only when the jaw moves)
-  const dx = clamp(slide, -18, 520);
+  const dx = clamp(finite(slide, 0), -18, 520);
   const fixed = useMemo(buildFixed, []);
   const moving = useMemo(() => buildSlider(dx, T), [dx, T]);
 
   // ----- rotate, project, cull, shade, sort
-  const yawDeg = baseYaw + (yaw ?? rotationAngle) + drag.yaw;
-  const pitchDeg = clamp(basePitch + pitch + drag.pitch, -89, 89);
+  const yawDeg = finite(baseYaw, -24) + finite(yaw ?? rotationAngle, 0) + finite(drag.yaw, 0);
+  const pitchDeg = clamp(finite(basePitch, 10) + finite(pitch, 0) + finite(drag.pitch, 0), -89, 89);
   const ya = (yawDeg * Math.PI) / 180, pa = (pitchDeg * Math.PI) / 180;
   const cy = Math.cos(ya), sy = Math.sin(ya), cp = Math.cos(pa), sp = Math.sin(pa);
-  const ox = width / 2, oy = height / 2;
+  const ox = safeWidth / 2, oy = safeHeight / 2;
 
   const rot = (x: number, y: number, z: number): V3 => {
     const x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
@@ -457,7 +460,7 @@ export const VernierViewerSvg: React.FC<VernierViewerSvgProps> = ({
         if (py < minY) minY = py;
         if (py > maxY) maxY = py;
       }
-      items.push({ depth: gz, pts, fill });
+      if (pts.every(Number.isFinite)) items.push({ depth: gz, pts, fill });
     }
     for (const dc of set.decals) {
       const n = rot(0, 0, 1);
@@ -469,7 +472,7 @@ export const VernierViewerSvg: React.FC<VernierViewerSvgProps> = ({
         const ka = FOCAL / (FOCAL - a[2]), kb = FOCAL / (FOCAL - b[2]);
         seg.push(a[0] * ka, a[1] * ka, b[0] * kb, b[1] * kb);
       }
-      items.push({ depth: c[2] + 0.6, seg, sw: 0.7 });
+      if (seg.every(Number.isFinite)) items.push({ depth: c[2] + 0.6, seg, sw: 0.7 });
     }
     const part = items.splice(first).sort((a, b) => a.depth - b.depth);
     for (const it of part) items.push(it);
@@ -478,7 +481,7 @@ export const VernierViewerSvg: React.FC<VernierViewerSvgProps> = ({
   // ----- fit the visible bounding box to the view (so end-on angles zoom in instead of shrinking away)
   const FIT = 0.92;
   const bw = Math.max(maxX - minX, 1), bh = Math.max(maxY - minY, 1);
-  const f = autoFit && isFinite(bw) ? Math.min((width * FIT) / bw, (height * FIT) / bh) : Math.min((width * 0.96) / 1560, (height * 0.96) / 480);
+  const f = autoFit && isFinite(bw) ? Math.min((safeWidth * FIT) / bw, (safeHeight * FIT) / bh) : Math.min((safeWidth * 0.96) / 1560, (safeHeight * 0.96) / 480);
   const bcx = autoFit && isFinite(minX) ? (minX + maxX) / 2 : 0;
   const bcy = autoFit && isFinite(minY) ? (minY + maxY) / 2 : 0;
   const X = (v: number) => (ox + (v - bcx) * f).toFixed(1);
@@ -487,8 +490,8 @@ export const VernierViewerSvg: React.FC<VernierViewerSvgProps> = ({
   const labelOpacity = clamp(1 - (Math.abs(yawDeg) + Math.abs(pitchDeg)) / 30, 0, 1);
 
   return (
-    <View style={{ width, height }} {...(interactive ? responder.panHandlers : {})}>
-      <Svg width={width} height={height}>
+    <View style={{ width: safeWidth, height: safeHeight }} {...(interactive ? responder.panHandlers : {})}>
+      <Svg width={safeWidth} height={safeHeight}>
         {items.map((it, i) => {
           if (it.pts) {
             let pts = '';

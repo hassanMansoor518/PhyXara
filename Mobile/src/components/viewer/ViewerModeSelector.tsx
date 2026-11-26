@@ -9,7 +9,6 @@ export type ViewerMode = '3D' | 'AR' | 'Animation';
 interface ViewerModeSelectorProps {
   activeMode: ViewerMode;
   onSelectMode: (mode: ViewerMode) => void;
-  arSupported?: boolean;
 }
 
 interface ModeTab {
@@ -27,7 +26,6 @@ const TABS: ModeTab[] = [
 export const ViewerModeSelector: React.FC<ViewerModeSelectorProps> = ({
   activeMode,
   onSelectMode,
-  arSupported = true,
 }) => {
   return (
     <View style={styles.container}>
@@ -65,7 +63,6 @@ export const ViewerModeSelector: React.FC<ViewerModeSelectorProps> = ({
               style={({ pressed }) => [
                 styles.inactiveTab,
                 pressed && styles.tabPressed,
-                tab.id === 'AR' && !arSupported && styles.tabDisabledState,
               ]}
               accessibilityRole="tab"
               accessibilityState={{ selected: false }}
@@ -118,9 +115,6 @@ const styles = StyleSheet.create({
   },
   tabPressed: {
     opacity: 0.75,
-  },
-  tabDisabledState: {
-    opacity: 0.85,
   },
   tabContent: {
     flexDirection: 'row',

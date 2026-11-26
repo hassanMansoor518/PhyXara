@@ -41,6 +41,14 @@ public static class ExportAndroid
 
     static bool Run(bool development)
     {
+        var vuforiaConfig = AssetDatabase.LoadMainAssetAtPath("Assets/Resources/VuforiaConfiguration.asset");
+        var license = vuforiaConfig == null ? null : new SerializedObject(vuforiaConfig)
+            .FindProperty("vuforia")?.FindPropertyRelative("vuforiaLicenseKey")?.stringValue;
+        if (string.IsNullOrWhiteSpace(license))
+        {
+            Debug.LogError("[ExportAndroid] Vuforia App License Key is missing. Set it in Unity's Vuforia Configuration before exporting.");
+            return false;
+        }
         MobileARSetup.Build();
         if (!File.Exists(Scene))
         {

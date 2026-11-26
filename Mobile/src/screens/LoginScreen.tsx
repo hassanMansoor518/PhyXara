@@ -1,9 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSignIn } from '@clerk/expo/legacy';
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import { Check, Lock, Mail } from 'lucide-react-native';
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { AuthButton, AuthError, AuthInput, SocialAuthButtons } from '../components/auth/AuthControls';
 import { AuthLayout, authColors, authStyles } from '../components/auth/AuthLayout';
 import { useSocialAuth } from '../hooks/useSocialAuth';
@@ -12,6 +12,7 @@ const REMEMBERED_EMAIL_KEY = 'phyxara.remembered-email';
 
 export const LoginScreen: React.FC = () => {
   const { isLoaded, signIn, setActive } = useSignIn();
+  const pathname = usePathname();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
@@ -88,6 +89,7 @@ export const LoginScreen: React.FC = () => {
     }>
       <View style={authStyles.form}>
         <AuthError message={errorMsg} />
+        {Platform.OS === 'web' && pathname === '/login' && <View nativeID="clerk-captcha" />}
         <AuthInput icon={Mail} value={email} onChangeText={(value) => { edited.current = true; setEmail(value); }} placeholder="Email Address" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" textContentType="emailAddress" editable={!isLoading} />
         <AuthInput icon={Lock} password value={password} onChangeText={setPassword} placeholder="Password" autoCapitalize="none" autoCorrect={false} autoComplete="current-password" textContentType="password" returnKeyType="go" onSubmitEditing={handleLogin} editable={!isLoading} />
         <View style={styles.options}>

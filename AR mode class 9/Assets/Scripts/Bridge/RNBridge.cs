@@ -49,7 +49,11 @@ namespace PhyXara.Bridge
         {
             name = "RNBridge"; // RN addresses this GameObject by name
             if (vuforiaSession != null)
+            {
                 vuforiaSession.TrackingChanged += OnVuforiaTracking;
+                vuforiaSession.SessionStateChanged += OnVuforiaState;
+                vuforiaSession.SessionError += SendError;
+            }
             SetRigs(Mode.Idle);
         }
 
@@ -85,14 +89,16 @@ namespace PhyXara.Bridge
         {
             if (mode == "ar" && vuforiaSession != null)
             {
-                if (CurrentMode == Mode.AR && vuforiaSession.IsRunning)
+                if (CurrentMode == Mode.AR && vuforiaSession.IsRunning && CurrentExperimentId == experimentId)
                     return;
                 Teardown();
+                if (!vuforiaSession.SelectExperiment(experimentId)) return;
                 CurrentExperimentId = experimentId;
                 SetRigs(Mode.AR);
-                Send(new StateMessage { name = "scanning" });
                 return;
             }
+
+            if (mode == "ar") { SendError("no_vuforia", "The Vuforia AR scene is not configured in this build."); return; }
 
             if (registry == null) { SendError("no_registry", "ExperimentRegistry is not assigned"); return; }
             var e = registry.Find(experimentId);
@@ -181,10 +187,11 @@ namespace PhyXara.Bridge
         void SetRigs(Mode m)
         {
             CurrentMode = m;
+            // Vuforia owns the camera in mobile AR. The legacy ARFoundation rig must stay off.
+            if (arSession != null) arSession.enabled = m == Mode.AR && vuforiaSession == null;
+            if (arRig != null) arRig.SetActive(m == Mode.AR && vuforiaSession == null);
             if (vuforiaSession != null)
                 vuforiaSession.SetRunning(m == Mode.AR);
-            if (arSession != null) arSession.enabled = m == Mode.AR;
-            if (arRig != null) arRig.SetActive(m == Mode.AR);
             if (previewCamera != null) previewCamera.gameObject.SetActive(m == Mode.Preview);
             if (previewOrbit != null) previewOrbit.enabled = m == Mode.Preview;
         }
@@ -229,6 +236,8 @@ namespace PhyXara.Bridge
             tracked = found;
             Send(new TrackingMessage { state = found ? "found" : "lost", experimentId = experimentId });
         }
+
+        void OnVuforiaState(string stateName) { Send(new StateMessage { name = stateName }); }
 
         void OnTrackablesChanged(ARTrackablesChangedEventArgs<ARTrackedImage> args)
         {
@@ -307,7 +316,11 @@ namespace PhyXara.Bridge
         void OnDestroy()
         {
             if (vuforiaSession != null)
+            {
                 vuforiaSession.TrackingChanged -= OnVuforiaTracking;
+                vuforiaSession.SessionStateChanged -= OnVuforiaState;
+                vuforiaSession.SessionError -= SendError;
+            }
             Teardown();
         }
 

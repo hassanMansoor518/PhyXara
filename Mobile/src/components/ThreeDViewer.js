@@ -484,8 +484,8 @@ export const ThreeDViewer = ({
     let alive = true;
     const sync = () => {
       if (!alive) return;
-      const y = yawAngle.value;
-      const p = pitchAngle.value;
+      const y = Number.isFinite(yawAngle.value) ? yawAngle.value : 0;
+      const p = Number.isFinite(pitchAngle.value) ? pitchAngle.value : 0;
       // Only call setState when something actually changed
       if (y !== prevYawRef.current || p !== prevPitchRef.current) {
         prevYawRef.current = y;

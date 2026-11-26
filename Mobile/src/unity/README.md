@@ -2,15 +2,14 @@
 
 RN hosts the Unity player via `@azesmway/react-native-unity`. Android only.
 
-The scan button opens the Vuforia scene `Assets/Scenes/PhyXaraMobile.unity` from the sibling `AR mode class 9` project. This scene contains 25 book targets and their models: 13 for Class 9 and 12 for Class 10. `RNBridge` starts tracking on an AR open request and pauses Vuforia when the app closes AR or enters the background. The printed page determines which experiment appears.
+The AR tab opens the Vuforia scene `Assets/Scenes/PhyXaraMobile.unity` from the sibling `AR mode class 9` project. This scene contains 25 book targets and their models: 13 for Class 9 and 12 for Class 10. `RNBridge` activates only the target corresponding to the selected diagram and pauses Vuforia when the app closes AR or enters the background. At present, the detail-screen catalog maps `micrometer` to `referencematerial_2` and `vernier` to `referencematerial_1`. Other catalog entries need an actual target/model association before their AR tab can launch; Unity reports `no_image_target` for them.
 
 `PhyXara > Prepare Mobile AR Scene` regenerates this scene from the saved `SampleScene`. The Android exporter also runs this step. Preview mode keeps the existing prefab registry.
 
 `PhyXara > Build Class 10 Book Experiments` adds or rebuilds the Class 10 apparatus in both scenes, preserving Class 9. Each new model has a tap-to-start procedure, the floating reveal, and the shared Label button. Book/page mappings and calibration notes are in `docs/class-10/README.md` at the workspace root.
 
 ```
-Scanner "capture"  -> UnityBridge.open('ar', exp)      -> /unity (UnityHostScreen) -> Unity AR mode
-Scanner "gallery"  -> ImagePicker -> DiagramMatcher     -> UnityBridge.open('preview', exp)
+Scanner capture/gallery -> detection -> diagram detail -> AR tab -> UnityBridge.open('ar', exp) -> /unity (UnityHostScreen) -> Vuforia image tracking
 back / hardware back -> {"type":"stop"} -> router.back()
 ```
 
@@ -45,8 +44,8 @@ The AR scanner recognizes all 25 configured book images locally with Vuforia. Ga
 ## Message contract (v1)
 
 RN -> Unity: `open {mode: ar|preview, experimentId}`, `playAnimation`, `stopAnimation`, `startPractical`, `resetPractical`, `setLanguage {lang: en|ur}`, `stop`.
-Unity -> RN: `ready`, `tracking {state: found|lost, experimentId}`, `state {name}`, `readout {msr, csr, totalMm}`, `error {code, message}`.
-All carry `"v":1`. `UnityBridge.send()` adds `v`. Unity error codes: `bad_json`, `bad_message`, `unknown_type`, `unknown_experiment`, `no_registry`, `no_controller`, `no_tracker`, `no_reference_image`, `bad_mode`.
+Unity -> RN: `ready`, `tracking {state: found|lost, experimentId}`, `state {name: initializing|scanning|...}`, `readout {msr, csr, totalMm}`, `error {code, message}`.
+All carry `"v":1`. `UnityBridge.send()` adds `v`. Vuforia error codes include `no_image_target`, `vuforia_configuration`, `vuforia_license`, `vuforia_initialization`, `vuforia_device_unsupported`, `camera_denied`, and `camera_unavailable`.
 
 ## Rebuild after a Unity change
 
@@ -61,8 +60,8 @@ All carry `"v":1`. `UnityBridge.send()` adds `v`. Unity error codes: `bad_json`,
 
 Needs a dev build; Expo Go cannot host Unity.
 
-For a connected Android phone, run `npm run android -- --device` after exporting and syncing. Configure your Vuforia App License Key locally in Unity before exporting.
+For a connected Android phone, run `npm run android -- --device` after exporting and syncing. Configure your Vuforia App License Key locally in Unity before exporting. The checked-in `Assets/Resources/VuforiaConfiguration.asset` has an empty key; obtain one in the Vuforia Developer Portal and enter it in Unity's Vuforia Configuration. Do not commit the key.
 
 ## Unity requirements on this machine
 
-Use Unity 6000.0.84f1 with Android Build Support, JDK 17, Android SDK platform 36 and NDK r27c (27.2.12479018). The export uses ARM64, OpenGL ES 3 and Android API 29 or newer. Vuforia requires ARCore XR Plugin 6.1 or newer. The Expo plugin reads the Unity export's Gradle properties from the copied library after `npm run unity:sync`.
+Use Unity 6000.0.84f1 with Android Build Support, JDK 17, Android SDK platform 36 and NDK r27c (27.2.12479018). The export uses ARM64, OpenGL ES 3 and Android API 29 or newer. Vuforia image tracking does not require an ARCore-certified phone. The ARCore package remains in this project for legacy ARFoundation content and is kept optional in the Android manifest. The Expo plugin reads the Unity export's Gradle properties from the copied library after `npm run unity:sync`.

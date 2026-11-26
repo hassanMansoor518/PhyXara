@@ -40,6 +40,7 @@ const withManifestConflictFix = (config) =>
     const app = AndroidConfig.Manifest.getMainApplicationOrThrow(manifest);
     const replace = new Set((app.$['tools:replace'] || '').split(',').filter(Boolean));
     replace.add('android:allowBackup');
+    replace.add('android:enableOnBackInvokedCallback');
     app.$['tools:replace'] = [...replace].join(',');
 
     for (const meta of app['meta-data'] || []) {
@@ -81,6 +82,8 @@ const withAbiAndPackaging = (config) =>
     }
     // Unity 6000.0 requires NDK r27c; use the same NDK for the app so only one is needed.
     src = src.replace(/ndkVersion\s+rootProject\.ext\.ndkVersion/, 'ndkVersion "27.2.12479018"');
+    // Vuforia's merged Unity manifest requires API 29; the Expo default is API 26.
+    src = src.replace(/minSdkVersion\s+rootProject\.ext\.minSdkVersion/, `minSdkVersion ${MIN_SDK}`);
     mod.modResults.contents = src;
     return mod;
   });

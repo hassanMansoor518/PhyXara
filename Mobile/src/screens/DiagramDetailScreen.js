@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import {
   View,
   Text,
@@ -8,16 +8,16 @@ import {
   ScrollView,
   StatusBar,
   Modal,
+  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-  Box,
-  AlertCircle,
   Eye,
   HelpCircle,
   CheckCircle2,
+  Scan,
 } from 'lucide-react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { Camera } from 'expo-camera';
 
 import {
@@ -30,11 +30,6 @@ import {
   VIEWER_TOKENS,
 } from '../components/viewer';
 
-import {
-  checkARSupport,
-  isARSupportedSync,
-  AR_UNSUPPORTED_FRIENDLY_MESSAGE,
-} from '../utils/arChecker';
 import { UnityBridge } from '../unity/UnityBridge';
 import { scannerService } from '../services/scannerService';
 
@@ -81,6 +76,7 @@ export const DiagramDetailScreen = ({ navigation = null, route = null } = {}) =>
     if (!diagramData) {
       return {
         id: 'micrometer',
+        experimentId: 'exp3_micrometer',
         title: 'Micrometer Screw Gauge',
         board: 'Class 9 • Sindh Textbook Board',
         chapter: 'Chapter 1: Measurement',
@@ -114,67 +110,32 @@ export const DiagramDetailScreen = ({ navigation = null, route = null } = {}) =>
       id,
       has3DModel: isModelVerified,
       description: diagramData.principle || diagramData.description || '',
-      experimentId: id === 'micrometer' ? 'exp3_micrometer' : id === 'electric-motor' ? 'electric_motor' : null,
+      experimentId: id === 'micrometer' ? 'exp3_micrometer' : id === 'vernier' ? 'exp_vernier_caliper' : id,
       modelSource: isModelVerified ? (MODEL_SOURCES[id] || DEFAULT_MICROMETER_MODEL) : null,
     };
   }, [diagramData]);
 
   // State Management
   const [activeMode, setActiveMode] = useState('3D'); // '3D' | 'AR' | 'Animation'
-  const [arSupported, setArSupported] = useState(isARSupportedSync());
   const [autoRotate, setAutoRotate] = useState(false);
-  const [isScreenFocused, setIsScreenFocused] = useState(true);
+  const isScreenFocused = useIsFocused();
   const [isStarred, setIsStarred] = useState(false);
   const [animationMode, setAnimationMode] = useState(false);
 
-  // Friendly In-App Modal for Unsupported Devices
-  const [showARUnsupportedModal, setShowARUnsupportedModal] = useState(false);
-  const [modalMessage, setModalMessage] = useState(AR_UNSUPPORTED_FRIENDLY_MESSAGE);
-
   // Educational Help/Guide Modal
   const [showHelpModal, setShowHelpModal] = useState(false);
+  const [showWebARModal, setShowWebARModal] = useState(false);
 
-  // Refresh hardware capability check on mount
-  useEffect(() => {
-    let isMounted = true;
-
-    async function evaluateDeviceCapability() {
-      const result = await checkARSupport();
-      if (isMounted) {
-        setArSupported(result.isSupported);
-      }
-    }
-
-    evaluateDeviceCapability();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  // Screen Focus Listener for aggressive Memory Management
-  useEffect(() => {
-    if (navigation?.addListener) {
-      const unsubscribeFocus = navigation.addListener('focus', () => {
-        setIsScreenFocused(true);
-      });
-      const unsubscribeBlur = navigation.addListener('blur', () => {
-        setIsScreenFocused(false);
-      });
-      return () => {
-        unsubscribeFocus();
-        unsubscribeBlur();
-      };
-    }
-  }, [navigation]);
-
-  // Unity AR Launch handler (called ONLY when AR is confirmed supported)
+  // Unity Vuforia handles device initialization and reports its actual status.
   const triggerUnityAR = useCallback(async () => {
     try {
-      const experimentId = diagram.experimentId || 'exp3_micrometer';
+      const experimentId = diagram.experimentId || diagram.id;
       const result = await UnityBridge.open('ar', experimentId);
 
-      if (!result.ok) {
+      if (result.ok) {
+        setActiveMode('AR');
+      } else {
+        setActiveMode('3D');
         if (result.reason === 'camera_denied') {
           Alert.alert(
             'Camera Access Needed',
@@ -189,10 +150,10 @@ export const DiagramDetailScreen = ({ navigation = null, route = null } = {}) =>
               },
             ]
           );
-        } else if (result.reason === 'ar_unsupported') {
-          setModalMessage(AR_UNSUPPORTED_FRIENDLY_MESSAGE);
-          setShowARUnsupportedModal(true);
-          setActiveMode('3D');
+        } else if (result.reason === 'busy') {
+          Alert.alert('AR is opening', 'Please wait for the current AR session to open.');
+        } else if (result.reason === 'platform_unavailable') {
+          Alert.alert('AR unavailable', 'The integrated Unity Vuforia view is available in the Android app.');
         }
       }
     } catch (err) {
@@ -222,49 +183,21 @@ export const DiagramDetailScreen = ({ navigation = null, route = null } = {}) =>
       }
 
       if (mode === 'AR') {
-        if (!diagram.has3DModel) {
+        if (Platform.OS === 'web') {
+          setShowWebARModal(true);
+          return;
+        }
+
+        if (!['exp3_micrometer', 'exp_vernier_caliper'].includes(diagram.experimentId)) {
           Alert.alert(
-            '3D Model Unavailable for AR',
-            'No matching 3D model is available for this image. AR mode requires a verified 3D model.',
-            [{ text: 'Continue in 3D View', onPress: () => setActiveMode('3D') }]
+            'AR Target Unavailable',
+            'This diagram does not have a matching Vuforia image target in the current Unity build.',
+            [{ text: 'OK' }]
           );
           return;
         }
 
-        // Step 1: Verify hardware compatibility
-        const checkResult = await checkARSupport();
-        if (!checkResult.isSupported) {
-          setModalMessage(checkResult.reason || AR_UNSUPPORTED_FRIENDLY_MESSAGE);
-          setShowARUnsupportedModal(true);
-          setActiveMode('3D');
-          return;
-        }
-
-        // Step 2: Check Camera Permission
-        const permission = await Camera.getCameraPermissionsAsync();
-        const granted = permission.granted || (await Camera.requestCameraPermissionsAsync()).granted;
-        if (!granted) {
-          Alert.alert(
-            'Camera Access Needed',
-            'Camera permission is required to view models in Augmented Reality.',
-            [
-              { text: 'Stay in 3D View', style: 'cancel', onPress: () => setActiveMode('3D') },
-              {
-                text: 'Grant Permission',
-                onPress: async () => {
-                  const retry = await Camera.requestCameraPermissionsAsync();
-                  if (retry.granted) {
-                    triggerUnityAR();
-                  }
-                },
-              },
-            ]
-          );
-          return;
-        }
-
-        // Step 3: Launch Unity AR
-        setActiveMode('AR');
+        // The bridge requests camera permission and opens the Unity Vuforia scene.
         triggerUnityAR();
       }
     },
@@ -327,18 +260,7 @@ export const DiagramDetailScreen = ({ navigation = null, route = null } = {}) =>
       <ViewerModeSelector
         activeMode={activeMode}
         onSelectMode={handleSelectMode}
-        arSupported={arSupported}
       />
-
-      {/* Soft alert badge if AR is unsupported and AR tab was clicked */}
-      {!arSupported && activeMode === 'AR' && (
-        <View style={styles.softAlertBadge}>
-          <AlertCircle size={14} color="#F59E0B" style={{ marginRight: 6 }} />
-          <Text style={styles.softAlertText}>
-            AR is not supported on this device. You can explore the 3D model in Standard View.
-          </Text>
-        </View>
-      )}
 
       {/* Clean Vertically Scrollable Screen Layout */}
       <ScrollView
@@ -384,40 +306,6 @@ export const DiagramDetailScreen = ({ navigation = null, route = null } = {}) =>
           style={styles.aiTutorContainer}
         />
       </ScrollView>
-
-      {/* Friendly In-App Modal when AR is unsupported */}
-      <Modal
-        visible={showARUnsupportedModal}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setShowARUnsupportedModal(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <View style={styles.modalIconContainer}>
-              <AlertCircle size={32} color="#F59E0B" />
-            </View>
-
-            <Text style={styles.modalTitle}>AR Not Supported</Text>
-            <Text style={styles.modalBody}>{modalMessage}</Text>
-
-            <Text style={styles.modalSubtext}>
-              Your device hardware is optimized for Standard 3D View. You can rotate, zoom, and inspect every component interactively without ARCore.
-            </Text>
-
-            <Pressable
-              onPress={() => {
-                setShowARUnsupportedModal(false);
-                setActiveMode('3D');
-              }}
-              style={styles.modalReturnButton}
-            >
-              <Box size={16} color="#FFFFFF" style={{ marginRight: 8 }} />
-              <Text style={styles.modalReturnButtonText}>Return to 3D Model View</Text>
-            </Pressable>
-          </View>
-        </View>
-      </Modal>
 
       {/* Educational Guide & Help Modal */}
       <Modal
@@ -465,6 +353,31 @@ export const DiagramDetailScreen = ({ navigation = null, route = null } = {}) =>
           </View>
         </View>
       </Modal>
+
+      <Modal
+        visible={showWebARModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowWebARModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <View style={[styles.modalIconContainer, { backgroundColor: 'rgba(32, 200, 255, 0.15)' }]}>
+              <Scan size={30} color={VIEWER_TOKENS.colors.cyanAccent} />
+            </View>
+            <Text style={styles.modalTitle}>AR is available on Android</Text>
+            <Text style={styles.modalBody}>
+              PhyXara uses the phone camera and Unity Vuforia to recognize textbook diagrams. Open the Android app to use AR. You can explore this model in 3D here.
+            </Text>
+            <Pressable
+              onPress={() => setShowWebARModal(false)}
+              style={styles.modalReturnButton}
+            >
+              <Text style={styles.modalReturnButtonText}>Continue in 3D</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 };
@@ -480,25 +393,6 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingBottom: 28,
-  },
-  softAlertBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(245, 158, 11, 0.12)',
-    paddingVertical: 7,
-    paddingHorizontal: 14,
-    borderRadius: 12,
-    marginHorizontal: VIEWER_TOKENS.spacing.lg,
-    marginTop: 6,
-    borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.25)',
-  },
-  softAlertText: {
-    fontSize: 11,
-    color: '#FCD34D',
-    fontWeight: '500',
-    flex: 1,
-    lineHeight: 15,
   },
   placeholderContainer: {
     height: 320,
@@ -566,13 +460,6 @@ const styles = StyleSheet.create({
     color: VIEWER_TOKENS.colors.secondaryText,
     textAlign: 'center',
     marginBottom: 10,
-  },
-  modalSubtext: {
-    fontSize: 11.5,
-    lineHeight: 16,
-    color: VIEWER_TOKENS.colors.mutedText,
-    textAlign: 'center',
-    marginBottom: 20,
   },
   guideItem: {
     width: '100%',

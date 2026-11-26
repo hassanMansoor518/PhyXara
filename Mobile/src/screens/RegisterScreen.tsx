@@ -1,8 +1,8 @@
 import { useSignUp } from '@clerk/expo/legacy';
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import { ArrowLeft, KeyRound, Lock, Mail, User } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, Text, View } from 'react-native';
 import { AuthLayout, authStyles } from '../components/auth/AuthLayout';
 import { AuthButton, AuthError, AuthInput, SocialAuthButtons } from '../components/auth/AuthControls';
 
@@ -10,6 +10,7 @@ import { useSocialAuth } from '../hooks/useSocialAuth';
 
 export const RegisterScreen: React.FC = () => {
   const { isLoaded, signUp, setActive } = useSignUp();
+  const pathname = usePathname();
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -128,6 +129,7 @@ export const RegisterScreen: React.FC = () => {
     >
       <View style={authStyles.form}>
         <AuthError message={errorMsg} />
+        {Platform.OS === 'web' && pathname === '/register' && !pendingVerification && <View nativeID="clerk-captcha" />}
         {pendingVerification ? (
           <>
             <Pressable accessibilityRole="button" disabled={isLoading} onPress={() => { setPendingVerification(false); setCode(''); setErrorMsg(''); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 36 }}>
