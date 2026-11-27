@@ -111,13 +111,20 @@ const withLibraryGradle9Fix = (config) =>
 // Expo's root plugin only sets ext.ndkVersion when it is absent, so every module (worklets, expo-modules, ...) uses r27c too.
 const withRootNdk = (config) =>
   withProjectBuildGradle(config, (mod) => {
-    const src = mod.modResults.contents;
+    let src = mod.modResults.contents;
     if (!src.includes('// unity: ndk')) {
-      mod.modResults.contents = src.replace(
+      src = src.replace(
         'apply plugin: "expo-root-project"',
         '// unity: ndk\next.ndkVersion = "27.2.12479018"\napply plugin: "expo-root-project"'
       );
     }
+    // Unity's ReflectionHelper scans ReactActivity's parent methods. Activity 1.13.0
+    // adds a method with PictureInPictureUiState (API 31), which crashes that scan
+    // on our supported Android 10 devices before Vuforia can initialize.
+    if (!src.includes('// unity: AndroidX Activity compatibility')) {
+      src += `\n// unity: AndroidX Activity compatibility (API 29-30)\nallprojects {\n  configurations.configureEach {\n    resolutionStrategy.force 'androidx.activity:activity:1.12.4', 'androidx.activity:activity-ktx:1.12.4', 'androidx.activity:activity-compose:1.12.4'\n  }\n}\n`;
+    }
+    mod.modResults.contents = src;
     return mod;
   });
 

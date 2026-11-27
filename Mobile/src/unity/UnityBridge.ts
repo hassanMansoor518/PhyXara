@@ -67,9 +67,10 @@ class UnityBridgeImpl {
 
   retry(): void {
     if (!this.pending) return;
+    this.cancelFallback();
     this.openAcknowledged = false;
     this.send({ type: 'stop' });
-    setTimeout(() => this.flushOpen(), 300);
+    this.fallbackTimer = setTimeout(() => this.flushOpen(), 300);
   }
 
   send(msg: OutboundMessage): void {

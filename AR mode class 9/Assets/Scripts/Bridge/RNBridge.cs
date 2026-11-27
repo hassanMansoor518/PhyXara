@@ -90,7 +90,10 @@ namespace PhyXara.Bridge
             if (mode == "ar" && vuforiaSession != null)
             {
                 if (CurrentMode == Mode.AR && vuforiaSession.IsRunning && CurrentExperimentId == experimentId)
+                {
+                    vuforiaSession.SyncSessionState();
                     return;
+                }
                 Teardown();
                 if (!vuforiaSession.SelectExperiment(experimentId)) return;
                 CurrentExperimentId = experimentId;

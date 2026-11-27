@@ -17,12 +17,20 @@ namespace PhyXara.Bridge
         ImageTargetBehaviour current;
         string selectedExperimentId;
         VuforiaInitError lastInitError = VuforiaInitError.NONE;
+        bool scanningReported;
+        float nextDebugLogTime;
 
         void Awake()
         {
             VuforiaApplication.Instance.OnVuforiaInitialized += OnInitialized;
             VuforiaApplication.Instance.OnVuforiaStarted += OnStarted;
             VuforiaApplication.Instance.OnVuforiaError += OnError;
+            VuforiaApplication.Instance.OnVuforiaPaused += OnPaused;
+            VuforiaApplication.Instance.OnVuforiaStopped += OnStopped;
+
+            Debug.Log("[VuforiaMobileSession] Awake IsInitialized=" + VuforiaApplication.Instance.IsInitialized +
+                " IsRunning=" + VuforiaApplication.Instance.IsRunning);
+
         }
 
         void OnDestroy()
@@ -30,6 +38,8 @@ namespace PhyXara.Bridge
             VuforiaApplication.Instance.OnVuforiaInitialized -= OnInitialized;
             VuforiaApplication.Instance.OnVuforiaStarted -= OnStarted;
             VuforiaApplication.Instance.OnVuforiaError -= OnError;
+            VuforiaApplication.Instance.OnVuforiaPaused -= OnPaused;
+            VuforiaApplication.Instance.OnVuforiaStopped -= OnStopped;
         }
 
         public bool SelectExperiment(string experimentId)
@@ -53,28 +63,87 @@ namespace PhyXara.Bridge
             if (engine == null || arCamera == null || targets == null || targets.Length == 0)
             {
                 IsRunning = false;
+                scanningReported = false;
                 if (running) SessionError?.Invoke("vuforia_configuration", "The Vuforia camera or image targets are missing from this build.");
                 return;
             }
             IsRunning = running;
             if (!running)
+            {
+                scanningReported = false;
                 ClearTracking();
+            }
+            else
+            {
+                scanningReported = false;
+            }
+
             foreach (var target in targets)
                 if (target)
                     target.gameObject.SetActive(running && (string.IsNullOrEmpty(selectedExperimentId) || ExperimentId(target.TargetName) == selectedExperimentId));
             arCamera.enabled = running;
             engine.enabled = running;
+            nextDebugLogTime = 0f;
+
+            if (Application.isPlaying)
+                Debug.Log("[VuforiaMobileSession] SetRunning(" + running + ") IsInitialized=" +
+                    VuforiaApplication.Instance.IsInitialized + " IsRunning=" + VuforiaApplication.Instance.IsRunning +
+                    " engineEnabled=" + engine.enabled + " camEnabled=" + arCamera.enabled);
+
             if (running)
+                SyncSessionState();
+        }
+
+        public void SyncSessionState()
+        {
+            if (!IsRunning) return;
+
+            Debug.Log("[VuforiaMobileSession] SyncSessionState IsInitialized=" + VuforiaApplication.Instance.IsInitialized +
+                " IsRunning=" + VuforiaApplication.Instance.IsRunning +
+                " lastInitError=" + lastInitError);
+
+            if (lastInitError != VuforiaInitError.NONE)
             {
-                SessionStateChanged?.Invoke(VuforiaApplication.Instance.IsRunning ? "scanning" : "initializing");
-                if (lastInitError != VuforiaInitError.NONE) ReportInitializationError(lastInitError);
+                ReportInitializationError(lastInitError);
+                return;
             }
+
+            if (VuforiaApplication.Instance.IsRunning)
+            {
+                ReportScanningOnce();
+                return;
+            }
+
+            SessionStateChanged?.Invoke("initializing");
+
+        }
+
+        void ReportScanningOnce()
+        {
+            if (!IsRunning || scanningReported) return;
+            scanningReported = true;
+            Debug.Log("[VuforiaMobileSession] ReportScanningOnce -> scanning");
+            SessionStateChanged?.Invoke("scanning");
         }
 
         void OnInitialized(VuforiaInitError error)
         {
             lastInitError = error;
-            if (IsRunning && error != VuforiaInitError.NONE) ReportInitializationError(error);
+            Debug.Log("[VuforiaMobileSession] OnInitialized error=" + error + " IsRunning=" + IsRunning +
+                " appIsRunning=" + VuforiaApplication.Instance.IsRunning);
+            if (!IsRunning) return;
+
+            if (error != VuforiaInitError.NONE)
+            {
+                ReportInitializationError(error);
+                return;
+            }
+
+            if (engine != null && !engine.enabled)
+                engine.enabled = true;
+
+            if (VuforiaApplication.Instance.IsRunning)
+                ReportScanningOnce();
         }
 
         void ReportInitializationError(VuforiaInitError error)
@@ -87,11 +156,24 @@ namespace PhyXara.Bridge
 
         void OnStarted()
         {
-            if (IsRunning) SessionStateChanged?.Invoke("scanning");
+            Debug.Log("[VuforiaMobileSession] OnStarted IsRunning=" + IsRunning +
+                " appIsRunning=" + VuforiaApplication.Instance.IsRunning);
+            ReportScanningOnce();
+        }
+
+        void OnPaused(bool paused)
+        {
+            Debug.Log("[VuforiaMobileSession] OnPaused(" + paused + ")");
+        }
+
+        void OnStopped()
+        {
+            Debug.Log("[VuforiaMobileSession] OnStopped()");
         }
 
         void OnError(VuforiaEngineError error)
         {
+            Debug.Log("[VuforiaMobileSession] OnError(" + error + ") IsRunning=" + IsRunning);
             if (!IsRunning) return;
             SessionError?.Invoke(error == VuforiaEngineError.INVALID_LICENSE ? "vuforia_license" : "camera_unavailable",
                 "Vuforia camera error: " + error);
@@ -101,6 +183,19 @@ namespace PhyXara.Bridge
         {
             if (!IsRunning)
                 return;
+
+            if (!scanningReported && Time.unscaledTime >= nextDebugLogTime)
+            {
+                nextDebugLogTime = Time.unscaledTime + 2f;
+                Debug.Log("[VuforiaMobileSession] LateUpdate waiting: IsInitialized=" +
+                    VuforiaApplication.Instance.IsInitialized + " appIsRunning=" +
+                    VuforiaApplication.Instance.IsRunning + " engineEnabled=" +
+                    (engine != null && engine.enabled) + " camEnabled=" +
+                    (arCamera != null && arCamera.enabled));
+            }
+
+            if (!scanningReported && VuforiaApplication.Instance.IsRunning)
+                ReportScanningOnce();
 
             ImageTargetBehaviour seen = null;
             foreach (var target in targets)
