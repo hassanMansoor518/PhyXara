@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Linking, Modal, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from 'react-native';
@@ -151,7 +151,6 @@ function Experiment({ number }: { number: number }) {
   };
   return (
     <SafeAreaView className="flex-1 bg-[#EEF3FD]" edges={['top', 'left', 'right', 'bottom']}>
-      <Stack.Screen options={{ headerShown: false }} />
       <StatusBar style="dark" />
       <View className="self-center flex-row items-center justify-between" style={{ width: frameWidth, paddingHorizontal: heroInset + 5 * headerScale, height: 70 * headerScale }}>
         <Pressable accessibilityRole="button" accessibilityLabel="Go back" className="rounded-full bg-[#F9FBFF] border border-[#D5E1F8] items-center justify-center" style={{ width: headerButton, height: headerButton }}
@@ -182,6 +181,11 @@ function Experiment({ number }: { number: number }) {
                 className={'min-h-11 flex-row items-center justify-center gap-1 rounded-2xl ' + (selected ? 'bg-[#1958ED] shadow-sm' : '')}
                 style={{ flex: tab.id === 'ar' ? 1.37 : 1 }}
                 onPress={() => {
+                  if (tab.id === 'ar' && arId) {
+                    if (userId && !progress.viewed) update({ kind: 'view' });
+                    void openAR();
+                    return;
+                  }
                   setActiveTab(tab.id);
                   if (tab.id === 'ar' && userId && !progress.viewed) update({ kind: 'view' });
                 }}>
