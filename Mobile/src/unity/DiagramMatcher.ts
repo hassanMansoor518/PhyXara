@@ -1,4 +1,4 @@
-import { unityConfig } from './config';
+import { getDiagramMatchUrl, unityConfig } from './config';
 
 export interface MatchResult {
   experimentId: string;
@@ -22,7 +22,7 @@ export class MockMatcher implements DiagramMatcher {
  * { "experimentId": string, "confidence": number }. See src/unity/README.md.
  */
 export class RemoteMatcher implements DiagramMatcher {
-  constructor(private readonly url: string) {}
+  constructor(private readonly url: string) { }
 
   async match(imageUri: string): Promise<MatchResult | null> {
     if (!this.url) {
@@ -47,7 +47,7 @@ export function createDiagramMatcher(): DiagramMatcher {
     if (__DEV__) return new MockMatcher();
     console.warn('[DiagramMatcher] mock matcher requested in a release build, using remote');
   }
-  return new RemoteMatcher(unityConfig.matchUrl);
+  return new RemoteMatcher(getDiagramMatchUrl());
 }
 
 export const DiagramMatcherService = {

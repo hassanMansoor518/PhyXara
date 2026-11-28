@@ -40,10 +40,20 @@ const withManifestConflictFix = (config) =>
     const app = AndroidConfig.Manifest.getMainApplicationOrThrow(manifest);
     const replace = new Set((app.$['tools:replace'] || '').split(',').filter(Boolean));
     replace.add('android:allowBackup');
+    replace.add('android:enableOnBackInvokedCallback');
     app.$['tools:replace'] = [...replace].join(',');
 
     for (const meta of app['meta-data'] || []) {
       if (meta.$['android:name'] === 'com.google.ar.core') meta.$['tools:replace'] = 'android:value';
+    }
+
+    const root = manifest.manifest;
+    root['uses-feature'] = root['uses-feature'] || [];
+    for (const feat of root['uses-feature']) {
+      if (feat.$['android:name'] === 'android.hardware.camera.ar' || feat.$['android:name'] === 'com.google.ar.core.depth') {
+        feat.$['android:required'] = 'false';
+        feat.$['tools:replace'] = 'android:required';
+      }
     }
     return mod;
   });
@@ -72,6 +82,8 @@ const withAbiAndPackaging = (config) =>
     }
     // Unity 6000.0 requires NDK r27c; use the same NDK for the app so only one is needed.
     src = src.replace(/ndkVersion\s+rootProject\.ext\.ndkVersion/, 'ndkVersion "27.2.12479018"');
+    // Vuforia's merged Unity manifest requires API 29; the Expo default is API 26.
+    src = src.replace(/minSdkVersion\s+rootProject\.ext\.minSdkVersion/, `minSdkVersion ${MIN_SDK}`);
     mod.modResults.contents = src;
     return mod;
   });
@@ -99,13 +111,20 @@ const withLibraryGradle9Fix = (config) =>
 // Expo's root plugin only sets ext.ndkVersion when it is absent, so every module (worklets, expo-modules, ...) uses r27c too.
 const withRootNdk = (config) =>
   withProjectBuildGradle(config, (mod) => {
-    const src = mod.modResults.contents;
+    let src = mod.modResults.contents;
     if (!src.includes('// unity: ndk')) {
-      mod.modResults.contents = src.replace(
+      src = src.replace(
         'apply plugin: "expo-root-project"',
         '// unity: ndk\next.ndkVersion = "27.2.12479018"\napply plugin: "expo-root-project"'
       );
     }
+    // Unity's ReflectionHelper scans ReactActivity's parent methods. Activity 1.13.0
+    // adds a method with PictureInPictureUiState (API 31), which crashes that scan
+    // on our supported Android 10 devices before Vuforia can initialize.
+    if (!src.includes('// unity: AndroidX Activity compatibility')) {
+      src += `\n// unity: AndroidX Activity compatibility (API 29-30)\nallprojects {\n  configurations.configureEach {\n    resolutionStrategy.force 'androidx.activity:activity:1.12.4', 'androidx.activity:activity-ktx:1.12.4', 'androidx.activity:activity-compose:1.12.4'\n  }\n}\n`;
+    }
+    mod.modResults.contents = src;
     return mod;
   });
 
@@ -114,9 +133,13 @@ const withRootNdk = (config) =>
 // Also keep Gradle light: the IL2CPP + CMake steps are memory hungry and parallel runs exhaust the Windows paging file.
 const withUnityGradleProperties = (config) =>
   withGradleProperties(config, (mod) => {
-    const exported = path.join(mod.modRequest.projectRoot, 'unity', 'builds', 'android', 'gradle.properties');
+    const candidates = [
+      path.join(mod.modRequest.projectRoot, 'unity', 'builds', 'android', 'gradle.properties'),
+      path.join(mod.modRequest.projectRoot, '..', 'AR_MODE', 'Builds', 'android', 'gradle.properties'),
+    ];
+    const exported = candidates.find((p) => fs.existsSync(p));
     const wanted = new Map();
-    if (fs.existsSync(exported)) {
+    if (exported) {
       for (const line of fs.readFileSync(exported, 'utf8').split('\n')) {
         const m = line.trim().match(/^(unity[A-Za-z.]*)=(.*)$/);
         if (m) wanted.set(m[1], m[2]);

@@ -45,3 +45,4 @@ app-example
 
 # Unity export copied in by scripts/sync-unity.js (large, regenerated)
 /unity/builds/
+/.native-build/

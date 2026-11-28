@@ -1,0 +1,36 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { test } = require('node:test');
+const { createLocalStore } = require('./localStore');
+const { getNotifications, markNotificationRead, dismissNotification } = require('./notifications');
+
+test('real activity creates user-scoped, persistent, openable notifications', async t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'phyxara-notifications-'));
+  const filename = path.join(directory, 'learning.sqlite');
+  let store = createLocalStore(filename);
+  t.after(() => { store.close(); fs.rmSync(directory, { recursive: true, force: true }); });
+  const occurredAt = new Date();
+  const topic = store.getTopics()[0];
+  store.saveLearningEvent('student-a', { eventId: 'chapter-0001', kind: 'topic_complete', target: topic.id, correct: 0, total: 0, occurredAt });
+  store.saveLearningEvent('student-a', { eventId: 'chapter-0001', kind: 'topic_complete', target: topic.id, correct: 0, total: 0, occurredAt });
+  store.savePracticalEvent('student-a', 1, 'lesson-00001', 'learn', {}, occurredAt);
+  const a = await getNotifications(store, 'student-a');
+  assert.equal(a.notifications.length, 2);
+  assert.equal(a.unreadCount, 2);
+  assert.ok(a.notifications.some(item => item.destination === 'chapter' && item.chapterId === topic.id));
+  assert.ok(a.notifications.some(item => item.destination === 'practical' && item.number === 1));
+  assert.deepEqual((await getNotifications(store, 'student-b')).notifications, []);
+  assert.equal(await markNotificationRead(store, 'student-b', 'learning:chapter-0001'), false);
+  assert.equal(await markNotificationRead(store, 'student-a', 'learning:chapter-0001'), true);
+  assert.equal(await dismissNotification(store, 'student-b', 'practical:lesson-00001'), false);
+  assert.equal(await dismissNotification(store, 'student-a', 'practical:lesson-00001'), true);
+  store.close();
+  store = createLocalStore(filename);
+  const persisted = await getNotifications(store, 'student-a');
+  assert.equal(persisted.notifications.length, 1);
+  assert.equal(persisted.unreadCount, 0);
+  assert.equal(persisted.notifications.find(item => item.id === 'learning:chapter-0001').read, true);
+  assert.equal(await dismissNotification(store, 'student-a', 'practical:lesson-00001'), false);
+});

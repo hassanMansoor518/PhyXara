@@ -1,5 +1,6 @@
 import { Camera } from 'expo-camera';
 import { router } from 'expo-router';
+import { Platform } from 'react-native';
 import type UnityView from '@azesmway/react-native-unity';
 import type { RefObject } from 'react';
 import {
@@ -11,11 +12,14 @@ import {
   UnityMode,
 } from './types';
 
+
 const UNITY_OBJECT = 'RNBridge';
 const UNITY_METHOD = 'OnMessage';
 export const UNITY_ROUTE = '/unity';
 
-export type OpenResult = { ok: true } | { ok: false; reason: 'camera_denied' | 'busy' };
+export type OpenResult =
+  | { ok: true }
+  | { ok: false; reason: 'camera_denied' | 'busy' | 'platform_unavailable' };
 
 /**
  * Typed wrapper around the Unity view. A single Unity player lives in the process (Unity as a
@@ -31,11 +35,13 @@ class UnityBridgeImpl {
   private unityReady = false;
   private fallbackTimer: ReturnType<typeof setTimeout> | null = null;
   private opening = false;
+  private openAcknowledged = false;
 
   async open(mode: UnityMode, experimentId: string): Promise<OpenResult> {
     if (this.opening) return { ok: false, reason: 'busy' };
 
     if (mode === 'ar') {
+      if (Platform.OS !== 'android') return { ok: false, reason: 'platform_unavailable' };
       // The scanner's expo-camera view must be unmounted (it is, once it loses focus) before Unity starts.
       const permission = await Camera.getCameraPermissionsAsync();
       const granted = permission.granted || (await Camera.requestCameraPermissionsAsync()).granted;
@@ -43,6 +49,7 @@ class UnityBridgeImpl {
     }
 
     this.opening = true;
+    this.openAcknowledged = false;
     this.pending = { mode, experimentId };
     router.push(UNITY_ROUTE as never);
     return { ok: true };
@@ -58,8 +65,17 @@ class UnityBridgeImpl {
     else router.replace('/(tabs)');
   }
 
+  retry(): void {
+    if (!this.pending) return;
+    this.cancelFallback();
+    this.openAcknowledged = false;
+    this.send({ type: 'stop' });
+    this.fallbackTimer = setTimeout(() => this.flushOpen(), 300);
+  }
+
   send(msg: OutboundMessage): void {
     const view = this.viewRef?.current;
+    if (msg.type === 'open') console.warn('[UnityBridge] sending open', msg.mode, msg.experimentId, 'view:', !!view);
     if (!view) {
       console.warn('[UnityBridge] send dropped, no Unity view attached:', msg.type);
       return;
@@ -91,6 +107,7 @@ class UnityBridgeImpl {
   }
 
   handleNativeMessage(raw: string): void {
+    console.warn('[UnityBridge] received from Unity:', raw);
     let msg: InboundMessage;
     try {
       msg = JSON.parse(raw) as InboundMessage;
@@ -102,13 +119,18 @@ class UnityBridgeImpl {
       this.unityReady = true;
       this.flushOpen();
     }
+    if ((msg.type === 'state' && msg.name !== 'stopped') || msg.type === 'error') {
+      this.openAcknowledged = true;
+      this.cancelFallback();
+    }
     this.handlers.forEach((h) => h(msg));
   }
 
   private flushOpen(): void {
     this.cancelFallback();
-    if (!this.pending) return;
+    if (!this.pending || this.openAcknowledged) return;
     this.send({ type: 'open', mode: this.pending.mode, experimentId: this.pending.experimentId });
+    this.fallbackTimer = setTimeout(() => this.flushOpen(), 3000);
   }
 
   private cancelFallback(): void {

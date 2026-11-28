@@ -3,6 +3,7 @@
 /.vs/
 **/[Oo]bj/
 *.log
+/Mobile/server/data/
 *.csproj
 *.sln
 *.suo
