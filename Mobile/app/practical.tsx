@@ -178,8 +178,8 @@ function Experiment({ number }: { number: number }) {
             const selected = activeTab === tab.id;
             return (
               <Pressable key={tab.id} accessibilityRole="tab" accessibilityState={{ selected }}
-                className={'min-h-11 flex-row items-center justify-center gap-1 rounded-2xl ' + (selected ? 'bg-[#1958ED] shadow-sm' : '')}
-                style={{ flex: tab.id === 'ar' ? 1.37 : 1 }}
+                className="min-h-11 flex-row items-center justify-center gap-1 rounded-2xl"
+                style={{ flex: tab.id === 'ar' ? 1.37 : 1, backgroundColor: selected ? '#1958ED' : 'transparent', elevation: selected ? 2 : 0 }}
                 onPress={() => {
                   if (tab.id === 'ar' && arId) {
                     if (userId && !progress.viewed) update({ kind: 'view' });
