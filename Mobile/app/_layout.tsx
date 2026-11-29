@@ -52,6 +52,7 @@ function InitialLayout() {
       'library',
       'electricity',
       'practical',
+      'practical-10',
       'ai-tutor',
       'quiz',
       'profile',
@@ -87,6 +88,7 @@ function InitialLayout() {
       <Stack.Screen name="animation" options={{ headerShown: false }} />
       <Stack.Screen name="library" options={{ headerShown: false }} />
       <Stack.Screen name="practical" options={{ headerShown: false }} />
+      <Stack.Screen name="practical-10" options={{ headerShown: false }} />
       <Stack.Screen name="electricity" options={{ headerShown: false }} />
       <Stack.Screen name="ai-tutor" options={{ headerShown: false }} />
       <Stack.Screen name="quiz" options={{ headerShown: false }} />

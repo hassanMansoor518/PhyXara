@@ -1,4 +1,5 @@
 import { class9Labs } from './class9Labs.ts';
+import { class10LabFromId, class10Labs } from './class10Labs.ts';
 
 type Item = [question: string, correct: string, wrong1: string, wrong2: string, wrong3: string, explanation: string];
 const bank: Item[][] = [
@@ -85,6 +86,22 @@ const bank: Item[][] = [
 ];
 
 export function practicalQuiz(number: number) {
+  const class10 = class10LabFromId(number);
+  if (class10) {
+    const others = class10Labs.filter(item => item.number !== class10.number);
+    const sourceQuestions = [
+      { question: 'What is the aim of this practical?', answer: class10.aim, distractors: others.slice(0, 3).map(item => item.aim), explanation: class10.aim },
+      { question: 'Which apparatus belongs to this practical?', answer: class10.apparatus, distractors: others.filter(item => item.apparatus !== class10.apparatus).slice(0, 3).map(item => item.apparatus), explanation: class10.apparatus },
+      { question: 'Which formula or relationship applies here?', answer: class10.formula, distractors: others.filter(item => item.formula !== class10.formula).slice(0, 3).map(item => item.formula), explanation: class10.formula },
+      { question: 'What result should the observations support?', answer: class10.result, distractors: others.slice(3, 6).map(item => item.result), explanation: class10.result },
+    ];
+    return sourceQuestions.map((item, index) => {
+      const options = [...item.distractors];
+      const correct = (class10.number + index) % 4;
+      options.splice(correct, 0, item.answer);
+      return { question: item.question, options, correct, explanation: item.explanation };
+    });
+  }
   const lab = class9Labs[number - 1];
   if (!lab) return [];
   const [label, value, unit] = lab.calculate(lab.readings.map(([, , example]) => example)).filter(([, result]) => result !== 0).at(-1)!;

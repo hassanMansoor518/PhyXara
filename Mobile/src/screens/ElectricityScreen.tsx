@@ -21,6 +21,7 @@ import { AppHeader } from '../components/AppHeader';
 import { BottomTabBar } from '../components/BottomTabBar';
 import { learningRequest, Progress, useLearningAccount, useLearningData } from '../services/learningService';
 import { class9Labs, class9LabsByChapter } from '../data/class9Labs';
+import { class10Labs } from '../data/class10Labs';
 import { PhysicsChapter, SINDH_PHYSICS_CHAPTERS } from '../data/physicsTopics';
 
 export const ElectricityScreen: React.FC = () => {
@@ -358,6 +359,14 @@ export const ElectricityScreen: React.FC = () => {
             <Text className="font-bold text-[#0F172A]">{class9Labs[number - 1].title}</Text>
           </Pressable>
         ))}
+        {chapter.classLevel === 'Class 10' && (chapter.id === 'optics' || chapter.id === 'electricity') &&
+          class10Labs.filter(lab => chapter.id === 'optics' ? lab.number <= 7 : lab.number >= 8).map(lab => (
+            <Pressable key={lab.number} accessibilityRole="button" className="rounded-2xl bg-white border border-[#DBEAFE] p-4 mt-3"
+              onPress={() => router.push({ pathname: '/practical-10', params: { experiment: String(lab.number) } })}>
+              <Text className="text-xs font-bold text-[#2563EB]">PRACTICAL {lab.number}</Text>
+              <Text className="font-bold text-[#0F172A]">{lab.title}</Text>
+            </Pressable>
+          ))}
         <Pressable className="rounded-2xl bg-[#2563EB] p-4 mt-4" disabled={completed}
           onPress={async () => {
             try {
