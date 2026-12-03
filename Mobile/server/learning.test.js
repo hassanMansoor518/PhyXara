@@ -138,7 +138,7 @@ test('the practical catalog works without a database and private history require
     const catalog = await (await fetch(base)).json();
     assert.equal(catalog.practicals.length, 16);
     assert.equal(catalog.practicals[0].unityModel, 'exp_vernier_caliper');
-    assert.equal(catalog.practicals[15].unityModel, null);
+    assert.equal(catalog.practicals[15].unityModel, 'referencematerial_13');
     const quiz = await (await fetch(base + '/1/quiz')).json();
     assert.equal(quiz.questions.length, 5);
     assert.ok(quiz.questions.every(question => !Object.hasOwn(question, 'correct')));

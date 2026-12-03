@@ -46,6 +46,35 @@ const MODEL_SOURCES = {
   'vernier': DEFAULT_MICROMETER_MODEL,
   'circuit': DEFAULT_MOTOR_MODEL,
   'mechanical-gear': DEFAULT_MOTOR_MODEL,
+  'inclined-plane': DEFAULT_MICROMETER_MODEL,
+  'free-fall': DEFAULT_MICROMETER_MODEL,
+  'limiting-friction': DEFAULT_MICROMETER_MODEL,
+  'rolling-friction': DEFAULT_MICROMETER_MODEL,
+  'principle-of-moments': DEFAULT_MICROMETER_MODEL,
+  'force-table': DEFAULT_MICROMETER_MODEL,
+  'simple-pendulum': DEFAULT_MICROMETER_MODEL,
+  'helical-spring': DEFAULT_MICROMETER_MODEL,
+  'archimedes-principle': DEFAULT_MICROMETER_MODEL,
+  'syringe-density': DEFAULT_MICROMETER_MODEL,
+  'calorimeter': DEFAULT_MICROMETER_MODEL,
+  'heating-curve': DEFAULT_MICROMETER_MODEL,
+};
+
+const CLASS9_EXPERIMENT_TARGETS = {
+  'micrometer': 'exp3_micrometer',
+  'vernier': 'exp_vernier_caliper',
+  'inclined-plane': 'referencematerial_3',
+  'free-fall': 'referencematerial_4',
+  'limiting-friction': 'referencematerial_5',
+  'rolling-friction': 'referencematerial_6',
+  'principle-of-moments': 'referencematerial_7',
+  'force-table': 'referencematerial_7',
+  'simple-pendulum': 'referencematerial_8',
+  'helical-spring': 'referencematerial_9',
+  'archimedes-principle': 'referencematerial_10',
+  'syringe-density': 'referencematerial_11',
+  'calorimeter': 'referencematerial_12',
+  'heating-curve': 'referencematerial_13',
 };
 
 /**
@@ -110,7 +139,7 @@ export const DiagramDetailScreen = ({ navigation = null, route = null } = {}) =>
       id,
       has3DModel: isModelVerified,
       description: diagramData.principle || diagramData.description || '',
-      experimentId: id === 'micrometer' ? 'exp3_micrometer' : id === 'vernier' ? 'exp_vernier_caliper' : id,
+      experimentId: CLASS9_EXPERIMENT_TARGETS[id] || id,
       modelSource: isModelVerified ? (MODEL_SOURCES[id] || DEFAULT_MICROMETER_MODEL) : null,
     };
   }, [diagramData]);
@@ -188,7 +217,10 @@ export const DiagramDetailScreen = ({ navigation = null, route = null } = {}) =>
           return;
         }
 
-        if (!['exp3_micrometer', 'exp_vernier_caliper'].includes(diagram.experimentId)) {
+        if (
+          !['exp3_micrometer', 'exp_vernier_caliper'].includes(diagram.experimentId) &&
+          !diagram.experimentId.startsWith('referencematerial_')
+        ) {
           Alert.alert(
             'AR Target Unavailable',
             'This diagram does not have a matching Vuforia image target in the current Unity build.',

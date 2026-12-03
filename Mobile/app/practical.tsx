@@ -3,13 +3,14 @@ import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Linking, Modal, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Circle, Line, Path, Polyline } from 'react-native-svg';
-import { ArrowLeft, ArrowRight, Bookmark, BookOpen, Box, Calculator, CheckCircle2, ChevronDown, FileText, FlaskConical, GraduationCap, Lightbulb, Settings2, Sparkles, Star, Target } from 'lucide-react-native';
+import Svg, { Circle, Line, Polyline } from 'react-native-svg';
+import { ArrowRight, BookOpen, Box, Calculator, CheckCircle2, ChevronDown, FileText, FlaskConical, Lightbulb, Settings2, Sparkles, Star, Target } from 'lucide-react-native';
 import { PracticalAssessment } from '../src/components/PracticalAssessment';
 import { emptyPracticalState, type PracticalEvent, type PracticalState } from '../src/data/practicalProgress';
 import { useLearningAccount, useLearningData } from '../src/services/learningService';
 import { UnityBridge } from '../src/unity/UnityBridge';
 import { AppHeader } from '../src/components/AppHeader';
+import { BottomTabBar } from '../src/components/BottomTabBar';
 import { PracticalHeroCard } from '../src/components/PracticalHeroCard';
 import { LabApparatus } from '../src/components/LabApparatus';
 import { class9Labs, practicalUnityModels } from '../src/data/class9Labs';
@@ -88,9 +89,6 @@ function Experiment({ number }: { number: number }) {
   const lab = class9Labs[number - 1];
   const { width } = useWindowDimensions();
   const frameWidth = Math.min(width, 430);
-  const headerScale = frameWidth / 390;
-  const heroInset = Math.round(6 * headerScale);
-  const headerButton = Math.round(49 * headerScale);
   const [activeTab, setActiveTab] = useState<(typeof practicalTabs)[number]['id']>('learn');
   const graph = graphAxes[number];
   const { userId, record } = useLearningAccount();
@@ -150,24 +148,16 @@ function Experiment({ number }: { number: number }) {
     }
   };
   return (
-    <SafeAreaView className="flex-1 bg-[#EEF3FD]" edges={['top', 'left', 'right', 'bottom']}>
+    <SafeAreaView className="flex-1 bg-[#F8FAFC]" edges={['top', 'left', 'right']}>
       <StatusBar style="dark" />
-      <View className="self-center flex-row items-center justify-between" style={{ width: frameWidth, paddingHorizontal: heroInset + 5 * headerScale, height: 70 * headerScale }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Go back" className="rounded-full bg-[#F9FBFF] border border-[#D5E1F8] items-center justify-center" style={{ width: headerButton, height: headerButton }}
-          onPress={() => router.canGoBack() ? router.back() : router.replace('/library')}><ArrowLeft size={Math.round(23 * headerScale)} color="#101B48" /></Pressable>
-        <Text accessibilityRole="header" className="font-black text-[#101B48]" style={{ fontSize: Math.round(22 * headerScale) }}>Practical {number}</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel={progress.bookmarked ? 'Remove bookmark' : 'Bookmark practical'} accessibilityState={{ selected: progress.bookmarked }}
-          onPress={() => update({ kind: 'bookmark', bookmarked: !progress.bookmarked })} className="items-center justify-center" style={{ width: headerButton, height: headerButton }}>
-          {progress.bookmarked ? <Bookmark size={24} color="#1754E9" fill="#BAD2FF" /> : <GraduationCap size={Math.round(32 * headerScale)} color="#1754E9" fill="#2B6DFA" />}
-        </Pressable>
-      </View>
-      <Svg width="100%" height={76} viewBox="0 0 390 76" preserveAspectRatio="none" pointerEvents="none"
-        style={{ position: 'absolute', bottom: 0, alignSelf: 'center', maxWidth: 430 }}>
-        <Path d="M0 68 Q75 28 146 58 T290 46 Q340 15 390 33 V76 H0Z" fill="#DDE8FD" />
-        <Path d="M192 76 Q263 74 300 39 T390 17 V76Z" fill="#BDD6FB" />
-        <Path d="M287 76 Q337 56 390 22 V76Z" fill="#72ABFB" />
-      </Svg>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 36, gap: 14, maxWidth: 430, width: '100%', alignSelf: 'center' }}>
+      <AppHeader
+        title={'Practical ' + number}
+        rightIcon="bookmark"
+        isStarred={progress.bookmarked}
+        onRightPress={() => update({ kind: 'bookmark', bookmarked: !progress.bookmarked })}
+        onBack={() => (router.canGoBack() ? router.back() : router.replace('/library'))}
+      />
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 36, gap: 14, maxWidth: 430, width: '100%', alignSelf: 'center' }}>
         <PracticalHeroCard number={number} title={lab.title} model={lab.model} pages={lab.pages} frameWidth={frameWidth}
           onOpenManual={manualUrl ? () => {
             void Linking.openURL(manualUrl.split('#')[0] + '#page=' + parseInt(lab.pages, 10))
@@ -308,6 +298,7 @@ function Experiment({ number }: { number: number }) {
           </Pressable>
         </SafeAreaView>
       </Modal>
+      <BottomTabBar activeTab="explore" />
     </SafeAreaView>
   );
 }
@@ -316,7 +307,15 @@ export default function PracticalRoute() {
   const { experiment } = useLocalSearchParams<{ experiment?: string }>();
   const number = Number(experiment);
   if (!Number.isInteger(number) || !class9Labs[number - 1]) {
-    return <SafeAreaView><AppHeader title="Practical" /><Text>Experiment not found.</Text></SafeAreaView>;
+    return (
+      <SafeAreaView className="flex-1 bg-[#F8FAFC]" edges={['top', 'left', 'right']}>
+        <AppHeader title="Practical" onBack={() => (router.canGoBack() ? router.back() : router.replace('/library'))} />
+        <View className="flex-1 p-5">
+          <Text className="text-[#475569]">Experiment not found.</Text>
+        </View>
+        <BottomTabBar activeTab="explore" />
+      </SafeAreaView>
+    );
   }
   return <Experiment key={number} number={number} />;
 }

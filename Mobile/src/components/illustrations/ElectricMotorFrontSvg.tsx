@@ -1,12 +1,27 @@
 import React from 'react';
 import { View } from 'react-native';
+import Animated, { useAnimatedProps, type SharedValue } from 'react-native-reanimated';
 import Svg, { Rect, Circle, Path, Line, Defs, LinearGradient, RadialGradient, Stop, G } from 'react-native-svg';
+
+const AnimatedGroup = Animated.createAnimatedComponent(G);
 
 export const ElectricMotorFrontSvg: React.FC<{
   width?: number;
   height?: number;
   rotationAngle?: number;
-}> = ({ width = 280, height = 220, rotationAngle = 0 }) => {
+  animatedRotation?: SharedValue<number>;
+}> = ({ width = 280, height = 220, rotationAngle = 0, animatedRotation }) => {
+  const rotorProps = useAnimatedProps(() => {
+    const radians = (animatedRotation ? animatedRotation.get() : rotationAngle) * Math.PI / 180;
+    const cos = Math.cos(radians);
+    const sin = Math.sin(radians);
+    return { transform: [cos, sin, -sin, cos, 105 - 105 * cos + 135 * sin, 135 - 105 * sin - 135 * cos] as [number, number, number, number, number, number] };
+  }, undefined, (props) => {
+    'worklet';
+    // Native SVG groups consume a matrix; preserve the same rotor pivot.
+    props.matrix = props.transform;
+    delete props.transform;
+  });
   return (
     <View className="items-center justify-center">
       <Svg width={width} height={height} viewBox="0 0 340 260" fill="none">
@@ -96,13 +111,13 @@ export const ElectricMotorFrontSvg: React.FC<{
         </G>
 
         {/* Copper Armature / Rotor visible through cutaway or front */}
-        <G transform={`rotate(${rotationAngle} 105 135)`}>
+        <AnimatedGroup animatedProps={rotorProps}>
           {/* Copper Coil Bundles */}
           <Path d="M 140 100 Q 185 85 230 100 Q 230 115 140 115 Z" fill="url(#copperGrad)" />
           <Path d="M 140 120 Q 185 110 230 120 Q 230 135 140 135 Z" fill="url(#copperGrad)" />
           <Path d="M 140 145 Q 185 140 230 145 Q 230 160 140 160 Z" fill="url(#copperGrad)" />
           <Path d="M 140 170 Q 185 165 230 170 Q 230 180 140 180 Z" fill="url(#copperGrad)" />
-        </G>
+        </AnimatedGroup>
 
         {/* Terminal Box on top */}
         <G>

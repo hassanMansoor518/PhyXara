@@ -89,7 +89,7 @@ export const HomeScreen: React.FC = () => {
       >
         <View className="mb-5">
           <View className="flex-row items-center">
-            <Text style={styles.poppinsBold} className="text-[22px] text-[#0F172A]">Hello, {userName}!</Text>
+            <Text style={styles.poppinsBold} className="text-[22px] text-[#0F172A] shrink">Hello, {userName}!</Text>
             <Text className="text-[20px] ml-1">👋</Text>
           </View>
           <Text style={styles.interRegular} className="text-[13px] text-[#64748B] mt-0.5">
@@ -203,9 +203,9 @@ export const HomeScreen: React.FC = () => {
                 onPress={() => router.push('/scanner')}
                 className="flex-1 bg-[#E6F8F8] border border-[#CDF0F0] rounded-2xl p-3.5 flex-row items-center justify-between active:opacity-85 shadow-sm"
               >
-                <View className="flex-row items-center">
+                <View className="flex-row items-center flex-1 min-w-0 mr-1">
                   <Scan size={18} color="#0EA5E9" />
-                  <Text className="text-xs font-bold text-[#0369A1] ml-2.5">Scan Diagram</Text>
+                  <Text className="text-xs font-bold text-[#0369A1] ml-2.5 flex-1">Scan Diagram</Text>
                 </View>
                 <ChevronRight size={16} color="#0EA5E9" />
               </Pressable>
@@ -215,9 +215,9 @@ export const HomeScreen: React.FC = () => {
                 onPress={() => router.push('/ai-tutor')}
                 className="flex-1 bg-[#F3EAFD] border border-[#E8DAFD] rounded-2xl p-3.5 flex-row items-center justify-between active:opacity-85 shadow-sm"
               >
-                <View className="flex-row items-center">
+                <View className="flex-row items-center flex-1 min-w-0 mr-1">
                   <Sparkles size={18} color="#8B5CF6" />
-                  <Text className="text-xs font-bold text-[#6D28D9] ml-2.5">Ask AI</Text>
+                  <Text className="text-xs font-bold text-[#6D28D9] ml-2.5 flex-1">Ask AI</Text>
                 </View>
                 <ChevronRight size={16} color="#8B5CF6" />
               </Pressable>
@@ -230,9 +230,9 @@ export const HomeScreen: React.FC = () => {
                 onPress={() => router.push('/quiz')}
                 className="flex-1 bg-[#FEF6E6] border border-[#FDE5BE] rounded-2xl p-3.5 flex-row items-center justify-between active:opacity-85 shadow-sm"
               >
-                <View className="flex-row items-center">
+                <View className="flex-row items-center flex-1 min-w-0 mr-1">
                   <FileText size={18} color="#D97706" />
-                  <Text className="text-xs font-bold text-[#B45309] ml-2.5">Practice Quiz</Text>
+                  <Text className="text-xs font-bold text-[#B45309] ml-2.5 flex-1">Practice Quiz</Text>
                 </View>
                 <ChevronRight size={16} color="#D97706" />
               </Pressable>
@@ -242,9 +242,9 @@ export const HomeScreen: React.FC = () => {
                 onPress={() => router.push('/library')}
                 className="flex-1 bg-[#EDF5FF] border border-[#D5E6FE] rounded-2xl p-3.5 flex-row items-center justify-between active:opacity-85 shadow-sm"
               >
-                <View className="flex-row items-center">
+                <View className="flex-row items-center flex-1 min-w-0 mr-1">
                   <Box size={18} color="#2563EB" />
-                  <Text className="text-xs font-bold text-[#1D4ED8] ml-2.5">Explore 3D</Text>
+                  <Text className="text-xs font-bold text-[#1D4ED8] ml-2.5 flex-1">Explore 3D</Text>
                 </View>
                 <ChevronRight size={16} color="#2563EB" />
               </Pressable>

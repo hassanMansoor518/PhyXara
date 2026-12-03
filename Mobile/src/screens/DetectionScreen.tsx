@@ -8,25 +8,31 @@ import { scannerService, DetectedDiagramData } from '../services/scannerService'
 
 import { useLearningAccount } from '../services/learningService';
 
+type ScanParams = { imageUri?: string; topicId?: string; scanId?: string };
+
 export const DetectionScreen: React.FC = () => {
+  const params = useLocalSearchParams<ScanParams>();
+  // A new scan gets fresh UI state; late results belong to the old session.
+  return <DetectionSession key={JSON.stringify([params.scanId, params.imageUri, params.topicId])} params={params} />;
+};
+
+function DetectionSession({ params }: { params: ScanParams }) {
   const { record } = useLearningAccount();
-  const params = useLocalSearchParams<{
-    imageUri?: string;
-    topicId?: string;
-    scanId?: string;
-  }>();
 
   const [status, setStatus] = useState<'scanning' | 'success' | 'error'>('scanning');
-  const [progress, setProgress] = useState(15);
+  const [progress, setProgress] = useState(20);
   const [detectedData, setDetectedData] = useState<DetectedDiagramData | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
   const activeScanRef = useRef<string>('');
+  const requestVersionRef = useRef<object | null>(null);
+  const tickerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const executeScan = useCallback(async () => {
-    setStatus('scanning');
-    setProgress(20);
-    setErrorMessage('');
-
+  const executeScan = useCallback(() => {
+    const requestVersion = {};
+    requestVersionRef.current = requestVersion;
+    if (tickerRef.current !== null) clearInterval(tickerRef.current);
+    const scanId = `scan_${Date.now()}`;
+    activeScanRef.current = scanId;
     // Smooth visual progress ticker while scanning is in progress
     const ticker = setInterval(() => {
       setProgress((prev) => {
@@ -34,17 +40,13 @@ export const DetectionScreen: React.FC = () => {
         return prev;
       });
     }, 200);
+    tickerRef.current = ticker;
 
-    try {
-      const scanId = `scan_${Date.now()}`;
-      activeScanRef.current = scanId;
-
-      const result = await scannerService.scanDiagram(params.imageUri, {
-        forcedTopicId: params.topicId,
-      });
-
+    return scannerService.scanDiagram(params.imageUri, {
+      forcedTopicId: params.topicId,
+    }).then(result => {
       // Ignore stale scan result if a new scan was started
-      if (activeScanRef.current !== scanId) {
+      if (requestVersionRef.current !== requestVersion) {
         clearInterval(ticker);
         return;
       }
@@ -59,15 +61,21 @@ export const DetectionScreen: React.FC = () => {
         setStatus('error');
         setErrorMessage(result.error);
       }
-    } catch (err: any) {
+    }).catch((err: unknown) => {
       clearInterval(ticker);
+      if (requestVersionRef.current !== requestVersion) return;
       setStatus('error');
-      setErrorMessage(err?.message || 'Diagram analysis failed. Please try again.');
-    }
+      setErrorMessage(err instanceof Error ? err.message : 'Diagram analysis failed. Please try again.');
+    });
   }, [params.imageUri, params.topicId]);
 
   useEffect(() => {
-    executeScan();
+    void executeScan();
+    return () => {
+      requestVersionRef.current = null;
+      activeScanRef.current = '';
+      if (tickerRef.current !== null) clearInterval(tickerRef.current);
+    };
   }, [executeScan]);
 
   const handleComplete = () => {
@@ -89,7 +97,10 @@ export const DetectionScreen: React.FC = () => {
   };
 
   const handleRetry = () => {
-    executeScan();
+    setStatus('scanning');
+    setProgress(20);
+    setErrorMessage('');
+    void executeScan();
   };
 
   const handleCancel = () => {

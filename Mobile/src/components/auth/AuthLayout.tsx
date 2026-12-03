@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import React, { PropsWithChildren, useEffect, useId } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, {
+  cancelAnimation,
   Easing,
   useAnimatedStyle,
   useSharedValue,
@@ -60,6 +61,12 @@ export function AuthLayout({ title, subtitle, footer, children }: PropsWithChild
       -1,
       true
     );
+    return () => {
+      cancelAnimation(waveBackX);
+      cancelAnimation(waveBackY);
+      cancelAnimation(waveMiddleX);
+      cancelAnimation(waveMiddleY);
+    };
   }, [waveBackX, waveBackY, waveMiddleX, waveMiddleY]);
 
   const waveBackStyle = useAnimatedStyle(() => ({

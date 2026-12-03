@@ -1,6 +1,7 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useIsFocused } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import {
   Camera,
   Sparkles,
@@ -152,6 +153,7 @@ export const ScannerScreen: React.FC = () => {
 
   return (
     <View className="flex-1 bg-black">
+      {isFocused && <StatusBar style="light" />}
       {isFocused && (
         <CameraView
           ref={cameraRef}
@@ -290,7 +292,7 @@ export const ScannerScreen: React.FC = () => {
                     ⚡ AC Induction Motor
                   </Text>
                   <Text className="text-[11px] text-[#92400E]">
-                    Chapter 15 • Shows: "No matching 3D model available"
+                    Chapter 15 • Shows: &quot;No matching 3D model available&quot;
                   </Text>
                 </View>
                 <Layers size={18} color="#D97706" />
@@ -306,7 +308,7 @@ export const ScannerScreen: React.FC = () => {
                     🔌 Electrical Circuit (Ohm’s Law)
                   </Text>
                   <Text className="text-[11px] text-[#92400E]">
-                    Chapter 14 • Shows: "No matching 3D model available"
+                    Chapter 14 • Shows: &quot;No matching 3D model available&quot;
                   </Text>
                 </View>
                 <Layers size={18} color="#D97706" />
@@ -322,7 +324,7 @@ export const ScannerScreen: React.FC = () => {
                     🔄 Step-up Transformer
                   </Text>
                   <Text className="text-[11px] text-[#92400E]">
-                    Chapter 15 • Shows: "No matching 3D model available"
+                    Chapter 15 • Shows: &quot;No matching 3D model available&quot;
                   </Text>
                 </View>
                 <Layers size={18} color="#D97706" />
@@ -338,7 +340,7 @@ export const ScannerScreen: React.FC = () => {
                     📐 Vernier Caliper
                   </Text>
                   <Text className="text-[11px] text-[#92400E]">
-                    Chapter 1 • Shows: "No matching 3D model available"
+                    Chapter 1 • Shows: &quot;No matching 3D model available&quot;
                   </Text>
                 </View>
                 <Layers size={18} color="#D97706" />
@@ -354,7 +356,7 @@ export const ScannerScreen: React.FC = () => {
                     ⚙️ Mechanical Gear Transmission
                   </Text>
                   <Text className="text-[11px] text-[#92400E]">
-                    Chapter 4 • Shows: "No matching 3D model available"
+                    Chapter 4 • Shows: &quot;No matching 3D model available&quot;
                   </Text>
                 </View>
                 <Layers size={18} color="#D97706" />
@@ -375,7 +377,7 @@ export const ScannerScreen: React.FC = () => {
                     ⚠️ Unrecognized / Non-Diagram Image
                   </Text>
                   <Text className="text-[11px] text-[#B91C1C]">
-                    Shows: "Unable to recognize this image. Please upload a clearer image..."
+                    Shows: &quot;Unable to recognize this image. Please upload a clearer image...&quot;
                   </Text>
                 </View>
                 <AlertTriangle size={18} color="#DC2626" />

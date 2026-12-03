@@ -1,0 +1,1207 @@
+PhyXara mobile UI and runtime audit — 3 December 2026
+Project: E:\hassan\hassan uni work\semester 8\PhyXara
+Branch: feature/Mobile (preserved)
+
+Overall result: fixes implemented and statically tested; NOT a clean-lint or device-verified release.
+No connected Android device/emulator was available. No runtime warning is claimed resolved on a device.
+
+A. UI BUGS AND FIXES
+
+1. Shared button colors and states
+Root cause: all non-primary loading spinners used #6C4DFF regardless of button variant; active:opacity-85 had no Tailwind configuration; loading and disabled appearance differed.
+Fix: variant-matched spinner/icon foreground, explicit disabled/loading/pressed opacity, accessibility state, and the missing opacity token. Default minimum heights remain 40/48/56, with room for enlarged/wrapped text. Radius and horizontal padding preserved.
+Files: Mobile/src/components/PrimaryButton.tsx; Mobile/tailwind.config.js.
+Status: FIXED AND VERIFIED by focused component/CSS checks; native rendering remains unverified.
+
+2. Shared search action color
+Root cause: purple scanner icon disagreed with its blue primary background token.
+Fix: use colors.primary.DEFAULT.
+File: Mobile/src/components/SearchBar.tsx.
+Status: FIXED BUT NOT VERIFIED on device.
+
+3. Detection layout
+Root cause: w-22/h-22 are absent from Tailwind's configured scale; text rows could overflow next to the percentage/confidence.
+Fix: explicit 88px success badge; shrink/flex text in constrained rows.
+File: Mobile/src/components/DetectionLoader.tsx.
+Status: generated badge styles FIXED AND VERIFIED; visual layout FIXED BUT NOT VERIFIED.
+
+4. Home and Explorer responsiveness
+Root cause: Home quick-action text and greeting did not shrink; practical/chapter badges could not wrap.
+Fix: flexible text containers and wrapping badge rows without changing screen structure or data.
+Files: Mobile/src/screens/HomeScreen.tsx; Mobile/src/screens/LibraryScreen.tsx.
+Status: FIXED BUT NOT VERIFIED on device.
+
+5. Onboarding clipping
+Root cause: page height used full window height without safe-area insets; a fixed-height page could clip content on short screens/large text.
+Fix: inset-aware page dimensions, vertical scrolling inside each horizontal page, bounded pager index and repositioning after layout changes.
+File: Mobile/src/screens/OnboardingScreen.tsx.
+Status: FIXED BUT NOT VERIFIED on device.
+
+6. Bottom controls and keyboard area
+Root cause: several full-screen pages excluded bottom safe-area protection.
+Fix: include bottom inset in Quiz, AI Tutor, Animation, Motor Viewer and Exploded View. Tutor error text now shrinks inside its row.
+Files: respective screen files listed in D.
+Status: FIXED BUT NOT VERIFIED on device.
+
+7. Viewer controls
+Root cause: inactive mode tabs applied vertical padding twice; labels could overflow. Grid width was captured once at module load.
+Fix: a shared mode-tab content height, wrapping labels, and useWindowDimensions for the grid's default width.
+Files: Mobile/src/components/viewer/ViewerModeSelector.tsx; PerspectiveGridFloor.tsx.
+Status: FIXED BUT NOT VERIFIED on device.
+
+8. System status-bar contrast
+Root cause: the global auto style followed system appearance while main pages use light backgrounds; the global bar was rendered after route-specific bars.
+Fix: dark-content default before the navigator; focused camera page explicitly uses light content. Existing auth/splash/dark-viewer overrides remain.
+Files: Mobile/app/_layout.tsx; Mobile/src/screens/ScannerScreen.tsx.
+Status: FIXED BUT NOT VERIFIED on device, including transitions back from dark routes.
+
+B. RUNTIME / LIFECYCLE INVESTIGATION
+
+No pre-existing mobile runtime log was supplied or found in the inspected log locations. Root logs were Unity export/check logs, outside scope.
+
+1. Motor render-time shared-value reads
+Exact library warning (identified in installed dependency source, NOT observed on a device):
+Reading from `value` during component render. Please ensure that you don't access the `value` property nor use `get` method of a shared value while React is rendering a component.
+Original source: MotorViewerScreen.tsx:156 and :159 passed rotationAngle.value during render.
+Fix: pass the shared value to front/side SVG illustrations and consume it in useAnimatedProps, adapting to SVG's native matrix. Existing geometry and pivots preserved. Motor/Exploded handlers use Reanimated get/set APIs compatible with React Compiler.
+Files: MotorViewerScreen.tsx, ExplodedViewScreen.tsx, ElectricMotorFrontSvg.tsx, ElectricMotorSideSvg.tsx.
+Verification: no render-time reads in focused checks; pivot remains fixed at 0/45/90/180/360 degrees; TypeScript and lint pass for these files.
+Status: FIXED AND VERIFIED in isolated checks; runtime warning disappearance FIXED BUT NOT VERIFIED.
+
+2. Detection timer/stale responses
+Root cause: scan progress interval had no unmount cleanup; late rejected scans could update the old screen. Date-based IDs alone could collide during effect replay.
+Fix: session-keyed UI state, interval cleanup, per-request object identity and stale-success/error guards. Retry resets state in its event handler. Result state changes run in promise callbacks. Scanning service, matching rules, persistence payloads, and navigation destinations unchanged.
+File: Mobile/src/screens/DetectionScreen.tsx.
+Verification: success, failure, unmount-before-success, unmount-before-failure, and Strict Mode replay tests pass; file lint passes.
+Status: FIXED AND VERIFIED in mocked lifecycle tests; live scanning remains unverified.
+
+3. AI Tutor duplicate requests / late UI updates
+Root cause: prompt chips and keyboard submission bypassed the send button's busy state; pending results could update after unmount.
+Fix: synchronous in-flight guard for all submission paths, disabled prompt chips while waiting, and mounted checks around async UI updates. API and message content unchanged.
+File: Mobile/src/screens/AITutorScreen.tsx.
+Verification: duplicate submissions produce one mocked request; late success/failure causes no state update after cleanup.
+Status: FIXED AND VERIFIED in mocked lifecycle tests; real service calls unverified.
+
+4. Animation cleanup and hook dependencies
+Root cause: repeating animation effects lacked cancellation, and some omitted values they read from their dependency lists. Animation screen timer kept running while hidden behind another route.
+Fix: cancel animations in cleanup; complete dependency arrays; separate splash navigation timer from dimension-dependent animation; pause animation-page activity when unfocused.
+Files: DetectionLoader.tsx, AuthLayout.tsx, ARIllustration.tsx, AtomSplashVisual.tsx, PhysicsModelIllustration.tsx, ElectricMotorAnimatedSvg.tsx, SplashScreen.tsx, AnimationScreen.tsx.
+Verification: relevant missing-dependency warnings removed; TypeScript/bundling pass. Native animation teardown not observed.
+Status: lint fixes FIXED AND VERIFIED; device lifecycle FIXED BUT NOT VERIFIED.
+Two pre-existing unused animated-style warnings remain in ElectricMotorAnimatedSvg.tsx. Its animation wiring has not been redesigned.
+
+5. Scanner JSX lint errors
+Exact diagnostic: `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.
+Root cause: literal quotation marks in JSX text at original lines 293,309,325,341,357,378.
+Fix: escape quotes; displayed text and scanner behavior unchanged.
+File: Mobile/src/screens/ScannerScreen.tsx.
+Status: FIXED AND VERIFIED by lint.
+
+6. Remaining findings: STILL UNRESOLVED
+- ThreeDViewer.js: conditional useGLTF and compiler/ref/shared-value findings, plus React Three Fiber property lint warnings. This pre-existing user-modified mixed native/web renderer was preserved byte-for-byte.
+- VernierViewerSvg.tsx: render-time ref and gesture/compiler findings. Interactive model code left unchanged.
+- useClass10Progress.ts: synchronous effect state update in the data hook; no data/business-logic changes made.
+- hooks/use-color-scheme.web.ts: web hydration state effect; web code excluded by scope.
+- Import aliases, unused values, service findings and remaining exact diagnostics appear in the appendices below. These are lint diagnostics, not proof of an emitted runtime warning.
+- Expo Doctor: 19/21 checks passed; dependency metadata and version alignment fail. Viro is marked untested on New Architecture; a Solana transitive package has no metadata. Twenty installed packages differ from Expo's expected versions. No dependencies upgraded, plugins changed, or diagnostic filters added.
+- Node build warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set. This comes from contradictory build-process environment variables, not mobile UI code; it remains visible.
+
+C. TESTING
+
+All project commands executed from Mobile unless noted.
+1. npm run lint: FAIL, latest standard Expo lint output 38 errors / 66 warnings.
+2. npx eslint app src components hooks --format json --output-file <audit>/lint-before.json and lint-after.json:
+   Same-scope baseline {"errors":56,"warnings":76}; after {"errors":39,"warnings":66}.
+   The extra error compared with expo lint is the explicitly included web hydration hook.
+3. npx tsc --noEmit: PASS before and after edits.
+4. node scripts/verify-mobile-ui.cjs: PASS, 14 focused checks. Uses real component source/Babel/Tailwind with mocked native hosts and network services. No device rendering or real data replacement.
+5. npx eslint scripts/verify-mobile-ui.cjs: PASS.
+6. npx expo install --check: reports 20 version differences; no install/upgrade requested.
+7. npx expo-doctor: 19/21 checks pass; see exact output below.
+8. npx expo export --platform android --output-dir <audit>/android-export-final --max-workers 2: Android Hermes bundle exported. This is a JS/assets export, NOT an APK build.
+9. CI=1 npx expo start --offline --port 8089 --max-workers 2: Metro started; GET /status returned HTTP 200 with packager-status:running. Temporary server stopped afterwards.
+10. adb devices -l: empty device list. App launch/native screen rendering and logcat comparison unavailable.
+11. git diff --check: PASS. Full task diff reviewed separately from existing user changes.
+
+Runtime regression matrix:
+- Login / Signup: auth logic unchanged; shared layout cleanup only; end-to-end UNVERIFIED.
+- Home / Learn / Explorer: bundle/static checks only; native layout/navigation UNVERIFIED.
+- Class 9 / Class 10 practicals and real data: data and practical files preserved; native behavior UNVERIFIED.
+- Diagram Detail: user's file preserved; shared mode/grid UI fixes statically checked; native behavior UNVERIFIED.
+- Progress / Achievements / Profile: screen source unchanged; bundle/static checks only; runtime UNVERIFIED.
+- AR entry points / Unity / Vuforia: integration, assets, native Android, model files untouched; device regression UNVERIFIED.
+- Navigation destinations and authentication/business logic were not changed. This is not a claim that all routes were exercised.
+
+D. GIT CHANGES
+
+Changed by this task (25 source/config files plus regression script and this report):
+- Mobile/app/_layout.tsx
+- Mobile/src/components/DetectionLoader.tsx
+- Mobile/src/components/PrimaryButton.tsx
+- Mobile/src/components/SearchBar.tsx
+- Mobile/src/components/auth/AuthLayout.tsx
+- Mobile/src/components/illustrations/ARIllustration.tsx
+- Mobile/src/components/illustrations/AtomSplashVisual.tsx
+- Mobile/src/components/illustrations/ElectricMotorAnimatedSvg.tsx
+- Mobile/src/components/illustrations/ElectricMotorFrontSvg.tsx
+- Mobile/src/components/illustrations/ElectricMotorSideSvg.tsx
+- Mobile/src/components/illustrations/PhysicsModelIllustration.tsx
+- Mobile/src/components/viewer/PerspectiveGridFloor.tsx
+- Mobile/src/components/viewer/ViewerModeSelector.tsx
+- Mobile/src/screens/AITutorScreen.tsx
+- Mobile/src/screens/AnimationScreen.tsx
+- Mobile/src/screens/DetectionScreen.tsx
+- Mobile/src/screens/ExplodedViewScreen.tsx
+- Mobile/src/screens/HomeScreen.tsx
+- Mobile/src/screens/LibraryScreen.tsx
+- Mobile/src/screens/MotorViewerScreen.tsx
+- Mobile/src/screens/OnboardingScreen.tsx
+- Mobile/src/screens/QuizScreen.tsx
+- Mobile/src/screens/ScannerScreen.tsx
+- Mobile/src/screens/SplashScreen.tsx
+- Mobile/tailwind.config.js
+- Mobile/scripts/verify-mobile-ui.cjs
+- Mobile/UI_FIX_REPORT.txt
+
+Pre-existing changes preserved (SHA-256 comparison):
+- Mobile/src/components/illustrations/Class9ApparatusSvg.tsx: UNCHANGED
+- Mobile/app/practical.tsx: UNCHANGED
+- Mobile/server/geminiService.js: UNCHANGED
+- Mobile/server/learning.test.js: UNCHANGED
+- Mobile/src/components/ScanOverlay.tsx: UNCHANGED
+- Mobile/src/components/ThreeDViewer.js: UNCHANGED
+- Mobile/src/data/class9Labs.ts: UNCHANGED
+- Mobile/src/screens/DiagramDetailScreen.js: UNCHANGED
+- Mobile/src/services/scannerService.ts: UNCHANGED
+
+No new unrelated changes. Existing server/data/3D modifications were present before this task and were not edited.
+No reset, clean, stash, commit, push, APK build, dependency upgrade, native Android change, Unity change, Vuforia change, or warning suppression was performed.
+
+E. FINAL STATUS
+
+FIXED AND VERIFIED: tested button states/styles, motor render-read/pivot checks, detection lifecycle guards, tutor duplicate/late response guards, listed lint errors/dependency warnings in changed effects, TypeScript, Metro startup, Android bundling.
+FIXED BUT NOT VERIFIED: device appearance, safe-area behavior across Android sizes, screen transitions/status bars, actual native animation teardown, and runtime warning disappearance.
+STILL UNRESOLVED: remaining lint errors/warnings and Expo dependency/metadata diagnostics; full device regression and before/after runtime logs unavailable.
+This work does not establish that the entire application is warning-free.
+
+API references consulted:
+- https://docs.expo.dev/versions/v54.0.0/ (repository instruction; site redirects to current docs; installed app is SDK 57)
+- https://docs.swmansion.com/react-native-reanimated/docs/core/useSharedValue/
+- https://docs.swmansion.com/react-native-reanimated/docs/core/cancelAnimation/
+
+APPENDIX 1 — EXACT BASELINE DIAGNOSTICS IN TASK-EDITED FILES
+
+Mobile/src/components/DetectionLoader.tsx:57:6 [react-hooks/exhaustive-deps]
+React Hook useEffect has missing dependencies: 'badgeOpacity', 'badgeScale', and 'pulseScale'. Either include them or remove the dependency array.
+
+Mobile/src/components/illustrations/AtomSplashVisual.tsx:40:6 [react-hooks/exhaustive-deps]
+React Hook useEffect has missing dependencies: 'corePulse', 'cubeFloat', and 'rotation'. Either include them or remove the dependency array.
+
+Mobile/src/components/illustrations/ElectricMotorAnimatedSvg.tsx:37:6 [react-hooks/exhaustive-deps]
+React Hook useEffect has missing dependencies: 'fluxWave' and 'rotation'. Either include them or remove the dependency array.
+
+Mobile/src/components/illustrations/ElectricMotorAnimatedSvg.tsx:39:9 [@typescript-eslint/no-unused-vars]
+'animatedRotorStyle' is assigned a value but never used.
+
+Mobile/src/components/illustrations/ElectricMotorAnimatedSvg.tsx:43:9 [@typescript-eslint/no-unused-vars]
+'animatedGlowStyle' is assigned a value but never used.
+
+Mobile/src/screens/DetectionScreen.tsx:70:5 [react-hooks/set-state-in-effect]
+Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+E:\hassan\hassan uni work\semester 8\PhyXara\Mobile\src\screens\DetectionScreen.tsx:70:5
+  68 |
+  69 |   useEffect(() => {
+> 70 |     executeScan();
+     |     ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  71 |   }, [executeScan]);
+  72 |
+  73 |   const handleComplete = () => {
+
+Mobile/src/screens/ExplodedViewScreen.tsx:43:5 [react-hooks/immutability]
+Error: This value cannot be modified
+
+This modifies a variable that React considers immutable.
+
+E:\hassan\hassan uni work\semester 8\PhyXara\Mobile\src\screens\ExplodedViewScreen.tsx:43:5
+  41 |   const handleReset = () => {
+  42 |     setSeparation(1);
+> 43 |     scale.value = withSpring(1);
+     |     ^^^^^ `scale` cannot be modified
+  44 |     savedScale.value = 1;
+  45 |   };
+  46 |
+
+Mobile/src/screens/ExplodedViewScreen.tsx:49:7 [react-hooks/immutability]
+Error: This value cannot be modified
+
+This modifies a variable that React considers immutable.
+
+E:\hassan\hassan uni work\semester 8\PhyXara\Mobile\src\screens\ExplodedViewScreen.tsx:49:7
+  47 |   const handleToggleZoom = () => {
+  48 |     if (scale.value > 1.1) {
+> 49 |       scale.value = withSpring(1);
+     |       ^^^^^ `scale` cannot be modified
+  50 |       savedScale.value = 1;
+  51 |     } else {
+  52 |       scale.value = withSpring(1.3);
+
+Mobile/src/screens/LibraryScreen.tsx:18:23 [@typescript-eslint/no-unused-vars]
+'setSearchQuery' is assigned a value but never used.
+
+Mobile/src/screens/MotorViewerScreen.tsx:3:3 [@typescript-eslint/no-unused-vars]
+'BookOpen' is defined but never used.
+
+Mobile/src/screens/MotorViewerScreen.tsx:68:7 [react-hooks/immutability]
+Error: This value cannot be modified
+
+This modifies a variable that React considers immutable.
+
+E:\hassan\hassan uni work\semester 8\PhyXara\Mobile\src\screens\MotorViewerScreen.tsx:68:7
+  66 |   const handleToggleZoom = () => {
+  67 |     if (scale.value > 1.1) {
+> 68 |       scale.value = withSpring(1);
+     |       ^^^^^ `scale` cannot be modified
+  69 |       savedScale.value = 1;
+  70 |     } else {
+  71 |       scale.value = withSpring(1.35);
+
+Mobile/src/screens/MotorViewerScreen.tsx:78:5 [react-hooks/immutability]
+Error: This value cannot be modified
+
+This modifies a variable that React considers immutable.
+
+E:\hassan\hassan uni work\semester 8\PhyXara\Mobile\src\screens\MotorViewerScreen.tsx:78:5
+  76 |   const handleReset = () => {
+  77 |     rotationAngle.value = withSpring(0);
+> 78 |     scale.value = withSpring(1);
+     |     ^^^^^ `scale` cannot be modified
+  79 |     savedScale.value = 1;
+  80 |   };
+  81 |
+
+Mobile/src/screens/QuizScreen.tsx:2:10 [@typescript-eslint/no-unused-vars]
+'Award' is defined but never used.
+
+Mobile/src/screens/QuizScreen.tsx:2:17 [@typescript-eslint/no-unused-vars]
+'CheckCircle2' is defined but never used.
+
+Mobile/src/screens/QuizScreen.tsx:2:45 [@typescript-eslint/no-unused-vars]
+'RotateCcw' is defined but never used.
+
+Mobile/src/screens/QuizScreen.tsx:2:64 [@typescript-eslint/no-unused-vars]
+'XCircle' is defined but never used.
+
+Mobile/src/screens/ScannerScreen.tsx:293:41 [react/no-unescaped-entities]
+`"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.
+
+Mobile/src/screens/ScannerScreen.tsx:293:72 [react/no-unescaped-entities]
+`"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.
+
+Mobile/src/screens/ScannerScreen.tsx:309:41 [react/no-unescaped-entities]
+`"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.
+
+Mobile/src/screens/ScannerScreen.tsx:309:72 [react/no-unescaped-entities]
+`"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.
+
+Mobile/src/screens/ScannerScreen.tsx:325:41 [react/no-unescaped-entities]
+`"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.
+
+Mobile/src/screens/ScannerScreen.tsx:325:72 [react/no-unescaped-entities]
+`"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.
+
+Mobile/src/screens/ScannerScreen.tsx:341:40 [react/no-unescaped-entities]
+`"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.
+
+Mobile/src/screens/ScannerScreen.tsx:341:71 [react/no-unescaped-entities]
+`"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.
+
+Mobile/src/screens/ScannerScreen.tsx:357:40 [react/no-unescaped-entities]
+`"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.
+
+Mobile/src/screens/ScannerScreen.tsx:357:71 [react/no-unescaped-entities]
+`"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.
+
+Mobile/src/screens/ScannerScreen.tsx:378:28 [react/no-unescaped-entities]
+`"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.
+
+Mobile/src/screens/ScannerScreen.tsx:378:93 [react/no-unescaped-entities]
+`"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.
+
+Mobile/src/screens/SplashScreen.tsx:78:6 [react-hooks/exhaustive-deps]
+React Hook useEffect has missing dependencies: 'atomOpacity', 'atomScale', 'autoNavigate', 'barOpacity', 'logoOpacity', 'logoScale', 'shimmerX', 'textOpacity', 'textTranslateY', and 'width'. Either include them or remove the dependency array.
+
+APPENDIX 2 — EXACT REMAINING LINT DIAGNOSTICS (STATIC, NOT DEVICE LOGS)
+
+Mobile/app/(tabs)/explore.tsx:1:8 [WARNING import/no-named-as-default]
+Using exported name 'LibraryScreen' as identifier for default import.
+
+Mobile/app/(tabs)/index.tsx:1:8 [WARNING import/no-named-as-default]
+Using exported name 'HomeScreen' as identifier for default import.
+
+Mobile/app/ai-tutor.tsx:1:8 [WARNING import/no-named-as-default]
+Using exported name 'AITutorScreen' as identifier for default import.
+
+Mobile/app/animation.tsx:1:8 [WARNING import/no-named-as-default]
+Using exported name 'AnimationScreen' as identifier for default import.
+
+Mobile/app/detection.tsx:1:8 [WARNING import/no-named-as-default]
+Using exported name 'DetectionScreen' as identifier for default import.
+
+Mobile/app/electricity.tsx:1:8 [WARNING import/no-named-as-default]
+Using exported name 'ElectricityScreen' as identifier for default import.
+
+Mobile/app/exploded-view.tsx:1:8 [WARNING import/no-named-as-default]
+Using exported name 'ExplodedViewScreen' as identifier for default import.
+
+Mobile/app/forgot-password.tsx:1:8 [WARNING import/no-named-as-default]
+Using exported name 'ForgotPasswordScreen' as identifier for default import.
+
+Mobile/app/index.tsx:1:8 [WARNING import/no-named-as-default]
+Using exported name 'SplashScreen' as identifier for default import.
+
+Mobile/app/library.tsx:1:8 [WARNING import/no-named-as-default]
+Using exported name 'LibraryScreen' as identifier for default import.
+
+Mobile/app/login.tsx:1:8 [WARNING import/no-named-as-default]
+Using exported name 'LoginScreen' as identifier for default import.
+
+Mobile/app/motor-viewer.tsx:1:8 [WARNING import/no-named-as-default]
+Using exported name 'MotorViewerScreen' as identifier for default import.
+
+Mobile/app/onboarding.tsx:1:8 [WARNING import/no-named-as-default]
+Using exported name 'OnboardingScreen' as identifier for default import.
+
+Mobile/app/profile.tsx:1:8 [WARNING import/no-named-as-default]
+Using exported name 'ProfileScreen' as identifier for default import.
+
+Mobile/app/progress.tsx:1:8 [WARNING import/no-named-as-default]
+Using exported name 'ProgressScreen' as identifier for default import.
+
+Mobile/app/quiz.tsx:1:8 [WARNING import/no-named-as-default]
+Using exported name 'QuizScreen' as identifier for default import.
+
+Mobile/app/register.tsx:1:8 [WARNING import/no-named-as-default]
+Using exported name 'RegisterScreen' as identifier for default import.
+
+Mobile/app/scanner.tsx:1:8 [WARNING import/no-named-as-default]
+Using exported name 'ScannerScreen' as identifier for default import.
+
+Mobile/app/splash.tsx:1:8 [WARNING import/no-named-as-default]
+Using exported name 'SplashScreen' as identifier for default import.
+
+Mobile/components/ui/icon-symbol.tsx:8:6 [WARNING @typescript-eslint/no-unused-vars]
+'IconMapping' is defined but never used.
+
+Mobile/hooks/use-color-scheme.web.ts:11:5 [ERROR react-hooks/set-state-in-effect]
+Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+E:\hassan\hassan uni work\semester 8\PhyXara\Mobile\hooks\use-color-scheme.web.ts:11:5
+   9 |
+  10 |   useEffect(() => {
+> 11 |     setHasHydrated(true);
+     |     ^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  12 |   }, []);
+  13 |
+  14 |   const colorScheme = useRNColorScheme();
+
+Mobile/src/components/ThreeDViewer.js:11:3 [WARNING no-unused-vars]
+'ScrollView' is defined but never used.
+
+Mobile/src/components/ThreeDViewer.js:21:3 [WARNING no-unused-vars]
+'interpolate' is defined but never used.
+
+Mobile/src/components/ThreeDViewer.js:23:26 [WARNING no-unused-vars]
+'AlertCircle' is defined but never used.
+
+Mobile/src/components/ThreeDViewer.js:65:7 [WARNING no-unused-vars]
+'DEG_TO_RAD' is assigned a value but never used.
+
+Mobile/src/components/ThreeDViewer.js:89:13 [WARNING react/no-unknown-property]
+Unknown property 'position' found
+
+Mobile/src/components/ThreeDViewer.js:90:27 [WARNING react/no-unknown-property]
+Unknown property 'args' found
+
+Mobile/src/components/ThreeDViewer.js:91:47 [WARNING react/no-unknown-property]
+Unknown property 'metalness' found
+
+Mobile/src/components/ThreeDViewer.js:91:63 [WARNING react/no-unknown-property]
+Unknown property 'roughness' found
+
+Mobile/src/components/ThreeDViewer.js:93:13 [WARNING react/no-unknown-property]
+Unknown property 'position' found
+
+Mobile/src/components/ThreeDViewer.js:94:24 [WARNING react/no-unknown-property]
+Unknown property 'args' found
+
+Mobile/src/components/ThreeDViewer.js:95:47 [WARNING react/no-unknown-property]
+Unknown property 'metalness' found
+
+Mobile/src/components/ThreeDViewer.js:95:63 [WARNING react/no-unknown-property]
+Unknown property 'roughness' found
+
+Mobile/src/components/ThreeDViewer.js:115:26 [ERROR react-hooks/rules-of-hooks]
+React Hook "useGLTF" is called conditionally. React Hooks must be called in the exact same order in every component render.
+
+Mobile/src/components/ThreeDViewer.js:159:27 [WARNING react/no-unknown-property]
+Unknown property 'position' found
+
+Mobile/src/components/ThreeDViewer.js:159:47 [WARNING react/no-unknown-property]
+Unknown property 'rotation' found
+
+Mobile/src/components/ThreeDViewer.js:162:22 [WARNING react/no-unknown-property]
+Unknown property 'object' found
+
+Mobile/src/components/ThreeDViewer.js:162:56 [WARNING react/no-unknown-property]
+Unknown property 'dispose' found
+
+Mobile/src/components/ThreeDViewer.js:165:20 [WARNING react/no-unknown-property]
+Unknown property 'object' found
+
+Mobile/src/components/ThreeDViewer.js:165:54 [WARNING react/no-unknown-property]
+Unknown property 'dispose' found
+
+Mobile/src/components/ThreeDViewer.js:241:46 [ERROR react-hooks/purity]
+Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+  239 |   // Interaction tracking for idle auto-rotate
+  240 |   const isTouching = useSharedValue(false);
+> 241 |   const lastInteractionTime = useSharedValue(Date.now());
+      |                                              ^^^^^^^^^^ Cannot call impure function
+  242 |
+  243 |   // Entry animation
+  244 |   const entryProgress = useSharedValue(0);
+
+Mobile/src/components/ThreeDViewer.js:257:6 [WARNING react-hooks/exhaustive-deps]
+React Hook useEffect has missing dependencies: 'entryProgress' and 'onLoad'. Either include them or remove the dependency array. If 'onLoad' changes too often, find the parent component that defines it and wrap that definition in useCallback.
+
+Mobile/src/components/ThreeDViewer.js:312:6 [WARNING react-hooks/exhaustive-deps]
+React Hook useCallback has missing dependencies: 'isTouching.value', 'pitchAngle', 'velocityX', 'velocityY', and 'yawAngle'. Either include them or remove the dependency array.
+
+Mobile/src/components/ThreeDViewer.js:346:6 [WARNING react-hooks/exhaustive-deps]
+React Hook useEffect has missing dependencies: 'isTouching.value' and 'yawAngle'. Either include them or remove the dependency array.
+
+Mobile/src/components/ThreeDViewer.js:367:9 [WARNING no-unused-vars]
+'rotationFactor' is assigned a value but never used.
+
+Mobile/src/components/ThreeDViewer.js:390:14 [ERROR react-hooks/refs]
+Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+  388 |     .maxPointers(1) // Ensures pinch (2 fingers) never triggers rotation
+  389 |     .enabled(enableRotate)
+> 390 |     .onBegin(() => {
+      |              ^^^^^^^
+> 391 |       'worklet';
+      | ^^^^^^^^^^^^^^^^
+> 392 |       isTouching.value = true;
+      | ^^^^^^^^^^^^^^^^
+> 393 |       velocityX.value = 0;
+      | ^^^^^^^^^^^^^^^^
+> 394 |       velocityY.value = 0;
+      | ^^^^^^^^^^^^^^^^
+> 395 |       // Snapshot current angles so we can compute delta cleanly
+      | ^^^^^^^^^^^^^^^^
+> 396 |       startYaw.value = yawAngle.value;
+      | ^^^^^^^^^^^^^^^^
+> 397 |       startPitch.value = pitchAngle.value;
+      | ^^^^^^^^^^^^^^^^
+> 398 |       runOnJS(onTouchStart)();
+      | ^^^^^^^^^^^^^^^^
+> 399 |     })
+      | ^^^^^^ Passing a ref to a function may read its value during render
+  400 |     .onUpdate((e) => {
+  401 |       'worklet';
+  402 |       // yaw = startYaw + dx * 0.4  (horizontal drag)
+
+Mobile/src/components/ThreeDViewer.js:392:7 [ERROR react-hooks/immutability]
+Error: This value cannot be modified
+
+Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook.
+
+  390 |     .onBegin(() => {
+  391 |       'worklet';
+> 392 |       isTouching.value = true;
+      |       ^^^^^^^^^^ `isTouching` cannot be modified
+  393 |       velocityX.value = 0;
+  394 |       velocityY.value = 0;
+  395 |       // Snapshot current angles so we can compute delta cleanly
+
+Mobile/src/components/ThreeDViewer.js:393:7 [ERROR react-hooks/immutability]
+Error: This value cannot be modified
+
+Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook.
+
+  391 |       'worklet';
+  392 |       isTouching.value = true;
+> 393 |       velocityX.value = 0;
+      |       ^^^^^^^^^ `velocityX` cannot be modified
+  394 |       velocityY.value = 0;
+  395 |       // Snapshot current angles so we can compute delta cleanly
+  396 |       startYaw.value = yawAngle.value;
+
+Mobile/src/components/ThreeDViewer.js:394:7 [ERROR react-hooks/immutability]
+Error: This value cannot be modified
+
+Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook.
+
+  392 |       isTouching.value = true;
+  393 |       velocityX.value = 0;
+> 394 |       velocityY.value = 0;
+      |       ^^^^^^^^^ `velocityY` cannot be modified
+  395 |       // Snapshot current angles so we can compute delta cleanly
+  396 |       startYaw.value = yawAngle.value;
+  397 |       startPitch.value = pitchAngle.value;
+
+Mobile/src/components/ThreeDViewer.js:403:7 [ERROR react-hooks/immutability]
+Error: This value cannot be modified
+
+Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook.
+
+  401 |       'worklet';
+  402 |       // yaw = startYaw + dx * 0.4  (horizontal drag)
+> 403 |       yawAngle.value = (startYaw.value + e.translationX * 0.4) % 360;
+      |       ^^^^^^^^ `yawAngle` cannot be modified
+  404 |       // pitch = clamp(startPitch - dy * 0.3, -60, 60)  (vertical drag, inverted)
+  405 |       const newPitch = startPitch.value - e.translationY * 0.3;
+  406 |       pitchAngle.value = Math.max(-60, Math.min(60, newPitch));
+
+Mobile/src/components/ThreeDViewer.js:406:7 [ERROR react-hooks/immutability]
+Error: This value cannot be modified
+
+Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook.
+
+  404 |       // pitch = clamp(startPitch - dy * 0.3, -60, 60)  (vertical drag, inverted)
+  405 |       const newPitch = startPitch.value - e.translationY * 0.3;
+> 406 |       pitchAngle.value = Math.max(-60, Math.min(60, newPitch));
+      |       ^^^^^^^^^^ `pitchAngle` cannot be modified
+  407 |     })
+  408 |     .onEnd((e) => {
+  409 |       'worklet';
+
+Mobile/src/components/ThreeDViewer.js:408:12 [ERROR react-hooks/refs]
+Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+  406 |       pitchAngle.value = Math.max(-60, Math.min(60, newPitch));
+  407 |     })
+> 408 |     .onEnd((e) => {
+      |            ^^^^^^^^
+> 409 |       'worklet';
+      | ^^^^^^^^^^^^^^^^
+> 410 |       isTouching.value = false;
+      | ^^^^^^^^^^^^^^^^
+> 411 |       lastInteractionTime.value = Date.now();
+      | ^^^^^^^^^^^^^^^^
+> 412 |       // Store release velocity for inertia (scaled to deg/frame)
+      | ^^^^^^^^^^^^^^^^
+> 413 |       velocityX.value = e.velocityX * 0.003;
+      | ^^^^^^^^^^^^^^^^
+> 414 |       velocityY.value = e.velocityY * 0.002;
+      | ^^^^^^^^^^^^^^^^
+> 415 |       runOnJS(onTouchEnd)();
+      | ^^^^^^^^^^^^^^^^
+> 416 |     });
+      | ^^^^^^ Passing a ref to a function may read its value during render
+  417 |
+  418 |   // Pinch → zoom only (two fingers)
+  419 |   const pinchGesture = Gesture.Pinch()
+
+Mobile/src/components/ThreeDViewer.js:410:7 [ERROR react-hooks/immutability]
+Error: This value cannot be modified
+
+Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook.
+
+  408 |     .onEnd((e) => {
+  409 |       'worklet';
+> 410 |       isTouching.value = false;
+      |       ^^^^^^^^^^ `isTouching` cannot be modified
+  411 |       lastInteractionTime.value = Date.now();
+  412 |       // Store release velocity for inertia (scaled to deg/frame)
+  413 |       velocityX.value = e.velocityX * 0.003;
+
+Mobile/src/components/ThreeDViewer.js:411:35 [ERROR react-hooks/purity]
+Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+  409 |       'worklet';
+  410 |       isTouching.value = false;
+> 411 |       lastInteractionTime.value = Date.now();
+      |                                   ^^^^^^^^^^ Cannot call impure function
+  412 |       // Store release velocity for inertia (scaled to deg/frame)
+  413 |       velocityX.value = e.velocityX * 0.003;
+  414 |       velocityY.value = e.velocityY * 0.002;
+
+Mobile/src/components/ThreeDViewer.js:413:7 [ERROR react-hooks/immutability]
+Error: This value cannot be modified
+
+Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook.
+
+  411 |       lastInteractionTime.value = Date.now();
+  412 |       // Store release velocity for inertia (scaled to deg/frame)
+> 413 |       velocityX.value = e.velocityX * 0.003;
+      |       ^^^^^^^^^ `velocityX` cannot be modified
+  414 |       velocityY.value = e.velocityY * 0.002;
+  415 |       runOnJS(onTouchEnd)();
+  416 |     });
+
+Mobile/src/components/ThreeDViewer.js:414:7 [ERROR react-hooks/immutability]
+Error: This value cannot be modified
+
+Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook.
+
+  412 |       // Store release velocity for inertia (scaled to deg/frame)
+  413 |       velocityX.value = e.velocityX * 0.003;
+> 414 |       velocityY.value = e.velocityY * 0.002;
+      |       ^^^^^^^^^ `velocityY` cannot be modified
+  415 |       runOnJS(onTouchEnd)();
+  416 |     });
+  417 |
+
+Mobile/src/components/ThreeDViewer.js:421:14 [ERROR react-hooks/refs]
+Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+  419 |   const pinchGesture = Gesture.Pinch()
+  420 |     .enabled(enableZoom)
+> 421 |     .onBegin(() => {
+      |              ^^^^^^^
+> 422 |       'worklet';
+      | ^^^^^^^^^^^^^^^^
+> 423 |       isTouching.value = true;
+      | ^^^^^^^^^^^^^^^^
+> 424 |       runOnJS(onTouchStart)();
+      | ^^^^^^^^^^^^^^^^
+> 425 |     })
+      | ^^^^^^ Passing a ref to a function may read its value during render
+  426 |     .onUpdate((e) => {
+  427 |       'worklet';
+  428 |       // Smooth lerp toward target scale
+
+Mobile/src/components/ThreeDViewer.js:423:7 [ERROR react-hooks/immutability]
+Error: This value cannot be modified
+
+Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook.
+
+  421 |     .onBegin(() => {
+  422 |       'worklet';
+> 423 |       isTouching.value = true;
+      |       ^^^^^^^^^^ `isTouching` cannot be modified
+  424 |       runOnJS(onTouchStart)();
+  425 |     })
+  426 |     .onUpdate((e) => {
+
+Mobile/src/components/ThreeDViewer.js:432:12 [ERROR react-hooks/refs]
+Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+  430 |       zoomScale.value = zoomScale.value + (target - zoomScale.value) * 0.3;
+  431 |     })
+> 432 |     .onEnd(() => {
+      |            ^^^^^^^
+> 433 |       'worklet';
+      | ^^^^^^^^^^^^^^^^
+> 434 |       savedScale.value = zoomScale.value;
+      | ^^^^^^^^^^^^^^^^
+> 435 |       isTouching.value = false;
+      | ^^^^^^^^^^^^^^^^
+> 436 |       lastInteractionTime.value = Date.now();
+      | ^^^^^^^^^^^^^^^^
+> 437 |       runOnJS(onTouchEnd)();
+      | ^^^^^^^^^^^^^^^^
+> 438 |     });
+      | ^^^^^^ Passing a ref to a function may read its value during render
+  439 |
+  440 |   // Double-tap → reset rotation + zoom with eased animation
+  441 |   const doubleTapGesture = Gesture.Tap()
+
+Mobile/src/components/ThreeDViewer.js:435:7 [ERROR react-hooks/immutability]
+Error: This value cannot be modified
+
+Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook.
+
+  433 |       'worklet';
+  434 |       savedScale.value = zoomScale.value;
+> 435 |       isTouching.value = false;
+      |       ^^^^^^^^^^ `isTouching` cannot be modified
+  436 |       lastInteractionTime.value = Date.now();
+  437 |       runOnJS(onTouchEnd)();
+  438 |     });
+
+Mobile/src/components/ThreeDViewer.js:436:35 [ERROR react-hooks/purity]
+Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+  434 |       savedScale.value = zoomScale.value;
+  435 |       isTouching.value = false;
+> 436 |       lastInteractionTime.value = Date.now();
+      |                                   ^^^^^^^^^^ Cannot call impure function
+  437 |       runOnJS(onTouchEnd)();
+  438 |     });
+  439 |
+
+Mobile/src/components/ThreeDViewer.js:445:7 [ERROR react-hooks/immutability]
+Error: This value cannot be modified
+
+Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook.
+
+  443 |     .onEnd(() => {
+  444 |       'worklet';
+> 445 |       yawAngle.value = withTiming(0, { duration: RESET_DURATION_MS, easing: Easing.inOut(Easing.cubic) });
+      |       ^^^^^^^^ `yawAngle` cannot be modified
+  446 |       pitchAngle.value = withTiming(0, { duration: RESET_DURATION_MS, easing: Easing.inOut(Easing.cubic) });
+  447 |       zoomScale.value = withTiming(initialScale, { duration: RESET_DURATION_MS, easing: Easing.inOut(Easing.cubic) });
+  448 |       savedScale.value = initialScale;
+
+Mobile/src/components/ThreeDViewer.js:446:7 [ERROR react-hooks/immutability]
+Error: This value cannot be modified
+
+Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook.
+
+  444 |       'worklet';
+  445 |       yawAngle.value = withTiming(0, { duration: RESET_DURATION_MS, easing: Easing.inOut(Easing.cubic) });
+> 446 |       pitchAngle.value = withTiming(0, { duration: RESET_DURATION_MS, easing: Easing.inOut(Easing.cubic) });
+      |       ^^^^^^^^^^ `pitchAngle` cannot be modified
+  447 |       zoomScale.value = withTiming(initialScale, { duration: RESET_DURATION_MS, easing: Easing.inOut(Easing.cubic) });
+  448 |       savedScale.value = initialScale;
+  449 |       velocityX.value = 0;
+
+Mobile/src/components/ThreeDViewer.js:449:7 [ERROR react-hooks/immutability]
+Error: This value cannot be modified
+
+Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook.
+
+  447 |       zoomScale.value = withTiming(initialScale, { duration: RESET_DURATION_MS, easing: Easing.inOut(Easing.cubic) });
+  448 |       savedScale.value = initialScale;
+> 449 |       velocityX.value = 0;
+      |       ^^^^^^^^^ `velocityX` cannot be modified
+  450 |       velocityY.value = 0;
+  451 |     });
+  452 |
+
+Mobile/src/components/ThreeDViewer.js:450:7 [ERROR react-hooks/immutability]
+Error: This value cannot be modified
+
+Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook.
+
+  448 |       savedScale.value = initialScale;
+  449 |       velocityX.value = 0;
+> 450 |       velocityY.value = 0;
+      |       ^^^^^^^^^ `velocityY` cannot be modified
+  451 |     });
+  452 |
+  453 |   // Compose: pan + pinch run simultaneously, double-tap is exclusive
+
+Mobile/src/components/ThreeDViewer.js:530:3 [ERROR react-hooks/refs]
+Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+  528 |   // without being re-created every time animEntry changes.
+  529 |   const animEntryRef = useRef(null);
+> 530 |   animEntryRef.current = animEntry;
+      |   ^^^^^^^^^^^^^^^^^^^^ Cannot update ref during render
+  531 |   const animSpeedRef = useRef(1);
+  532 |   animSpeedRef.current = animSpeed;
+  533 |
+
+Mobile/src/components/ThreeDViewer.js:532:3 [ERROR react-hooks/refs]
+Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+  530 |   animEntryRef.current = animEntry;
+  531 |   const animSpeedRef = useRef(1);
+> 532 |   animSpeedRef.current = animSpeed;
+      |   ^^^^^^^^^^^^^^^^^^^^ Cannot update ref during render
+  533 |
+  534 |   // Track previous animationMode so we can reset on entry
+  535 |   const prevAnimMode = useRef(false);
+
+Mobile/src/components/ThreeDViewer.js:616:6 [WARNING react-hooks/exhaustive-deps]
+React Hook useEffect has missing dependencies: 'isTouching.value', 'pitchAngle', 'savedScale', 'yawAngle', and 'zoomScale'. Either include them or remove the dependency array.
+
+Mobile/src/components/ThreeDViewer.js:637:35 [ERROR react-hooks/immutability]
+Error: This value cannot be modified
+
+Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook.
+
+  635 |     if (!isTouching.value) {
+  636 |       const camEase = { duration: 600, easing: Easing.inOut(Easing.cubic) };
+> 637 |       if (pose.yawTarget != null) yawAngle.value = withTiming(pose.yawTarget, camEase);
+      |                                   ^^^^^^^^ `yawAngle` cannot be modified
+  638 |       if (pose.pitchTarget != null) pitchAngle.value = withTiming(pose.pitchTarget, camEase);
+  639 |       if (pose.zoomTarget != null) { zoomScale.value = withTiming(pose.zoomTarget, camEase); savedScale.value = pose.zoomTarget; }
+  640 |     }
+
+Mobile/src/components/ThreeDViewer.js:638:37 [ERROR react-hooks/immutability]
+Error: This value cannot be modified
+
+Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook.
+
+  636 |       const camEase = { duration: 600, easing: Easing.inOut(Easing.cubic) };
+  637 |       if (pose.yawTarget != null) yawAngle.value = withTiming(pose.yawTarget, camEase);
+> 638 |       if (pose.pitchTarget != null) pitchAngle.value = withTiming(pose.pitchTarget, camEase);
+      |                                     ^^^^^^^^^^ `pitchAngle` cannot be modified
+  639 |       if (pose.zoomTarget != null) { zoomScale.value = withTiming(pose.zoomTarget, camEase); savedScale.value = pose.zoomTarget; }
+  640 |     }
+  641 |   }, [animProgress, animPlaying]); // eslint-disable-line react-hooks/exhaustive-deps
+
+Mobile/src/components/ThreeDViewer.js:639:38 [ERROR react-hooks/immutability]
+Error: This value cannot be modified
+
+Modifying a value used previously in an effect function or as an effect dependency is not allowed. Consider moving the modification before calling useEffect().
+
+  637 |       if (pose.yawTarget != null) yawAngle.value = withTiming(pose.yawTarget, camEase);
+  638 |       if (pose.pitchTarget != null) pitchAngle.value = withTiming(pose.pitchTarget, camEase);
+> 639 |       if (pose.zoomTarget != null) { zoomScale.value = withTiming(pose.zoomTarget, camEase); savedScale.value = pose.zoomTarget; }
+      |                                      ^^^^^^^^^ `zoomScale` cannot be modified
+  640 |     }
+  641 |   }, [animProgress, animPlaying]); // eslint-disable-line react-hooks/exhaustive-deps
+  642 |
+
+Mobile/src/components/ThreeDViewer.js:639:94 [ERROR react-hooks/immutability]
+Error: This value cannot be modified
+
+Modifying a value used previously in an effect function or as an effect dependency is not allowed. Consider moving the modification before calling useEffect().
+
+  637 |       if (pose.yawTarget != null) yawAngle.value = withTiming(pose.yawTarget, camEase);
+  638 |       if (pose.pitchTarget != null) pitchAngle.value = withTiming(pose.pitchTarget, camEase);
+> 639 |       if (pose.zoomTarget != null) { zoomScale.value = withTiming(pose.zoomTarget, camEase); savedScale.value = pose.zoomTarget; }
+      |                                                                                              ^^^^^^^^^^ `savedScale` cannot be modified
+  640 |     }
+  641 |   }, [animProgress, animPlaying]); // eslint-disable-line react-hooks/exhaustive-deps
+  642 |
+
+Mobile/src/components/ThreeDViewer.js:661:9 [WARNING no-unused-vars]
+'handleAnimReplay' is assigned a value but never used.
+
+Mobile/src/components/ThreeDViewer.js:667:9 [WARNING no-unused-vars]
+'handleAnimStepForward' is assigned a value but never used.
+
+Mobile/src/components/ThreeDViewer.js:686:9 [WARNING no-unused-vars]
+'handleAnimStepBack' is assigned a value but never used.
+
+Mobile/src/components/ThreeDViewer.js:725:7 [ERROR react-hooks/immutability]
+Error: This value cannot be modified
+
+Modifying a value used previously in an effect function or as an effect dependency is not allowed. Consider moving the modification before calling useEffect().
+
+  723 |       orbitRef.current.update();
+  724 |     } else {
+> 725 |       zoomScale.value = withSpring(Math.min(zoomScale.value + 0.25, maxZoom));
+      |       ^^^^^^^^^ `zoomScale` cannot be modified
+  726 |       savedScale.value = zoomScale.value;
+  727 |     }
+  728 |   };
+
+Mobile/src/components/ThreeDViewer.js:726:7 [ERROR react-hooks/immutability]
+Error: This value cannot be modified
+
+Modifying a value used previously in an effect function or as an effect dependency is not allowed. Consider moving the modification before calling useEffect().
+
+  724 |     } else {
+  725 |       zoomScale.value = withSpring(Math.min(zoomScale.value + 0.25, maxZoom));
+> 726 |       savedScale.value = zoomScale.value;
+      |       ^^^^^^^^^^ `savedScale` cannot be modified
+  727 |     }
+  728 |   };
+  729 |
+
+Mobile/src/components/ThreeDViewer.js:736:7 [ERROR react-hooks/immutability]
+Error: This value cannot be modified
+
+Modifying a value used previously in an effect function or as an effect dependency is not allowed. Consider moving the modification before calling useEffect().
+
+  734 |       orbitRef.current.update();
+  735 |     } else {
+> 736 |       zoomScale.value = withSpring(Math.max(zoomScale.value - 0.25, minZoom));
+      |       ^^^^^^^^^ `zoomScale` cannot be modified
+  737 |       savedScale.value = zoomScale.value;
+  738 |     }
+  739 |   };
+
+Mobile/src/components/ThreeDViewer.js:737:7 [ERROR react-hooks/immutability]
+Error: This value cannot be modified
+
+Modifying a value used previously in an effect function or as an effect dependency is not allowed. Consider moving the modification before calling useEffect().
+
+  735 |     } else {
+  736 |       zoomScale.value = withSpring(Math.max(zoomScale.value - 0.25, minZoom));
+> 737 |       savedScale.value = zoomScale.value;
+      |       ^^^^^^^^^^ `savedScale` cannot be modified
+  738 |     }
+  739 |   };
+  740 |
+
+Mobile/src/components/ThreeDViewer.js:741:9 [WARNING no-unused-vars]
+'handleReset' is assigned a value but never used.
+
+Mobile/src/components/ThreeDViewer.js:952:27 [WARNING react/no-unknown-property]
+Unknown property 'intensity' found
+
+Mobile/src/components/ThreeDViewer.js:953:31 [WARNING react/no-unknown-property]
+Unknown property 'position' found
+
+Mobile/src/components/ThreeDViewer.js:953:52 [WARNING react/no-unknown-property]
+Unknown property 'intensity' found
+
+Mobile/src/components/ThreeDViewer.js:954:31 [WARNING react/no-unknown-property]
+Unknown property 'position' found
+
+Mobile/src/components/ThreeDViewer.js:954:55 [WARNING react/no-unknown-property]
+Unknown property 'intensity' found
+
+Mobile/src/components/ThreeDViewer.js:955:25 [WARNING react/no-unknown-property]
+Unknown property 'position' found
+
+Mobile/src/components/ThreeDViewer.js:955:46 [WARNING react/no-unknown-property]
+Unknown property 'intensity' found
+
+Mobile/src/components/illustrations/ClassBannerAtomSvg.tsx:2:38 [WARNING @typescript-eslint/no-unused-vars]
+'G' is defined but never used.
+
+Mobile/src/components/illustrations/ElectricMotorAnimatedSvg.tsx:43:9 [WARNING @typescript-eslint/no-unused-vars]
+'animatedRotorStyle' is assigned a value but never used.
+
+Mobile/src/components/illustrations/ElectricMotorAnimatedSvg.tsx:47:9 [WARNING @typescript-eslint/no-unused-vars]
+'animatedGlowStyle' is assigned a value but never used.
+
+Mobile/src/components/illustrations/MechanicalGearViewerSvg.tsx:3:35 [WARNING @typescript-eslint/no-unused-vars]
+'Line' is defined but never used.
+
+Mobile/src/components/illustrations/MechanicalGearViewerSvg.tsx:3:47 [WARNING @typescript-eslint/no-unused-vars]
+'LinearGradient' is defined but never used.
+
+Mobile/src/components/illustrations/VernierViewerSvg.tsx:1:17 [WARNING @typescript-eslint/no-unused-vars]
+'useCallback' is defined but never used.
+
+Mobile/src/components/illustrations/VernierViewerSvg.tsx:375:3 [ERROR react-hooks/refs]
+Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+E:\hassan\hassan uni work\semester 8\PhyXara\Mobile\src\components\illustrations\VernierViewerSvg.tsx:375:3
+  373 |   const [drag, setDrag] = useState({ yaw: 0, pitch: 0 });
+  374 |   const dragRef = useRef(drag);
+> 375 |   dragRef.current = drag;
+      |   ^^^^^^^^^^^^^^^ Cannot update ref during render
+  376 |   const start = useRef({ yaw: 0, pitch: 0 });
+  377 |   const lastTap = useRef(0);
+  378 |   const raf = useRef<number | null>(null);
+
+Mobile/src/components/illustrations/VernierViewerSvg.tsx:384:27 [ERROR react-hooks/refs]
+Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+E:\hassan\hassan uni work\semester 8\PhyXara\Mobile\src\components\illustrations\VernierViewerSvg.tsx:384:27
+  382 |   const responder = useMemo(
+  383 |     () =>
+> 384 |       PanResponder.create({
+      |                           ^
+> 385 |         onStartShouldSetPanResponder: () => interactive,
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 386 |         onMoveShouldSetPanResponder: () => interactive,
+      …
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 411 |         },
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 412 |       }),
+      | ^^^^^^^^ Passing a ref to a function may read its value during render
+  413 |     [interactive, basePitch],
+  414 |   );
+  415 |
+
+Mobile/src/components/illustrations/VernierViewerSvg.tsx:399:25 [ERROR react-hooks/purity]
+Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+E:\hassan\hassan uni work\semester 8\PhyXara\Mobile\src\components\illustrations\VernierViewerSvg.tsx:399:25
+  397 |         onPanResponderRelease: (_e, g) => {
+  398 |           if (Math.abs(g.dx) < 4 && Math.abs(g.dy) < 4) {
+> 399 |             const now = Date.now();
+      |                         ^^^^^^^^^^ Cannot call impure function
+  400 |             if (now - lastTap.current < 300) { setDrag({ yaw: 0, pitch: 0 }); lastTap.current = 0; return; }
+  401 |             lastTap.current = now;
+  402 |           }
+
+Mobile/src/components/illustrations/VernierViewerSvg.tsx:418:25 [ERROR react-hooks/use-memo]
+Error: Expected the first argument to be an inline function expression
+
+Expected the first argument to be an inline function expression.
+
+E:\hassan\hassan uni work\semester 8\PhyXara\Mobile\src\components\illustrations\VernierViewerSvg.tsx:418:25
+  416 |   // ----- geometry (fixed part built once, slider part rebuilt only when the jaw moves)
+  417 |   const dx = clamp(finite(slide, 0), -18, 520);
+> 418 |   const fixed = useMemo(buildFixed, []);
+      |                         ^^^^^^^^^^ Expected the first argument to be an inline function expression
+  419 |   const moving = useMemo(() => buildSlider(dx, T), [dx, T]);
+  420 |
+  421 |   // ----- rotate, project, cull, shade, sort
+
+Mobile/src/components/illustrations/VernierViewerSvg.tsx:444:77 [ERROR react-hooks/immutability]
+Error: Cannot reassign variable after render completes
+
+Reassigning `gx` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+E:\hassan\hassan uni work\semester 8\PhyXara\Mobile\src\components\illustrations\VernierViewerSvg.tsx:444:77
+  442 |       const n = rot(f.n[0], f.n[1], f.n[2]);
+  443 |       let gx = 0, gy = 0, gz = 0;
+> 444 |       const rp: V3[] = f.p.map(([x, y, z]) => { const r = rot(x, y, z * T); gx += r[0]; gy += r[1]; gz += r[2]; return r; });
+      |                                                                             ^^ Cannot reassign `gx` after render completes
+  445 |       const k = 1 / rp.length;
+  446 |       gx *= k; gy *= k; gz *= k;
+  447 |       if (n[0] * -gx + n[1] * -gy + n[2] * (FOCAL - gz) <= 0) continue; // back face
+
+Mobile/src/data/useClass10Progress.ts:19:7 [ERROR react-hooks/set-state-in-effect]
+Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+E:\hassan\hassan uni work\semester 8\PhyXara\Mobile\src\data\useClass10Progress.ts:19:7
+  17 |   useEffect(() => {
+  18 |     if (!key) {
+> 19 |       setState(emptyPracticalState);
+     |       ^^^^^^^^ Avoid calling setState() directly within an effect
+  20 |       return;
+  21 |     }
+  22 |     let current = true;
+
+Mobile/src/screens/ElectricityScreen.tsx:9:3 [WARNING @typescript-eslint/no-unused-vars]
+'HelpCircle' is defined but never used.
+
+Mobile/src/screens/ElectricityScreen.tsx:11:3 [WARNING @typescript-eslint/no-unused-vars]
+'Share2' is defined but never used.
+
+Mobile/src/services/learningService.ts:212:6 [WARNING react-hooks/exhaustive-deps]
+React Hook useCallback has an unnecessary dependency: 'revision'. Either exclude it or remove the dependency array.
+
+Mobile/src/services/scannerService.ts:854:14 [WARNING @typescript-eslint/no-unused-vars]
+'e' is defined but never used.
+
+Mobile/src/services/scannerService.ts:861:24 [WARNING @typescript-eslint/no-require-imports]
+A `require()` style import is forbidden.
+
+Mobile/src/services/scannerService.ts:868:12 [WARNING @typescript-eslint/no-unused-vars]
+'fsErr' is defined but never used.
+
+APPENDIX 3 — EXACT EXPO DIAGNOSTICS
+npm warn exec The following package was not found and will be installed: expo-doctor@1.21.9
+Running 21 checks on your project...
+19/21 checks passed. 2 checks failed. Possible issues detected:
+Use the --verbose flag to see more details about passed checks.
+
+✖ Validate packages against React Native Directory package metadata
+The following issues were found when validating your dependencies against React Native Directory:
+  Untested on New Architecture: @reactvision/react-viro
+  No metadata available: @solana-mobile/mobile-wallet-adapter-protocol
+Advice:
+Use libraries that are actively maintained and support the New Architecture. Find alternative libraries with https://reactnative.directory.
+Add packages to expo.doctor.reactNativeDirectoryCheck.exclude in package.json to selectively skip validations, if the warning is not relevant.
+Update React Native Directory to include metadata for unknown packages. Alternatively, set expo.doctor.reactNativeDirectoryCheck.listUnknownPackages in package.json to false to skip warnings about packages with no metadata, if the warning is not relevant.
+
+✖ Check that packages match versions required by installed Expo SDK
+
+❗ Major version mismatches
+package               expected  found    
+typescript            ~6.0.3    5.9.3    
+
+🔧 Patch version mismatches
+package               expected  found    
+expo                  ~57.0.34  57.0.16  
+expo-auth-session     ~57.0.17  57.0.10  
+expo-camera           ~57.0.6   57.0.4   
+expo-constants        ~57.0.25  57.0.16  
+expo-font             ~57.0.4   57.0.1   
+expo-gl               ~57.0.5   57.0.2   
+expo-haptics          ~57.0.3   57.0.1   
+expo-image            ~57.0.5   57.0.3   
+expo-image-picker     ~57.0.22  57.0.20  
+expo-linear-gradient  ~57.0.2   57.0.1   
+expo-linking          ~57.0.14  57.0.8   
+expo-router           ~57.0.32  57.0.16  
+expo-secure-store     ~57.0.4   57.0.2   
+expo-splash-screen    ~57.0.12  57.0.8   
+expo-symbols          ~57.0.3   57.0.2   
+expo-system-ui        ~57.0.4   57.0.2   
+expo-web-browser      ~57.0.3   57.0.2   
+react-native          0.86.3    0.86.2   
+eslint-config-expo    ~57.0.2   57.0.1   
+
+Changelogs:
+- expo-auth-session → https://github.com/expo/expo/blob/sdk-57/packages/expo-auth-session/CHANGELOG.md
+- expo-camera → https://github.com/expo/expo/blob/sdk-57/packages/expo-camera/CHANGELOG.md
+- expo-constants → https://github.com/expo/expo/blob/sdk-57/packages/expo-constants/CHANGELOG.md
+- expo-font → https://github.com/expo/expo/blob/sdk-57/packages/expo-font/CHANGELOG.md
+- expo-gl → https://github.com/expo/expo/blob/sdk-57/packages/expo-gl/CHANGELOG.md
+- expo-haptics → https://github.com/expo/expo/blob/sdk-57/packages/expo-haptics/CHANGELOG.md
+- expo-image → https://github.com/expo/expo/blob/sdk-57/packages/expo-image/CHANGELOG.md
+- expo-image-picker → https://github.com/expo/expo/blob/sdk-57/packages/expo-image-picker/CHANGELOG.md
+- expo-linear-gradient → https://github.com/expo/expo/blob/sdk-57/packages/expo-linear-gradient/CHANGELOG.md
+- expo-linking → https://github.com/expo/expo/blob/sdk-57/packages/expo-linking/CHANGELOG.md
+- expo-router → https://github.com/expo/expo/blob/sdk-57/packages/expo-router/CHANGELOG.md
+- expo-secure-store → https://github.com/expo/expo/blob/sdk-57/packages/expo-secure-store/CHANGELOG.md
+- expo-splash-screen → https://github.com/expo/expo/blob/sdk-57/packages/expo-splash-screen/CHANGELOG.md
+- expo-symbols → https://github.com/expo/expo/blob/sdk-57/packages/expo-symbols/CHANGELOG.md
+- expo-system-ui → https://github.com/expo/expo/blob/sdk-57/packages/expo-system-ui/CHANGELOG.md
+- expo-web-browser → https://github.com/expo/expo/blob/sdk-57/packages/expo-web-browser/CHANGELOG.md
+
+20 packages out of date.
+Advice:
+Use 'npx expo install --check' to review and upgrade your dependencies.
+To ignore specific packages, add them to "expo.install.exclude" in package.json. Learn more: https://expo.fyi/dependency-validation
+
+2 checks failed, indicating possible issues with the project.
+
+env: load .env
+env: export EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY EXPO_PUBLIC_DIAGRAM_MATCH_URL EXPO_PUBLIC_LEARNING_API_URL GEMINI_API_KEY GEMINI_FALLBACK_MODELS GEMINI_MAX_RETRIES GEMINI_PRIMARY_MODEL GEMINI_RETRY_BASE_DELAY_MS phy
+The following packages should be updated for best compatibility with the installed expo version:
+  expo@57.0.16 - expected version: ~57.0.34
+  expo-auth-session@57.0.10 - expected version: ~57.0.17
+  expo-camera@57.0.4 - expected version: ~57.0.6
+  expo-constants@57.0.16 - expected version: ~57.0.25
+  expo-font@57.0.1 - expected version: ~57.0.4
+  expo-gl@57.0.2 - expected version: ~57.0.5
+  expo-haptics@57.0.1 - expected version: ~57.0.3
+  expo-image@57.0.3 - expected version: ~57.0.5
+  expo-image-picker@57.0.20 - expected version: ~57.0.22
+  expo-linear-gradient@57.0.1 - expected version: ~57.0.2
+  expo-linking@57.0.8 - expected version: ~57.0.14
+  expo-router@57.0.16 - expected version: ~57.0.32
+  expo-secure-store@57.0.2 - expected version: ~57.0.4
+  expo-splash-screen@57.0.8 - expected version: ~57.0.12
+  expo-symbols@57.0.2 - expected version: ~57.0.3
+  expo-system-ui@57.0.2 - expected version: ~57.0.4
+  expo-web-browser@57.0.2 - expected version: ~57.0.3
+  react-native@0.86.2 - expected version: 0.86.3
+  eslint-config-expo@57.0.1 - expected version: ~57.0.2
+  typescript@5.9.3 - expected version: ~6.0.3
+Your project may not work correctly until you install the expected versions of the packages.
+Found outdated dependencies

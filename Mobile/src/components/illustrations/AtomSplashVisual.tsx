@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { View } from 'react-native';
 import Animated, {
+  cancelAnimation,
   Easing,
   useAnimatedStyle,
   useSharedValue,
@@ -37,7 +38,12 @@ export const AtomSplashVisual: React.FC<{ size?: number }> = ({ size = 320 }) =>
       -1,
       true
     );
-  }, []);
+    return () => {
+      cancelAnimation(rotation);
+      cancelAnimation(corePulse);
+      cancelAnimation(cubeFloat);
+    };
+  }, [rotation, corePulse, cubeFloat]);
 
   const animatedRingsStyle = useAnimatedStyle(() => ({
     transform: [{ rotate: `${rotation.value}deg` }],

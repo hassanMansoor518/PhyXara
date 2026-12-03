@@ -110,8 +110,8 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ClerkProvider publishableKey={publishableKey || ''} tokenCache={tokenCache}>
+        <StatusBar style="dark" />
         <InitialLayout />
-        <StatusBar style="auto" />
       </ClerkProvider>
     </GestureHandlerRootView>
   );

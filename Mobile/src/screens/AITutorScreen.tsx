@@ -40,6 +40,13 @@ export const AITutorScreen: React.FC = () => {
   const [isTyping, setIsTyping] = useState(false);
   const [hasError, setHasError] = useState(false);
   const scrollViewRef = useRef<ScrollView>(null);
+  const mounted = useRef(true);
+  const requestPending = useRef(false);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   const suggestedPrompts = [
     'Explain simply',
@@ -56,7 +63,8 @@ export const AITutorScreen: React.FC = () => {
 
   const handleSend = async (textToSend?: string) => {
     const text = textToSend || inputText;
-    if (!text.trim()) return;
+    if (!text.trim() || requestPending.current) return;
+    requestPending.current = true;
 
     setHasError(false);
     const userMsg: ChatMessage = {
@@ -72,11 +80,12 @@ export const AITutorScreen: React.FC = () => {
 
     try {
       const response = await aiService.askTutor(text);
-      setMessages((prev) => [...prev, response]);
+      if (mounted.current) setMessages((prev) => [...prev, response]);
     } catch {
-      setHasError(true);
+      if (mounted.current) setHasError(true);
     } finally {
-      setIsTyping(false);
+      requestPending.current = false;
+      if (mounted.current) setIsTyping(false);
     }
   };
 
@@ -88,7 +97,7 @@ export const AITutorScreen: React.FC = () => {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#F8FAFC]" edges={['top', 'left', 'right']}>
+    <SafeAreaView className="flex-1 bg-[#F8FAFC]" edges={['top', 'left', 'right', 'bottom']}>
       {/* Header */}
       <AppHeader
         title="AI Physics Tutor"
@@ -122,7 +131,7 @@ export const AITutorScreen: React.FC = () => {
             <View className="mx-5 my-2 p-3.5 bg-red-50 rounded-2xl border border-red-200 flex-row items-center justify-between">
               <View className="flex-row items-center flex-1 mr-2">
                 <AlertCircle size={16} color="#DC2626" />
-                <Text className="text-xs text-[#DC2626] font-semibold ml-2">
+                <Text className="text-xs text-[#DC2626] font-semibold ml-2 flex-1">
                   Failed to load response. Please check your connection.
                 </Text>
               </View>
@@ -143,6 +152,8 @@ export const AITutorScreen: React.FC = () => {
             {suggestedPrompts.map((prompt, index) => (
               <Pressable
                 key={index}
+                disabled={isTyping}
+                accessibilityState={{ disabled: isTyping }}
                 onPress={() => handleSend(prompt)}
                 className="bg-[#F0F7FF] border border-[#BFDBFE] rounded-full px-3.5 py-1.5 mr-2 active:bg-[#DBEAFE]"
               >

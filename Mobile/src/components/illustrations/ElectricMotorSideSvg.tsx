@@ -1,12 +1,27 @@
 import React from 'react';
 import { View } from 'react-native';
+import Animated, { useAnimatedProps, type SharedValue } from 'react-native-reanimated';
 import Svg, { Rect, Circle, Path, Defs, LinearGradient, RadialGradient, Stop, G } from 'react-native-svg';
+
+const AnimatedGroup = Animated.createAnimatedComponent(G);
 
 export const ElectricMotorSideSvg: React.FC<{
   width?: number;
   height?: number;
   rotationAngle?: number;
-}> = ({ width = 280, height = 220, rotationAngle = 0 }) => {
+  animatedRotation?: SharedValue<number>;
+}> = ({ width = 280, height = 220, rotationAngle = 0, animatedRotation }) => {
+  const rotorProps = useAnimatedProps(() => {
+    const radians = (animatedRotation ? animatedRotation.get() : rotationAngle) * Math.PI / 180;
+    const cos = Math.cos(radians);
+    const sin = Math.sin(radians);
+    return { transform: [cos, sin, -sin, cos, 170 - 170 * cos + 135 * sin, 135 - 170 * sin - 135 * cos] as [number, number, number, number, number, number] };
+  }, undefined, (props) => {
+    'worklet';
+    // Native SVG groups consume a matrix; preserve the same rotor pivot.
+    props.matrix = props.transform;
+    delete props.transform;
+  });
   return (
     <View className="items-center justify-center">
       <Svg width={width} height={height} viewBox="0 0 340 260" fill="none">
@@ -60,13 +75,13 @@ export const ElectricMotorSideSvg: React.FC<{
         <Path d="M 225 95 C 210 95, 210 175, 225 175 Z" fill="#2563EB" opacity="0.9" />
 
         {/* Rotating Armature Coils (Rotor) */}
-        <G transform={`rotate(${rotationAngle} 170 135)`}>
+        <AnimatedGroup animatedProps={rotorProps}>
           {/* Copper Windings 4-pole star */}
           <Path d="M 155 105 L 185 105 L 180 165 L 160 165 Z" fill="url(#copperCoilSide)" stroke="#7C2D12" strokeWidth="1" />
           <Path d="M 140 120 L 140 150 L 200 150 L 200 120 Z" fill="url(#copperCoilSide)" stroke="#7C2D12" strokeWidth="1" />
           {/* Center core */}
           <Circle cx="170" cy="135" r="30" fill="url(#rotorCrossGrad)" stroke="#1E293B" strokeWidth="2" />
-        </G>
+        </AnimatedGroup>
 
         {/* Carbon Brushes */}
         <Rect x="122" y="128" width="14" height="14" rx="2" fill="#0F172A" stroke="#475569" strokeWidth="1.5" />

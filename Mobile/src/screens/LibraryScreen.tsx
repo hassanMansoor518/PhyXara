@@ -15,7 +15,7 @@ import { PhysicsChapter, SINDH_PHYSICS_CHAPTERS } from '../data/physicsTopics';
 
 export const LibraryScreen: React.FC = () => {
   const [selectedClass, setSelectedClass] = useState<'Class 9' | 'Class 10' | 'Class 11' | 'Class 12'>('Class 9');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery] = useState('');
 
   const classFilters: ('Class 9' | 'Class 10' | 'Class 11' | 'Class 12')[] = [
     'Class 9',
@@ -153,7 +153,7 @@ export const LibraryScreen: React.FC = () => {
                     <Text style={styles.poppinsBold} className="text-lg text-[#2563EB]">{String(number).padStart(2, '0')}</Text>
                   </View>
                   <View className="flex-1 mr-2">
-                    <View className="flex-row items-center mb-1">
+                    <View className="flex-row flex-wrap items-center gap-y-1 mb-1">
                       <View className="bg-[#E0F2FE] px-2 py-0.5 rounded-md mr-1.5">
                         <Text style={styles.interMedium} className="text-[9px] text-[#0284C7] uppercase tracking-wide">3D Apparatus</Text>
                       </View>
@@ -225,7 +225,7 @@ export const LibraryScreen: React.FC = () => {
                 {/* Middle Content */}
                 <View className="flex-1 mr-2">
                   {/* Badges Row */}
-                  <View className="flex-row items-center mb-1">
+                  <View className="flex-row flex-wrap items-center gap-y-1 mb-1">
                     {chapter.hasAR && (
                       <View className="bg-[#E0F2FE] px-2 py-0.5 rounded-md mr-1.5">
                         <Text style={styles.interMedium} className="text-[9px] text-[#0284C7] uppercase tracking-wide">
@@ -292,7 +292,7 @@ function Class10PracticalRow({ lab }: { lab: Class10Lab }) {
         <Text style={styles.poppinsBold} className="text-lg text-[#2563EB]">{String(lab.number).padStart(2, '0')}</Text>
       </View>
       <View className="flex-1 mr-2">
-        <View className="flex-row items-center mb-1">
+        <View className="flex-row flex-wrap items-center gap-y-1 mb-1">
           <View className="bg-[#E0F2FE] px-2 py-0.5 rounded-md mr-1.5"><Text className="text-[9px] text-[#0284C7] uppercase tracking-wide font-bold">3D Apparatus</Text></View>
           <View className="bg-[#DCFCE7] px-2 py-0.5 rounded-md"><Text className="text-[10px] text-[#16A34A]">Journal data</Text></View>
         </View>

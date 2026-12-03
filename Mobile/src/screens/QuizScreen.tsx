@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Award, CheckCircle2, ChevronRight, RotateCcw, Trophy, XCircle, Zap } from 'lucide-react-native';
+import { ChevronRight, Trophy, Zap } from 'lucide-react-native';
 import React, { useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -161,7 +161,7 @@ export const QuizScreen: React.FC = () => {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-[#F8FAFC] justify-between" edges={['top', 'left', 'right']}>
+    <SafeAreaView className="flex-1 bg-[#F8FAFC] justify-between" edges={['top', 'left', 'right', 'bottom']}>
       {/* Header */}
       <AppHeader
         title="Physics Practice Quiz"

@@ -300,6 +300,259 @@ export const PHYSICS_DIAGRAM_CATALOG: Record<string, DetectedDiagramData> = {
     modelKey: 'mechanical-gear',
     modelName: 'Mechanical Gear Transmission 3D Model',
   },
+
+  // Class 9 Practicals 4–16
+  'inclined-plane': {
+    diagramId: 'inclined-plane',
+    name: 'Inclined Track & Rolling Ball',
+    title: 'Motion Down an Inclined Track',
+    chapter: 'Chapter 2: Kinematics',
+    board: 'Class 9 • Sindh Textbook Board',
+    confidence: 0.95,
+    components: ['Angle Iron Track', 'Metallic Ball', 'Wooden Support Block', 'Meter Scale', 'Stopwatch'],
+    principle: 'With constant acceleration from rest, distance covered on an inclined plane increases in proportion to elapsed time squared.',
+    formula: 's = ½at²; a = 2s/t²',
+    specifications: [
+      { label: 'Motion Type', value: 'Uniformly Accelerated' },
+      { label: 'Acceleration', value: 'a = 2s / t²' },
+      { label: 'Pages', value: 'pp. 9–10' },
+      { label: 'Class', value: 'Class 9 Practical 4' },
+    ],
+    has3DModel: true,
+    modelKey: 'inclined-plane',
+    modelName: 'Inclined Track 3D Model',
+  },
+
+  'free-fall': {
+    diagramId: 'free-fall',
+    name: 'Free-Fall Pulley Board',
+    title: 'Gravitational Acceleration by Free Fall',
+    chapter: 'Chapter 5: Gravitation',
+    board: 'Class 9 • Sindh Textbook Board',
+    confidence: 0.95,
+    components: ['Vertical Board', 'Pulleys P1 & P2', 'Pendulum Bob', 'Pivoting Bar', 'Hanging Weight W'],
+    principle: 'A freely falling metallic bob accelerates downward at approximately 9.8 m/s² when air resistance is negligible.',
+    formula: 'g = 2h/t²',
+    specifications: [
+      { label: 'Standard g', value: '9.8 m/s²' },
+      { label: 'Formula', value: 'g = 2h / t²' },
+      { label: 'Pages', value: 'pp. 11–12' },
+      { label: 'Class', value: 'Class 9 Practical 5' },
+    ],
+    has3DModel: true,
+    modelKey: 'free-fall',
+    modelName: 'Free-Fall Pulley Board 3D Model',
+  },
+
+  'limiting-friction': {
+    diagramId: 'limiting-friction',
+    name: 'Limiting Friction Apparatus',
+    title: 'Limiting Friction & Coefficient of Friction',
+    chapter: 'Chapter 3: Dynamics',
+    board: 'Class 9 • Sindh Textbook Board',
+    confidence: 0.95,
+    components: ['Wooden Block (W)', 'Horizontal Board', 'Pulley', 'Thread', 'Scale Pan & Weights'],
+    principle: 'Static friction increases up to a limiting value proportional to the normal reaction between the two contact surfaces.',
+    formula: 'μ = F / R',
+    specifications: [
+      { label: 'Coefficient', value: 'μ = F / R' },
+      { label: 'Contact', value: 'Wood on Wood' },
+      { label: 'Pages', value: 'pp. 13–14' },
+      { label: 'Class', value: 'Class 9 Practical 6' },
+    ],
+    has3DModel: true,
+    modelKey: 'limiting-friction',
+    modelName: 'Limiting Friction 3D Model',
+  },
+
+  'rolling-friction': {
+    diagramId: 'rolling-friction',
+    name: 'Rolling Friction Apparatus',
+    title: 'Limiting Force for Rolling a Roller',
+    chapter: 'Chapter 3: Dynamics',
+    board: 'Class 9 • Sindh Textbook Board',
+    confidence: 0.95,
+    components: ['Cylindrical Roller', 'Horizontal Board', 'Pulley', 'Thread', 'Scale Pan & Weights'],
+    principle: 'Rolling friction is significantly smaller than sliding friction; the hanging mass provides the horizontal pull to initiate rolling.',
+    formula: 'F = m × g',
+    specifications: [
+      { label: 'Pull Force', value: 'F = m × g' },
+      { label: 'Motion', value: 'Rolling Onset' },
+      { label: 'Pages', value: 'pp. 15–16' },
+      { label: 'Class', value: 'Class 9 Practical 7' },
+    ],
+    has3DModel: true,
+    modelKey: 'rolling-friction',
+    modelName: 'Rolling Friction 3D Model',
+  },
+
+  'principle-of-moments': {
+    diagramId: 'principle-of-moments',
+    name: 'Principle of Moments Balance',
+    title: 'Principle of Moments (Meter Rule)',
+    chapter: 'Chapter 4: Turning Effect of Forces',
+    board: 'Class 9 • Sindh Textbook Board',
+    confidence: 0.95,
+    components: ['Meter Rule', 'Triangular Fulcrum Wedge', 'Left Hanging Weight', 'Right Hanging Weight', 'Threads'],
+    principle: 'At rotational equilibrium, the sum of clockwise moments about a pivot equals the sum of anticlockwise moments.',
+    formula: 'W₁ × d₁ = W₂ × d₂',
+    specifications: [
+      { label: 'Equilibrium', value: 'τ_cw = τ_acw' },
+      { label: 'Moment', value: 'τ = F × d' },
+      { label: 'Pages', value: 'pp. 17–18, 22–24' },
+      { label: 'Class', value: 'Class 9 Practicals 8 & 10' },
+    ],
+    has3DModel: true,
+    modelKey: 'principle-of-moments',
+    modelName: 'Principle of Moments 3D Model',
+  },
+
+  'force-table': {
+    diagramId: 'force-table',
+    name: 'Horizontal Force Table',
+    title: 'Vector Addition of Forces',
+    chapter: 'Chapter 3: Dynamics',
+    board: 'Class 9 • Sindh Textbook Board',
+    confidence: 0.95,
+    components: ['Circular Force Table', 'Pulleys', 'Threads', 'Slotted Weights', 'Central Ring'],
+    principle: 'When three coplanar forces are in equilibrium, the resultant of any two forces is equal in magnitude and opposite to the third.',
+    formula: 'R = √(F₁² + F₂² + 2F₁F₂ cos θ)',
+    specifications: [
+      { label: 'Equilibrium', value: 'ΣF = 0' },
+      { label: 'Resultant', value: 'Parallelogram Law' },
+      { label: 'Pages', value: 'pp. 19–21' },
+      { label: 'Class', value: 'Class 9 Practical 9' },
+    ],
+    has3DModel: true,
+    modelKey: 'force-table',
+    modelName: 'Horizontal Force Table 3D Model',
+  },
+
+  'simple-pendulum': {
+    diagramId: 'simple-pendulum',
+    name: 'Simple Pendulum',
+    title: 'Simple Pendulum & Gravitational Acceleration',
+    chapter: 'Chapter 5: Gravitation',
+    board: 'Class 9 • Sindh Textbook Board',
+    confidence: 0.95,
+    components: ['Retort Stand', 'Clamp', 'Inextensible Thread', 'Metallic Bob', 'Stopwatch'],
+    principle: 'For small angular displacements, the time period of a simple pendulum depends only on its effective length and g.',
+    formula: 'T = 2π√(L/g); g = 4π²L/T²',
+    specifications: [
+      { label: 'Period', value: 'T = t / n' },
+      { label: 'Gravity', value: 'g = 4π²L / T²' },
+      { label: 'Pages', value: 'pp. 25–26' },
+      { label: 'Class', value: 'Class 9 Practical 11' },
+    ],
+    has3DModel: true,
+    modelKey: 'simple-pendulum',
+    modelName: 'Simple Pendulum 3D Model',
+  },
+
+  'helical-spring': {
+    diagramId: 'helical-spring',
+    name: 'Helical Spring (Hooke’s Law)',
+    title: 'Load & Extension of a Helical Spring',
+    chapter: 'Chapter 7: Properties of Matter',
+    board: 'Class 9 • Sindh Textbook Board',
+    confidence: 0.95,
+    components: ['Helical Spring', 'Retort Stand', 'Vertical Meter Scale', 'Pointer', 'Slotted Masses'],
+    principle: 'Within the elastic limit, the extension of a helical spring is directly proportional to the applied stretching load.',
+    formula: 'F = kx; k = F / x',
+    specifications: [
+      { label: 'Law', value: 'Hooke’s Law' },
+      { label: 'Spring Constant', value: 'k = F / x (N/m)' },
+      { label: 'Pages', value: 'pp. 27–28' },
+      { label: 'Class', value: 'Class 9 Practical 12' },
+    ],
+    has3DModel: true,
+    modelKey: 'helical-spring',
+    modelName: 'Helical Spring 3D Model',
+  },
+
+  'archimedes-principle': {
+    diagramId: 'archimedes-principle',
+    name: 'Archimedes’ Principle Apparatus',
+    title: 'Density of a Solid by Archimedes’ Principle',
+    chapter: 'Chapter 7: Properties of Matter',
+    board: 'Class 9 • Sindh Textbook Board',
+    confidence: 0.95,
+    components: ['Spring Balance', 'Overflow Beaker', 'Water', 'Catch Cup', 'Dense Solid Block'],
+    principle: 'A body immersed in a fluid experiences an upward buoyant force equal to the weight of the fluid displaced.',
+    formula: 'ρ_solid = ρ_water × W_air / (W_air − W_water)',
+    specifications: [
+      { label: 'Buoyant Force', value: 'W_air − W_water' },
+      { label: 'Water Density', value: '1.0 g/cm³' },
+      { label: 'Pages', value: 'pp. 29–30' },
+      { label: 'Class', value: 'Class 9 Practical 13' },
+    ],
+    has3DModel: true,
+    modelKey: 'archimedes-principle',
+    modelName: 'Archimedes’ Principle 3D Model',
+  },
+
+  'syringe-density': {
+    diagramId: 'syringe-density',
+    name: '5 mL Graduated Syringe',
+    title: 'Density of a Liquid with a 5 mL Syringe',
+    chapter: 'Chapter 7: Properties of Matter',
+    board: 'Class 9 • Sindh Textbook Board',
+    confidence: 0.95,
+    components: ['5 mL Barrel', 'Rubber Piston', 'Plunger Rod', 'Finger Flange', 'Thumb Pad & Nozzle'],
+    principle: 'Density is mass per unit volume; subtracting the empty syringe tare isolates the mass of the measured liquid volume.',
+    formula: 'ρ = (m₂ − m₁) / V',
+    specifications: [
+      { label: 'Capacity', value: '5 mL' },
+      { label: 'Formula', value: 'ρ = Δm / V' },
+      { label: 'Pages', value: 'p. 31' },
+      { label: 'Class', value: 'Class 9 Practical 14' },
+    ],
+    has3DModel: true,
+    modelKey: 'syringe-density',
+    modelName: '5 mL Syringe 3D Model',
+  },
+
+  'calorimeter': {
+    diagramId: 'calorimeter',
+    name: 'Calorimeter & Hypsometer',
+    title: 'Specific Heat Capacity (Method of Mixtures)',
+    chapter: 'Chapter 8: Thermal Properties of Matter',
+    board: 'Class 9 • Sindh Textbook Board',
+    confidence: 0.95,
+    components: ['Hypsometer Boiler', 'Wooden Heat Screen', 'Calorimeter Cup', 'Thermometers A & B', 'Stirrer & Hot Solid'],
+    principle: 'At thermal equilibrium, the heat lost by the hot solid equals the heat gained by the cooler water and calorimeter.',
+    formula: 'c_solid = m_w c_w (T_f − T_w) / [m_s (T_s − T_f)]',
+    specifications: [
+      { label: 'Water Specific Heat', value: '4186 J/(kg·K)' },
+      { label: 'Method', value: 'Mixtures' },
+      { label: 'Pages', value: 'pp. 32–33' },
+      { label: 'Class', value: 'Class 9 Practical 15' },
+    ],
+    has3DModel: true,
+    modelKey: 'calorimeter',
+    modelName: 'Calorimeter 3D Model',
+  },
+
+  'heating-curve': {
+    diagramId: 'heating-curve',
+    name: 'Ice-to-Steam Heating Apparatus',
+    title: 'Heating Curve from Ice to Steam',
+    chapter: 'Chapter 8: Thermal Properties of Matter',
+    board: 'Class 9 • Sindh Textbook Board',
+    confidence: 0.95,
+    components: ['Glass Beaker', 'Ice & Water', 'Thermometer', 'Tripod Stand', 'Burner Flame'],
+    principle: 'During melting and boiling, supplied thermal energy provides latent heat of fusion or vaporization at constant temperature.',
+    formula: 'Slope = (T₂ − T₁) / (t₂ − t₁)',
+    specifications: [
+      { label: 'Melting Point', value: '0 °C' },
+      { label: 'Boiling Point', value: '100 °C' },
+      { label: 'Pages', value: 'pp. 34–36' },
+      { label: 'Class', value: 'Class 9 Practical 16' },
+    ],
+    has3DModel: true,
+    modelKey: 'heating-curve',
+    modelName: 'Heating Curve 3D Model',
+  },
 };
 
 // Aliases for matching IDs and backend outputs
@@ -334,6 +587,43 @@ export const DIAGRAM_ALIASES: Record<string, string> = {
   'gears': 'mechanical-gear',
   'mechanical_gear': 'mechanical-gear',
   'mechanical-gear': 'mechanical-gear',
+  'ramp': 'inclined-plane',
+  'inclined_plane': 'inclined-plane',
+  'referencematerial_3': 'inclined-plane',
+  'drop': 'free-fall',
+  'free_fall': 'free-fall',
+  'pulley_board': 'free-fall',
+  'referencematerial_4': 'free-fall',
+  'block': 'limiting-friction',
+  'friction_pulley': 'limiting-friction',
+  'referencematerial_5': 'limiting-friction',
+  'roller': 'rolling-friction',
+  'rolling_friction': 'rolling-friction',
+  'referencematerial_6': 'rolling-friction',
+  'lever': 'principle-of-moments',
+  'moments': 'principle-of-moments',
+  'meter_rule': 'principle-of-moments',
+  'referencematerial_7': 'principle-of-moments',
+  'force_table': 'force-table',
+  'vector_addition': 'force-table',
+  'pendulum': 'simple-pendulum',
+  'simple_pendulum': 'simple-pendulum',
+  'referencematerial_8': 'simple-pendulum',
+  'spring': 'helical-spring',
+  'helical_spring': 'helical-spring',
+  'hookes_law': 'helical-spring',
+  'referencematerial_9': 'helical-spring',
+  'buoyancy': 'archimedes-principle',
+  'archimedes': 'archimedes-principle',
+  'referencematerial_10': 'archimedes-principle',
+  'syringe': 'syringe-density',
+  'referencematerial_11': 'syringe-density',
+  'calorimeter': 'calorimeter',
+  'hypsometer': 'calorimeter',
+  'referencematerial_12': 'calorimeter',
+  'heating': 'heating-curve',
+  'heating_curve': 'heating-curve',
+  'referencematerial_13': 'heating-curve',
 };
 
 // In-memory active image cache to avoid URL length/serialization truncation
@@ -365,8 +655,9 @@ export function verifyModelMatch(
   const canonicalModel = DIAGRAM_ALIASES[modelSourceKey] || modelSourceKey;
 
   // STRICT 1-TO-1 MATCH ONLY
-  if (canonicalId === 'electric-motor' && canonicalModel === 'electric-motor') return true;
-  if (canonicalId === 'micrometer' && canonicalModel === 'micrometer') return true;
+  if (canonicalId === canonicalModel && Boolean(PHYSICS_DIAGRAM_CATALOG[canonicalId]?.has3DModel)) {
+    return true;
+  }
 
   return false;
 }
@@ -450,6 +741,48 @@ export function identifyDiagramFromInput(imageUri?: string, asset?: ImageAssetDa
   }
   if (combined.includes('gear') || combined.includes('pinion') || combined.includes('mechanical')) {
     return 'mechanical-gear';
+  }
+  if (combined.includes('inclined') || combined.includes('ramp') || combined.includes('reference-3')) {
+    return 'inclined-plane';
+  }
+  if (combined.includes('free-fall') || combined.includes('free_fall') || combined.includes('pulley-board') || combined.includes('pulley_board') || combined.includes('reference-4')) {
+    return 'free-fall';
+  }
+  if (combined.includes('limiting-friction') || combined.includes('limiting_friction') || combined.includes('friction') || combined.includes('reference-5')) {
+    return 'limiting-friction';
+  }
+  if (combined.includes('rolling') || combined.includes('roller') || combined.includes('reference-6')) {
+    return 'rolling-friction';
+  }
+  if (combined.includes('moment') || combined.includes('lever') || combined.includes('meter-rule') || combined.includes('reference-7')) {
+    return 'principle-of-moments';
+  }
+  if (combined.includes('force-table') || combined.includes('force_table') || combined.includes('vector')) {
+    return 'force-table';
+  }
+  if (combined.includes('pendulum') || combined.includes('reference-8')) {
+    return 'simple-pendulum';
+  }
+  if (combined.includes('spring') || combined.includes('hooke') || combined.includes('reference-9')) {
+    return 'helical-spring';
+  }
+  if (combined.includes('archimedes') || combined.includes('buoyancy') || combined.includes('reference-10')) {
+    return 'archimedes-principle';
+  }
+  if (combined.includes('syringe') || combined.includes('reference-11')) {
+    return 'syringe-density';
+  }
+  if (combined.includes('calorimeter') || combined.includes('hypsometer') || combined.includes('reference-12')) {
+    return 'calorimeter';
+  }
+  if (combined.includes('heating') || combined.includes('ice') || combined.includes('steam') || combined.includes('reference-13')) {
+    return 'heating-curve';
+  }
+  if (combined.includes('reference-1')) {
+    return 'vernier';
+  }
+  if (combined.includes('reference-2')) {
+    return 'micrometer';
   }
 
   // 3. Preset Scenario Identifiers

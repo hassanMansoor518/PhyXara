@@ -2,6 +2,7 @@ import { Check, Sparkles, AlertCircle, RotateCcw, Scan, ArrowLeft, Box } from 'l
 import React, { useEffect } from 'react';
 import { StyleSheet, Text, View, Pressable, ActivityIndicator } from 'react-native';
 import Animated, {
+  cancelAnimation,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
@@ -54,7 +55,12 @@ export const DetectionLoader: React.FC<DetectionLoaderProps> = ({
     } else {
       pulseScale.value = withTiming(1, { duration: 200 });
     }
-  }, [status]);
+    return () => {
+      cancelAnimation(badgeScale);
+      cancelAnimation(badgeOpacity);
+      cancelAnimation(pulseScale);
+    };
+  }, [status, badgeScale, badgeOpacity, pulseScale]);
 
   // When status becomes success, trigger onComplete after brief visual confirmation
   useEffect(() => {
@@ -95,9 +101,9 @@ export const DetectionLoader: React.FC<DetectionLoaderProps> = ({
           {/* Progress Card Container */}
           <View className="w-full bg-white rounded-3xl p-5 border border-[#E2E8F0] shadow-md">
             <View className="flex-row items-center justify-between mb-2">
-              <View className="flex-row items-center">
+              <View className="flex-row items-center flex-1 mr-2">
                 <ActivityIndicator size="small" color="#2563EB" style={{ marginRight: 8 }} />
-                <Text className="text-xs font-bold text-[#64748B]">Matching 3D model registry...</Text>
+                <Text className="text-xs font-bold text-[#64748B] flex-1">Matching 3D model registry...</Text>
               </View>
               <Text className="text-xs font-black text-[#2563EB]">{Math.round(progress)}%</Text>
             </View>
@@ -119,7 +125,7 @@ export const DetectionLoader: React.FC<DetectionLoaderProps> = ({
           {/* Large Green Check Circle */}
           <Animated.View
             style={[badgeAnimatedStyle, styles.successGlow]}
-            className="w-22 h-22 rounded-full bg-[#16A34A] items-center justify-center mb-5 border-4 border-white shadow-xl"
+            className="w-[88px] h-[88px] rounded-full bg-[#16A34A] items-center justify-center mb-5 border-4 border-white shadow-xl"
           >
             <Check size={44} color="#FFFFFF" strokeWidth={3.5} />
           </Animated.View>
@@ -131,7 +137,7 @@ export const DetectionLoader: React.FC<DetectionLoaderProps> = ({
           {/* Actual Detected Diagram Name Badge */}
           <View className="bg-[#EFF6FF] border border-[#BFDBFE] px-4 py-2 rounded-full mb-3 flex-row items-center">
             <Sparkles size={16} color="#2563EB" />
-            <Text className="text-sm font-extrabold text-[#2563EB] ml-2">
+            <Text className="text-sm font-extrabold text-[#2563EB] ml-2 shrink">
               {detectedName || 'Physics Diagram'}
             </Text>
             {confidence ? (
