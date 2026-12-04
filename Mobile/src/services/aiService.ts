@@ -4,7 +4,7 @@ import { ChatMessage } from '../types';
 import { INTERNET_REQUIRED_MESSAGE, isInternetAvailable } from './connectivity';
 
 const DEFAULT_API_BASE_URL = 'https://phyxara-production.up.railway.app';
-const TUTOR_TIMEOUT_MS = 25000;
+const TUTOR_TIMEOUT_MS = 50000;
 
 export class TutorApiError extends Error {
   constructor(

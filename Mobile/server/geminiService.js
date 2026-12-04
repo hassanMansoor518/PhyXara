@@ -968,7 +968,8 @@ async function runGeminiWithFallback(payload, apiKey, logContext, parseOutput, o
         attemptLog.push({ model, error: err.message, category, httpStatus: null });
         recordModelFailure(model);
 
-        if (category === ERROR_CATEGORY.NETWORK_ERROR && attempt < retryConfig.maxRetries) {
+        if (category === ERROR_CATEGORY.NETWORK_ERROR && attempt < retryConfig.maxRetries &&
+            !(options.skipTimeoutRetry && err.name === 'AbortError')) {
           const delay = calculateBackoffDelay(attempt, retryConfig.baseDelayMs, retryConfig.maxDelayMs);
           logInfo(logContext, 'Network error, retrying after backoff', { model, delayMs: delay });
           await sleep(delay);
@@ -1161,7 +1162,8 @@ async function askPhysicsTutor(question, history = [], apiKey, options = {}) {
     return { retry: false, data: cleaned };
   }, {
     models: getModelList().slice(0, 3),
-    retryConfig: { ...tutorRetries, maxRetries: 0, requestTimeoutMs: 12000, totalTimeoutMs: 20000 },
+    skipTimeoutRetry: true,
+    retryConfig: { ...tutorRetries, maxRetries: 1, requestTimeoutMs: 20000, totalTimeoutMs: 40000 },
   });
 
   const hasModelPreview = /\b(dc\s+motor|electric\s+motor|armature|commutator)\b/i.test(

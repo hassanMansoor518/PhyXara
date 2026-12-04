@@ -469,6 +469,7 @@ test('askPhysicsTutor returns reply with history and falls back on 503', async (
   resetMocks();
   fetchMockResponses = [
     makeErrorResponse(503, 'Overloaded'),
+    makeErrorResponse(503, 'Overloaded'),
     {
       ok: true,
       status: 200,
@@ -487,11 +488,50 @@ test('askPhysicsTutor returns reply with history and falls back on 503', async (
   assert.ok(res.reply.includes('Torque'));
   assert.strictEqual(res.hasModelPreview, true);
   assert.strictEqual(res.model, 'gemini-3.5-flash');
-  assert.strictEqual(fetchCallCount, 2);
+  assert.strictEqual(fetchCallCount, 3);
   const payload = JSON.parse(fetchCallLog[0].options.body);
   assert.deepStrictEqual(payload.generationConfig.thinkingConfig, { thinkingLevel: 'low' });
   assert.strictEqual(payload.generationConfig.maxOutputTokens, 768);
   assert.strictEqual(payload.contents.length, 3);
+});
+
+test('askPhysicsTutor retries a transient failure before showing an error', async () => {
+  resetMocks();
+  fetchMockResponses = [
+    makeErrorResponse(503, 'Overloaded'),
+    {
+      ok: true,
+      status: 200,
+      headers: new Map(),
+      text: async () => JSON.stringify({
+        candidates: [{ content: { parts: [{ text: 'Current is 3 A.' }] } }],
+      }),
+    },
+  ];
+  const res = await askPhysicsTutor('Find the current.', [], FAKE_API_KEY);
+  assert.strictEqual(res.reply, 'Current is 3 A.');
+  assert.strictEqual(fetchCallCount, 2);
+  assert.ok(fetchCallLog.every((call) => call.url.includes('gemini-3.8-flash')));
+});
+
+test('askPhysicsTutor switches model after a timed out request', async () => {
+  resetMocks();
+  const abortError = new Error('This operation was aborted');
+  abortError.name = 'AbortError';
+  fetchMockResponses = [
+    abortError,
+    {
+      ok: true,
+      status: 200,
+      headers: new Map(),
+      text: async () => JSON.stringify({
+        candidates: [{ content: { parts: [{ text: 'The answer is 3 A.' }] } }],
+      }),
+    },
+  ];
+  const res = await askPhysicsTutor('Find the current.', [], FAKE_API_KEY);
+  assert.strictEqual(res.model, 'gemini-3.5-flash');
+  assert.strictEqual(fetchCallCount, 2);
 });
 
 test('askPhysicsTutor returns readable plain text from Markdown and LaTeX', async () => {

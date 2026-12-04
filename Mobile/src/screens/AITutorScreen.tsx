@@ -1,3 +1,5 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useAuth } from '@clerk/expo';
 import { router, useLocalSearchParams } from 'expo-router';
 import { AlertCircle, RefreshCw, Send, Sparkles } from 'lucide-react-native';
 import React, { useEffect, useRef, useState } from 'react';
@@ -20,21 +22,25 @@ import { INTERNET_REQUIRED_MESSAGE, isInternetAvailable, showInternetRequired } 
 import { newEventId } from '../services/learningService';
 import { ChatMessage } from '../types';
 
+const createWelcomeMessage = (): ChatMessage => ({
+  id: '1',
+  sender: 'tutor',
+  text: 'Hello! I am your AI Physics Tutor. Ask me any question about physics concepts, Sindh Board diagrams, formulas, or step-by-step numerical solutions.',
+  timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+});
+
+const chatStorageKey = (userId: string) => `@phyxara_ai_chat:${userId}`;
+
 export const AITutorScreen: React.FC = () => {
+  const { isLoaded, userId } = useAuth();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ initialQuestion?: string; topicName?: string }>();
   const topicName = typeof params?.topicName === 'string' ? params.topicName : undefined;
   const initialQuestion = typeof params?.initialQuestion === 'string' ? params.initialQuestion : undefined;
 
   const [inputText, setInputText] = useState('');
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: '1',
-      sender: 'tutor',
-      text: 'Hello! I am your AI Physics Tutor. Ask me any question about physics concepts, Sindh Board diagrams, formulas, or step-by-step numerical solutions.',
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>(() => [createWelcomeMessage()]);
+  const [loadedHistoryOwner, setLoadedHistoryOwner] = useState<string | null>(null);
   const [isTyping, setIsTyping] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [keyboardOverlap, setKeyboardOverlap] = useState(0);
@@ -46,6 +52,46 @@ export const AITutorScreen: React.FC = () => {
   const requestPending = useRef(false);
   const lastQuestionRef = useRef<string | null>(null);
   const initialSentRef = useRef(false);
+  const saveQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const historyReady = isLoaded && (!userId || loadedHistoryOwner === userId);
+
+  useEffect(() => {
+    let active = true;
+    setLoadedHistoryOwner(null);
+    setMessages([createWelcomeMessage()]);
+    if (!isLoaded || !userId) return () => { active = false; };
+
+    void AsyncStorage.getItem(chatStorageKey(userId)).then((raw) => {
+      if (!active) return;
+      let saved: ChatMessage[] = [];
+      try {
+        const parsed: unknown = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(parsed)) {
+          saved = parsed.filter((item): item is ChatMessage =>
+            item !== null && typeof item === 'object' &&
+            typeof item.id === 'string' && typeof item.text === 'string' &&
+            typeof item.timestamp === 'string' &&
+            (item.sender === 'user' || item.sender === 'tutor')
+          );
+        }
+      } catch { /* Ignore a damaged local chat record. */ }
+      setMessages(saved.length ? saved : [createWelcomeMessage()]);
+      setLoadedHistoryOwner(userId);
+    }).catch(() => {
+      if (active) setLoadedHistoryOwner(userId);
+    });
+    return () => { active = false; };
+  }, [isLoaded, userId]);
+
+  useEffect(() => {
+    if (!userId || loadedHistoryOwner !== userId) return;
+    const key = chatStorageKey(userId);
+    const value = JSON.stringify(messages);
+    saveQueueRef.current = saveQueueRef.current
+      .catch(() => {})
+      .then(() => AsyncStorage.setItem(key, value))
+      .catch(() => {});
+  }, [messages, userId, loadedHistoryOwner]);
 
   useEffect(() => {
     mounted.current = true;
@@ -109,7 +155,7 @@ export const AITutorScreen: React.FC = () => {
     options?: { skipAppendUser?: boolean }
   ) => {
     const text = (textToSend ?? inputText).trim();
-    if (!text || requestPending.current) return;
+    if (!text || requestPending.current || !historyReady) return;
 
     requestPending.current = true;
     setErrorMessage(null);
@@ -167,12 +213,13 @@ export const AITutorScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (initialQuestion && !initialSentRef.current) {
+    if (initialQuestion && historyReady && !initialSentRef.current) {
       initialSentRef.current = true;
-      void handleSend(initialQuestion);
+      const lastUserMessage = [...messages].reverse().find((message) => message.sender === 'user');
+      if (lastUserMessage?.text !== initialQuestion) void handleSend(initialQuestion);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialQuestion]);
+  }, [initialQuestion, historyReady]);
 
   const handleRetry = () => {
     const questionToRetry =
@@ -183,7 +230,7 @@ export const AITutorScreen: React.FC = () => {
     }
   };
 
-  const canSend = Boolean(inputText.trim()) && !isTyping;
+  const canSend = historyReady && Boolean(inputText.trim()) && !isTyping;
   const bottomSafePadding = isKeyboardOpen
     ? Platform.OS === 'android'
       ? keyboardOverlap
@@ -247,7 +294,7 @@ export const AITutorScreen: React.FC = () => {
                   accessibilityRole="button"
                   accessibilityLabel="Retry sending message"
                   onPress={handleRetry}
-                  disabled={isTyping}
+                  disabled={isTyping || !historyReady}
                   className="bg-white px-2.5 py-1.5 rounded-lg border border-red-200 flex-row items-center active:bg-red-50"
                 >
                   <RefreshCw size={12} color="#DC2626" />
@@ -268,9 +315,9 @@ export const AITutorScreen: React.FC = () => {
               {suggestedPrompts.map((prompt, index) => (
                 <Pressable
                   key={index}
-                  disabled={isTyping}
+                  disabled={isTyping || !historyReady}
                   accessibilityRole="button"
-                  accessibilityState={{ disabled: isTyping }}
+                  accessibilityState={{ disabled: isTyping || !historyReady }}
                   onPress={() => void handleSend(prompt)}
                   className="bg-[#F0F7FF] border border-[#BFDBFE] rounded-full px-3.5 py-1.5 mr-2 active:bg-[#DBEAFE]"
                 >
