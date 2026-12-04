@@ -28,34 +28,34 @@ export const ExplodedViewScreen: React.FC = () => {
 
   const pinchGesture = Gesture.Pinch()
     .onUpdate((e) => {
-      scale.value = Math.min(Math.max(savedScale.value * e.scale, 0.75), 1.8);
+      scale.set(Math.min(Math.max(savedScale.get() * e.scale, 0.75), 1.8));
     })
     .onEnd(() => {
-      savedScale.value = scale.value;
+      savedScale.set(scale.get());
     });
 
   const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
+    transform: [{ scale: scale.get() }],
   }));
 
   const handleReset = () => {
     setSeparation(1);
-    scale.value = withSpring(1);
-    savedScale.value = 1;
+    scale.set(withSpring(1));
+    savedScale.set(1);
   };
 
   const handleToggleZoom = () => {
-    if (scale.value > 1.1) {
-      scale.value = withSpring(1);
-      savedScale.value = 1;
+    if (scale.get() > 1.1) {
+      scale.set(withSpring(1));
+      savedScale.set(1);
     } else {
-      scale.value = withSpring(1.3);
-      savedScale.value = 1.3;
+      scale.set(withSpring(1.3));
+      savedScale.set(1.3);
     }
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#F8FAFC] justify-between" edges={['top', 'left', 'right']}>
+    <SafeAreaView className="flex-1 bg-[#F8FAFC] justify-between" edges={['top', 'left', 'right', 'bottom']}>
       {/* Header */}
       <AppHeader
         title="3D Exploded View"

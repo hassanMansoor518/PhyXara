@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { View } from 'react-native';
 import Animated, {
   Easing,
+  cancelAnimation,
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
@@ -41,6 +42,10 @@ export const PhysicsModelIllustration: React.FC<Props> = ({ width, height }) => 
       -1,
       true
     );
+    return () => {
+      cancelAnimation(cubeFloat);
+      cancelAnimation(shadowScale);
+    };
   }, [cubeFloat, shadowScale]);
 
   const animatedCubeStyle = useAnimatedStyle(() => ({

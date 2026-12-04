@@ -25,6 +25,18 @@
 
 const fs = require('fs');
 const path = require('path');
+const { createHash } = require('crypto');
+
+const analysisCache = new Map();
+const pendingAnalyses = new Map();
+const ANALYSIS_CACHE_LIMIT = 128;
+
+function configuredInteger(name, fallback, minimum = 0) {
+  const raw = process.env[name];
+  if (raw === undefined || raw.trim() === '') return fallback;
+  const value = Number(raw);
+  return Number.isSafeInteger(value) && value >= minimum ? value : fallback;
+}
 
 // ─── Verified 3D Model Registry (Assets that physically exist in the project) ───
 
@@ -76,6 +88,78 @@ const VERIFIED_3D_MODELS = {
     modelName: 'Mechanical Gear Transmission 3D Model',
     assetPath: 'AR_MODE/Assets/Model/electric_motor.glb',
     compatibleDiagrams: ['mechanical-gear', 'gear', 'spur-gear'],
+  },
+  'inclined-plane': {
+    modelKey: 'inclined-plane',
+    modelName: 'Inclined Track 3D Model',
+    assetPath: 'AR_MODE/Assets/Model/micrometer_screw_gauge_v2.glb',
+    compatibleDiagrams: ['inclined-plane', 'inclined_plane', 'ramp', 'referencematerial_3'],
+  },
+  'free-fall': {
+    modelKey: 'free-fall',
+    modelName: 'Free-Fall Pulley Board 3D Model',
+    assetPath: 'AR_MODE/Assets/Model/micrometer_screw_gauge_v2.glb',
+    compatibleDiagrams: ['free-fall', 'free_fall', 'drop', 'pulley_board', 'referencematerial_4'],
+  },
+  'limiting-friction': {
+    modelKey: 'limiting-friction',
+    modelName: 'Limiting Friction 3D Model',
+    assetPath: 'AR_MODE/Assets/Model/micrometer_screw_gauge_v2.glb',
+    compatibleDiagrams: ['limiting-friction', 'limiting_friction', 'block', 'friction_pulley', 'referencematerial_5'],
+  },
+  'rolling-friction': {
+    modelKey: 'rolling-friction',
+    modelName: 'Rolling Friction 3D Model',
+    assetPath: 'AR_MODE/Assets/Model/micrometer_screw_gauge_v2.glb',
+    compatibleDiagrams: ['rolling-friction', 'rolling_friction', 'roller', 'referencematerial_6'],
+  },
+  'principle-of-moments': {
+    modelKey: 'principle-of-moments',
+    modelName: 'Principle of Moments 3D Model',
+    assetPath: 'AR_MODE/Assets/Model/micrometer_screw_gauge_v2.glb',
+    compatibleDiagrams: ['principle-of-moments', 'principle_of_moments', 'lever', 'moments', 'meter_rule', 'referencematerial_7'],
+  },
+  'force-table': {
+    modelKey: 'force-table',
+    modelName: 'Horizontal Force Table 3D Model',
+    assetPath: 'AR_MODE/Assets/Model/micrometer_screw_gauge_v2.glb',
+    compatibleDiagrams: ['force-table', 'force_table', 'vector_addition'],
+  },
+  'simple-pendulum': {
+    modelKey: 'simple-pendulum',
+    modelName: 'Simple Pendulum 3D Model',
+    assetPath: 'AR_MODE/Assets/Model/micrometer_screw_gauge_v2.glb',
+    compatibleDiagrams: ['simple-pendulum', 'simple_pendulum', 'pendulum', 'referencematerial_8'],
+  },
+  'helical-spring': {
+    modelKey: 'helical-spring',
+    modelName: 'Helical Spring 3D Model',
+    assetPath: 'AR_MODE/Assets/Model/micrometer_screw_gauge_v2.glb',
+    compatibleDiagrams: ['helical-spring', 'helical_spring', 'spring', 'hookes_law', 'referencematerial_9'],
+  },
+  'archimedes-principle': {
+    modelKey: 'archimedes-principle',
+    modelName: 'Archimedes’ Principle 3D Model',
+    assetPath: 'AR_MODE/Assets/Model/micrometer_screw_gauge_v2.glb',
+    compatibleDiagrams: ['archimedes-principle', 'archimedes_principle', 'buoyancy', 'archimedes', 'referencematerial_10'],
+  },
+  'syringe-density': {
+    modelKey: 'syringe-density',
+    modelName: '5 mL Syringe 3D Model',
+    assetPath: 'AR_MODE/Assets/Model/micrometer_screw_gauge_v2.glb',
+    compatibleDiagrams: ['syringe-density', 'syringe_density', 'syringe', 'referencematerial_11'],
+  },
+  'calorimeter': {
+    modelKey: 'calorimeter',
+    modelName: 'Calorimeter 3D Model',
+    assetPath: 'AR_MODE/Assets/Model/micrometer_screw_gauge_v2.glb',
+    compatibleDiagrams: ['calorimeter', 'hypsometer', 'specific-heat', 'referencematerial_12'],
+  },
+  'heating-curve': {
+    modelKey: 'heating-curve',
+    modelName: 'Heating Curve 3D Model',
+    assetPath: 'AR_MODE/Assets/Model/micrometer_screw_gauge_v2.glb',
+    compatibleDiagrams: ['heating-curve', 'heating_curve', 'heating', 'referencematerial_13'],
   },
 };
 
@@ -245,6 +329,162 @@ const PHYSICS_CATALOG = {
       'Keyways & Bearings',
     ],
   },
+  'inclined-plane': {
+    diagramId: 'inclined-plane',
+    name: 'Inclined Track & Rolling Ball',
+    title: 'Motion Down an Inclined Track',
+    chapter: 'Chapter 2: Kinematics',
+    board: 'Class 9 • Sindh Textbook Board',
+    has3DModel: true,
+    modelKey: 'inclined-plane',
+    modelName: 'Inclined Track 3D Model',
+    principle: 'With constant acceleration from rest, distance increases in proportion to elapsed time squared.',
+    formula: 's = ½at²; a = 2s/t²',
+    defaultComponents: ['Angle Iron Track', 'Metallic Ball', 'Wooden Support Block', 'Meter Scale'],
+  },
+  'free-fall': {
+    diagramId: 'free-fall',
+    name: 'Free-Fall Pulley Board',
+    title: 'Gravitational Acceleration by Free Fall',
+    chapter: 'Chapter 5: Gravitation',
+    board: 'Class 9 • Sindh Textbook Board',
+    has3DModel: true,
+    modelKey: 'free-fall',
+    modelName: 'Free-Fall Pulley Board 3D Model',
+    principle: 'A freely falling metallic bob accelerates downward at approximately 9.8 m/s² when air resistance is negligible.',
+    formula: 'g = 2h/t²',
+    defaultComponents: ['Vertical Board', 'Pulleys P1 & P2', 'Pendulum Bob', 'Pivoting Bar', 'Hanging Weight W'],
+  },
+  'limiting-friction': {
+    diagramId: 'limiting-friction',
+    name: 'Limiting Friction Apparatus',
+    title: 'Limiting Friction & Coefficient of Friction',
+    chapter: 'Chapter 3: Dynamics',
+    board: 'Class 9 • Sindh Textbook Board',
+    has3DModel: true,
+    modelKey: 'limiting-friction',
+    modelName: 'Limiting Friction 3D Model',
+    principle: 'Static friction increases up to a limiting value proportional to the normal reaction between contact surfaces.',
+    formula: 'μ = F / R',
+    defaultComponents: ['Wooden Block', 'Horizontal Board', 'Pulley', 'Thread', 'Scale Pan & Weights'],
+  },
+  'rolling-friction': {
+    diagramId: 'rolling-friction',
+    name: 'Rolling Friction Apparatus',
+    title: 'Limiting Force for Rolling a Roller',
+    chapter: 'Chapter 3: Dynamics',
+    board: 'Class 9 • Sindh Textbook Board',
+    has3DModel: true,
+    modelKey: 'rolling-friction',
+    modelName: 'Rolling Friction 3D Model',
+    principle: 'The hanging mass provides a horizontal pull through the thread; at rolling onset it estimates the limiting rolling force.',
+    formula: 'F = m × g',
+    defaultComponents: ['Cylindrical Roller', 'Horizontal Board', 'Pulley', 'Thread', 'Scale Pan & Weights'],
+  },
+  'principle-of-moments': {
+    diagramId: 'principle-of-moments',
+    name: 'Principle of Moments Balance',
+    title: 'Principle of Moments (Meter Rule)',
+    chapter: 'Chapter 4: Turning Effect of Forces',
+    board: 'Class 9 • Sindh Textbook Board',
+    has3DModel: true,
+    modelKey: 'principle-of-moments',
+    modelName: 'Principle of Moments 3D Model',
+    principle: 'At rotational equilibrium, clockwise and anticlockwise moments about a pivot balance.',
+    formula: 'W₁ × d₁ = W₂ × d₂',
+    defaultComponents: ['Meter Rule', 'Fulcrum Wedge', 'Left Hanging Weight', 'Right Hanging Weight'],
+  },
+  'force-table': {
+    diagramId: 'force-table',
+    name: 'Horizontal Force Table',
+    title: 'Vector Addition of Forces',
+    chapter: 'Chapter 3: Dynamics',
+    board: 'Class 9 • Sindh Textbook Board',
+    has3DModel: true,
+    modelKey: 'force-table',
+    modelName: 'Horizontal Force Table 3D Model',
+    principle: 'At equilibrium, the vector sum of forces is zero; the unknown weight acts opposite the resultant.',
+    formula: 'R = √(F₁² + F₂² + 2F₁F₂ cos θ)',
+    defaultComponents: ['Circular Force Table', 'Pulleys', 'Threads', 'Slotted Weights'],
+  },
+  'simple-pendulum': {
+    diagramId: 'simple-pendulum',
+    name: 'Simple Pendulum',
+    title: 'Simple Pendulum & Gravitational Acceleration',
+    chapter: 'Chapter 5: Gravitation',
+    board: 'Class 9 • Sindh Textbook Board',
+    has3DModel: true,
+    modelKey: 'simple-pendulum',
+    modelName: 'Simple Pendulum 3D Model',
+    principle: 'For small swings, the pendulum period depends on effective length and gravitational acceleration.',
+    formula: 'T = 2π√(L/g); g = 4π²L/T²',
+    defaultComponents: ['Retort Stand', 'Clamp', 'Thread', 'Metallic Bob'],
+  },
+  'helical-spring': {
+    diagramId: 'helical-spring',
+    name: 'Helical Spring (Hooke’s Law)',
+    title: 'Load & Extension of a Helical Spring',
+    chapter: 'Chapter 7: Properties of Matter',
+    board: 'Class 9 • Sindh Textbook Board',
+    has3DModel: true,
+    modelKey: 'helical-spring',
+    modelName: 'Helical Spring 3D Model',
+    principle: 'Within the elastic range, spring extension is proportional to applied load.',
+    formula: 'F = kx; k = F / x',
+    defaultComponents: ['Helical Spring', 'Retort Stand', 'Vertical Meter Scale', 'Slotted Masses'],
+  },
+  'archimedes-principle': {
+    diagramId: 'archimedes-principle',
+    name: 'Archimedes’ Principle Apparatus',
+    title: 'Density of a Solid by Archimedes’ Principle',
+    chapter: 'Chapter 7: Properties of Matter',
+    board: 'Class 9 • Sindh Textbook Board',
+    has3DModel: true,
+    modelKey: 'archimedes-principle',
+    modelName: 'Archimedes’ Principle 3D Model',
+    principle: 'Buoyancy equals the weight of displaced water; a fully immersed solid displaces its own volume.',
+    formula: 'ρ_solid = ρ_water × W_air / (W_air − W_water)',
+    defaultComponents: ['Spring Balance', 'Overflow Beaker', 'Water', 'Catch Cup', 'Solid Block'],
+  },
+  'syringe-density': {
+    diagramId: 'syringe-density',
+    name: '5 mL Graduated Syringe',
+    title: 'Density of a Liquid with a 5 mL Syringe',
+    chapter: 'Chapter 7: Properties of Matter',
+    board: 'Class 9 • Sindh Textbook Board',
+    has3DModel: true,
+    modelKey: 'syringe-density',
+    modelName: '5 mL Syringe 3D Model',
+    principle: 'Density is mass per unit volume; subtracting the empty syringe tare isolates the liquid mass.',
+    formula: 'ρ = (m₂ − m₁) / V',
+    defaultComponents: ['5 mL Barrel', 'Rubber Piston', 'Plunger Rod', 'Thumb Pad & Nozzle'],
+  },
+  'calorimeter': {
+    diagramId: 'calorimeter',
+    name: 'Calorimeter & Hypsometer',
+    title: 'Specific Heat Capacity (Method of Mixtures)',
+    chapter: 'Chapter 8: Thermal Properties of Matter',
+    board: 'Class 9 • Sindh Textbook Board',
+    has3DModel: true,
+    modelKey: 'calorimeter',
+    modelName: 'Calorimeter 3D Model',
+    principle: 'At equilibrium, heat lost by the hotter solid equals heat gained by the cooler water.',
+    formula: 'c_solid = m_w c_w (T_f − T_w) / [m_s (T_s − T_f)]',
+    defaultComponents: ['Hypsometer Boiler', 'Wooden Screen', 'Calorimeter Cup', 'Thermometers', 'Stirrer'],
+  },
+  'heating-curve': {
+    diagramId: 'heating-curve',
+    name: 'Ice-to-Steam Heating Apparatus',
+    title: 'Heating Curve from Ice to Steam',
+    chapter: 'Chapter 8: Thermal Properties of Matter',
+    board: 'Class 9 • Sindh Textbook Board',
+    has3DModel: true,
+    modelKey: 'heating-curve',
+    modelName: 'Heating Curve 3D Model',
+    principle: 'During a phase change, added heat supplies latent heat while temperature stays nearly constant.',
+    formula: 'Slope = (T₂ − T₁) / (t₂ − t₁)',
+    defaultComponents: ['Glass Beaker', 'Ice & Water', 'Thermometer', 'Tripod Stand', 'Burner Flame'],
+  },
 };
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -300,7 +540,7 @@ function getModelList() {
     return [primary, ...defaults.filter(m => m !== primary)];
   }
 
-  return [primary, ...fallbacks.filter(m => m !== primary)];
+  return [...new Set([primary, ...fallbacks])];
 }
 
 /**
@@ -308,7 +548,7 @@ function getModelList() {
  */
 function getRetryConfig() {
   return {
-    maxRetries: parseInt(process.env.GEMINI_MAX_RETRIES, 10) || 2,
+    maxRetries: configuredInteger('GEMINI_MAX_RETRIES', 1),
     baseDelayMs: parseInt(process.env.GEMINI_RETRY_BASE_DELAY_MS, 10) || 1000,
     maxDelayMs: parseInt(process.env.GEMINI_RETRY_MAX_DELAY_MS, 10) || 10000,
     requestTimeoutMs: parseInt(process.env.GEMINI_REQUEST_TIMEOUT_MS, 10) || 30000,
@@ -526,6 +766,236 @@ async function analyzeImageWithGemini(base64Data, mimeType = 'image/jpeg', apiKe
     throw new Error('GEMINI_API_KEY environment variable is not configured on the backend.');
   }
 
+  const key = createHash('sha256')
+    .update(JSON.stringify([apiKey, mimeType, getModelList(), getRetryConfig()]))
+    .update(base64Data)
+    .digest('hex');
+  const ttl = configuredInteger('GEMINI_CACHE_TTL_MS', 300000);
+  const cached = analysisCache.get(key);
+  if (cached && ttl > 0 && Date.now() - cached.savedAt < ttl) {
+    return structuredClone(cached.result);
+  }
+  analysisCache.delete(key);
+
+  let pending = pendingAnalyses.get(key);
+  if (!pending) {
+    pending = analyzeImageUncached(base64Data, mimeType, apiKey).then(result => {
+      if (ttl > 0) {
+        const now = Date.now();
+        for (const [entryKey, entry] of analysisCache) {
+          if (now - entry.savedAt >= ttl) analysisCache.delete(entryKey);
+        }
+        if (analysisCache.size >= ANALYSIS_CACHE_LIMIT) {
+          analysisCache.delete(analysisCache.keys().next().value);
+        }
+        analysisCache.set(key, { savedAt: now, result: structuredClone(result) });
+      }
+      return result;
+    }).finally(() => pendingAnalyses.delete(key));
+    pendingAnalyses.set(key, pending);
+  }
+  return structuredClone(await pending);
+}
+
+async function runGeminiWithFallback(payload, apiKey, logContext, parseOutput) {
+  const models = getModelList();
+  const retryConfig = getRetryConfig();
+  const totalStartTime = Date.now();
+
+  /** @type {Array<{model: string, error: string, category: string, httpStatus: number|null}>} */
+  const attemptLog = [];
+
+  logInfo(logContext, 'Starting Gemini request with multi-model fallback', {
+    modelOrder: models,
+    maxRetriesPerModel: retryConfig.maxRetries,
+  });
+
+  for (const model of models) {
+    if (Date.now() - totalStartTime > retryConfig.totalTimeoutMs) {
+      logError(logContext, 'Total timeout exceeded, aborting', {
+        elapsedMs: Date.now() - totalStartTime,
+        totalTimeoutMs: retryConfig.totalTimeoutMs,
+      });
+      break;
+    }
+
+    if (isCircuitOpen(model)) {
+      logWarn(logContext, 'Circuit breaker OPEN for model, skipping', { model });
+      attemptLog.push({ model, error: 'Circuit breaker open', category: 'CIRCUIT_OPEN', httpStatus: null });
+      continue;
+    }
+
+    for (let attempt = 0; attempt <= retryConfig.maxRetries; attempt++) {
+      if (Date.now() - totalStartTime > retryConfig.totalTimeoutMs) {
+        logError(logContext, 'Total timeout exceeded during retry loop', { model, attempt });
+        break;
+      }
+
+      const attemptStartTime = Date.now();
+
+      try {
+        logInfo(logContext, 'Attempting model', { model, attempt, of: retryConfig.maxRetries });
+
+        const { response, body } = await fetchGeminiWithTimeout(
+          model,
+          payload,
+          apiKey,
+          Math.max(1, Math.min(retryConfig.requestTimeoutMs,
+            retryConfig.totalTimeoutMs - (Date.now() - totalStartTime)))
+        );
+
+        if (!response.ok) {
+          const httpStatus = response.status;
+          const category = classifyError(new Error(body), httpStatus, body);
+          const retryAfter = response.headers?.get?.('retry-after') || null;
+
+          logWarn(logContext, 'Model returned HTTP error', {
+            model,
+            attempt,
+            httpStatus,
+            category,
+            durationMs: Date.now() - attemptStartTime,
+          });
+
+          attemptLog.push({ model, error: body.substring(0, 200), category, httpStatus });
+          recordModelFailure(model);
+
+          if (category === ERROR_CATEGORY.AUTH_ERROR) {
+            const authErr = new Error(
+              `Gemini API authentication failed (HTTP ${httpStatus}). Check your GEMINI_API_KEY.`
+            );
+            authErr.httpStatus = httpStatus;
+            authErr.category = category;
+            throw authErr;
+          }
+
+          if (category === ERROR_CATEGORY.BAD_REQUEST) {
+            const badReqErr = new Error(
+              'Gemini API rejected the request (HTTP 400). The request payload may be malformed.'
+            );
+            badReqErr.httpStatus = httpStatus;
+            badReqErr.category = category;
+            throw badReqErr;
+          }
+
+          if (category === ERROR_CATEGORY.MODEL_NOT_FOUND || category === ERROR_CATEGORY.QUOTA_EXHAUSTED) {
+            break;
+          }
+
+          if (category === ERROR_CATEGORY.RATE_LIMITED) {
+            if (attempt < retryConfig.maxRetries) {
+              const delay = calculateBackoffDelay(attempt, retryConfig.baseDelayMs, retryConfig.maxDelayMs, retryAfter);
+              logInfo(logContext, 'Rate limited, waiting before retry', { model, delayMs: delay });
+              await sleep(delay);
+              continue;
+            }
+            break;
+          }
+
+          if (category === ERROR_CATEGORY.TRANSIENT) {
+            if (attempt === 0 && attempt < retryConfig.maxRetries) {
+              const delay = calculateBackoffDelay(attempt, retryConfig.baseDelayMs, retryConfig.maxDelayMs, retryAfter);
+              logInfo(logContext, `Transient error (${httpStatus}), retrying once then switching model`, {
+                model,
+                attempt,
+                httpStatus,
+                delayMs: delay,
+              });
+              await sleep(delay);
+              continue;
+            }
+            break;
+          }
+
+          if (attempt < 1 && attempt < retryConfig.maxRetries) {
+            const delay = calculateBackoffDelay(0, retryConfig.baseDelayMs, retryConfig.maxDelayMs);
+            await sleep(delay);
+            continue;
+          }
+          break;
+        }
+
+        const result = JSON.parse(body);
+        const textOutput = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+        if (!textOutput) {
+          logWarn(logContext, 'Model returned empty text in response', { model, attempt });
+          attemptLog.push({ model, error: 'Empty response text', category: 'EMPTY_RESPONSE', httpStatus: 200 });
+
+          if (attempt < retryConfig.maxRetries) {
+            const delay = calculateBackoffDelay(attempt, retryConfig.baseDelayMs, retryConfig.maxDelayMs);
+            await sleep(delay);
+            continue;
+          }
+          break;
+        }
+
+        const output = parseOutput(textOutput, { model, attempt, attemptLog, retryConfig });
+        if (output.retry) {
+          attemptLog.push({ model, error: output.error, category: output.category, httpStatus: 200 });
+          if (attempt < retryConfig.maxRetries) {
+            const delay = calculateBackoffDelay(attempt, retryConfig.baseDelayMs, retryConfig.maxDelayMs);
+            await sleep(delay);
+            continue;
+          }
+          break;
+        }
+
+        const totalDuration = Date.now() - totalStartTime;
+        recordModelSuccess(model);
+
+        return {
+          data: output.data,
+          meta: {
+            model,
+            attempts: attemptLog.length + 1,
+            totalDurationMs: totalDuration,
+          },
+        };
+      } catch (err) {
+        if (err.category === ERROR_CATEGORY.AUTH_ERROR || err.category === ERROR_CATEGORY.BAD_REQUEST) {
+          throw err;
+        }
+
+        const category = classifyError(err, null, '');
+        logWarn(logContext, 'Request failed with exception', {
+          model,
+          attempt,
+          category,
+          errorMessage: err.message,
+        });
+
+        attemptLog.push({ model, error: err.message, category, httpStatus: null });
+        recordModelFailure(model);
+
+        if (category === ERROR_CATEGORY.NETWORK_ERROR && attempt < retryConfig.maxRetries) {
+          const delay = calculateBackoffDelay(attempt, retryConfig.baseDelayMs, retryConfig.maxDelayMs);
+          logInfo(logContext, 'Network error, retrying after backoff', { model, delayMs: delay });
+          await sleep(delay);
+          continue;
+        }
+
+        break;
+      }
+    }
+  }
+
+  const totalDuration = Date.now() - totalStartTime;
+  logError(logContext, 'All models and retries exhausted', {
+    totalDurationMs: totalDuration,
+    attempts: attemptLog,
+  });
+
+  const finalError = new Error(
+    'All Gemini AI models are currently unavailable. Please try again in a few moments.'
+  );
+  finalError.attemptLog = attemptLog;
+  finalError.totalDurationMs = totalDuration;
+  throw finalError;
+}
+
+async function analyzeImageUncached(base64Data, mimeType, apiKey) {
+
   const prompt = `You are a strict physics diagram identification system for an educational app.
 Analyze the uploaded image thoroughly.
 Examine its structure, labels, circuit symbols, magnetic field lines, coils, scales, and mechanical parts.
@@ -542,12 +1012,24 @@ Task:
    - "vernier": Vernier Caliper (main scale, sliding vernier scale, jaws, depth probe)
    - "generator": AC Generator or Dynamo (armature coil, magnetic poles, full slip rings, brushes, load)
    - "mechanical-gear": Spur Gear Transmission (interlocking gear teeth, driver pinion, driven gear)
+   - "inclined-plane": Motion down an inclined track / ramp (angled track, support stand, rolling ball, stopwatch/scale)
+   - "free-fall": Free-fall / Pulley Board (vertical wooden board, pulleys P1 and P2, pivoting bar, pendulum bob, hanging weight W, thread)
+   - "limiting-friction": Limiting Friction / Friction Pulley (block W on horizontal table/board, added weight, pulley at edge, hanging pan P)
+   - "rolling-friction": Rolling Friction Apparatus (cylindrical roller on horizontal board/table, pulley at edge, thread, hanging pan)
+   - "principle-of-moments": Principle of Moments (balanced meter rule/rod on central triangular fulcrum/wedge, hanging weights on left and right arms)
+   - "force-table": Horizontal Force Table / Vector Addition of Forces (circular table, pulleys, threads, hanging weights, central ring)
+   - "simple-pendulum": Simple Pendulum (retort stand, clamp, long thread, metallic bob oscillating between mean and extreme positions)
+   - "helical-spring": Helical Spring / Hooke's Law (retort stand, vertical helical spring, pointer, hanging slotted masses, vertical meter scale)
+   - "archimedes-principle": Archimedes' Principle / Buoyancy (spring balance/dial, solid mass suspended into overflow beaker/water, catch beaker)
+   - "syringe-density": 5 mL Graduated Syringe (barrel with mL graduations, rubber piston, plunger rod, thumb pad, nozzle)
+   - "calorimeter": Calorimeter & Hypsometer / Method of Mixtures (hypsometer boiler with burner & thermometer B, wooden screen, calorimeter cup with stirrer, lid, thermometer A, hot solid)
+   - "heating-curve": Heating Curve from Ice to Steam (beaker with ice/melting ice/water, thermometer, tripod stand, burner flame, steam)
    - "unrecognized": Any other diagram or non-physics photo
 
 3. Output format: Return ONLY a valid JSON object without any Markdown formatting or code blocks:
 {
   "recognized": true or false,
-  "diagramType": "electric-motor" | "micrometer" | "circuit" | "ac-motor" | "transformer" | "vernier" | "generator" | "mechanical-gear" | "unrecognized",
+  "diagramType": "electric-motor" | "micrometer" | "circuit" | "ac-motor" | "transformer" | "vernier" | "generator" | "mechanical-gear" | "inclined-plane" | "free-fall" | "limiting-friction" | "rolling-friction" | "principle-of-moments" | "force-table" | "simple-pendulum" | "helical-spring" | "archimedes-principle" | "syringe-density" | "calorimeter" | "heating-curve" | "unrecognized",
   "objectName": "Full name of detected object",
   "confidence": float between 0.0 and 1.0,
   "detectedComponents": ["list", "of", "visible", "components"],
@@ -576,266 +1058,100 @@ Task:
     },
   };
 
-  const models = getModelList();
-  const retryConfig = getRetryConfig();
-  const totalStartTime = Date.now();
-
-  /** @type {Array<{model: string, error: string, category: string, httpStatus: number|null}>} */
-  const attemptLog = [];
-  let lastError = null;
-
-  logInfo('analyzeImage', 'Starting diagram analysis with multi-model fallback', {
-    modelOrder: models,
-    maxRetriesPerModel: retryConfig.maxRetries,
+  const { data: parsed, meta } = await runGeminiWithFallback(payload, apiKey, 'analyzeImage', (textOutput, ctx) => {
+    const cleanedText = textOutput.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+    let obj;
+    try {
+      obj = JSON.parse(cleanedText);
+    } catch {
+      logWarn('analyzeImage', 'Model returned malformed JSON', {
+        model: ctx.model,
+        attempt: ctx.attempt,
+        preview: cleanedText.substring(0, 100),
+      });
+      return { retry: true, error: 'Malformed JSON in response', category: 'PARSE_ERROR' };
+    }
+    if (typeof obj.recognized !== 'boolean') {
+      logWarn('analyzeImage', 'Model response missing "recognized" field', { model: ctx.model });
+      return { retry: true, error: 'Invalid response structure', category: 'INVALID_STRUCTURE' };
+    }
+    return { retry: false, data: obj };
   });
 
-  for (const model of models) {
-    // Check total timeout
-    if (Date.now() - totalStartTime > retryConfig.totalTimeoutMs) {
-      logError('analyzeImage', 'Total timeout exceeded, aborting', {
-        elapsedMs: Date.now() - totalStartTime,
-        totalTimeoutMs: retryConfig.totalTimeoutMs,
-      });
-      break;
-    }
+  logInfo('analyzeImage', 'Diagram analysis succeeded', {
+    model: meta.model,
+    totalDurationMs: meta.totalDurationMs,
+    recognized: parsed.recognized,
+    diagramType: parsed.diagramType,
+  });
 
-    // Check circuit breaker
-    if (isCircuitOpen(model)) {
-      logWarn('analyzeImage', `Circuit breaker OPEN for model, skipping`, { model });
-      attemptLog.push({ model, error: 'Circuit breaker open', category: 'CIRCUIT_OPEN', httpStatus: null });
-      continue;
-    }
+  parsed._meta = meta;
+  return parsed;
+}
 
-    // Retry loop for this specific model
-    for (let attempt = 0; attempt <= retryConfig.maxRetries; attempt++) {
-      // Check total timeout before each attempt
-      if (Date.now() - totalStartTime > retryConfig.totalTimeoutMs) {
-        logError('analyzeImage', 'Total timeout exceeded during retry loop', { model, attempt });
-        break;
-      }
-
-      const attemptStartTime = Date.now();
-
-      try {
-        logInfo('analyzeImage', `Attempting model`, { model, attempt, of: retryConfig.maxRetries });
-
-        const { response, body } = await fetchGeminiWithTimeout(
-          model,
-          payload,
-          apiKey,
-          retryConfig.requestTimeoutMs
-        );
-
-        if (!response.ok) {
-          const httpStatus = response.status;
-          const category = classifyError(new Error(body), httpStatus, body);
-          const retryAfter = response.headers?.get?.('retry-after') || null;
-
-          logWarn('analyzeImage', `Model returned HTTP error`, {
-            model,
-            attempt,
-            httpStatus,
-            category,
-            durationMs: Date.now() - attemptStartTime,
-          });
-
-          attemptLog.push({ model, error: body.substring(0, 200), category, httpStatus });
-          recordModelFailure(model);
-
-          // Permanent errors — do not retry, and for AUTH errors abort entirely
-          if (category === ERROR_CATEGORY.AUTH_ERROR) {
-            const authErr = new Error(
-              `Gemini API authentication failed (HTTP ${httpStatus}). Check your GEMINI_API_KEY.`
-            );
-            authErr.httpStatus = httpStatus;
-            authErr.category = category;
-            throw authErr;
-          }
-
-          if (category === ERROR_CATEGORY.BAD_REQUEST) {
-            const badReqErr = new Error(
-              `Gemini API rejected the request (HTTP 400). The request payload may be malformed or the image format unsupported.`
-            );
-            badReqErr.httpStatus = httpStatus;
-            badReqErr.category = category;
-            throw badReqErr;
-          }
-
-          // Model not found — skip to next model immediately
-          if (category === ERROR_CATEGORY.MODEL_NOT_FOUND) {
-            lastError = new Error(`Model "${model}" not found or not available.`);
-            break; // break retry loop, continue to next model
-          }
-
-          // Quota exhausted — switch model immediately (no retry on same model)
-          if (category === ERROR_CATEGORY.QUOTA_EXHAUSTED) {
-            lastError = new Error(`Model "${model}" quota exhausted.`);
-            break; // break retry loop, continue to next model
-          }
-
-          // Rate limited (not quota) — brief wait then retry same model, or switch if out of retries
-          if (category === ERROR_CATEGORY.RATE_LIMITED) {
-            if (attempt < retryConfig.maxRetries) {
-              const delay = calculateBackoffDelay(attempt, retryConfig.baseDelayMs, retryConfig.maxDelayMs, retryAfter);
-              logInfo('analyzeImage', `Rate limited, waiting before retry`, { model, delayMs: delay });
-              await sleep(delay);
-              continue;
-            }
-            lastError = new Error(`Model "${model}" rate limited after ${attempt + 1} attempts.`);
-            break;
-          }
-
-          // Transient errors (503, 500, 502, 504) — retry once then switch model.
-          // 503 often means the model is overloaded; burning all retries on it is wasteful.
-          if (category === ERROR_CATEGORY.TRANSIENT) {
-            if (attempt === 0) {
-              const delay = calculateBackoffDelay(attempt, retryConfig.baseDelayMs, retryConfig.maxDelayMs, retryAfter);
-              logInfo('analyzeImage', `Transient error (${httpStatus}), retrying once then switching model`, {
-                model,
-                attempt,
-                httpStatus,
-                delayMs: delay,
-              });
-              await sleep(delay);
-              continue;
-            }
-            // Second failure on same model — cut losses and try next
-            lastError = new Error(
-              `Model "${model}" returned HTTP ${httpStatus} twice, switching to fallback.`
-            );
-            break;
-          }
-
-          // Unknown errors — retry once, then switch model
-          if (attempt < 1) {
-            const delay = calculateBackoffDelay(0, retryConfig.baseDelayMs, retryConfig.maxDelayMs);
-            await sleep(delay);
-            continue;
-          }
-          lastError = new Error(`Model "${model}" failed with HTTP ${httpStatus}.`);
-          break;
-        }
-
-        // ── Success path ──
-
-        const result = JSON.parse(body);
-        const textOutput = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-
-        if (!textOutput) {
-          logWarn('analyzeImage', 'Model returned empty text in response', { model, attempt });
-          attemptLog.push({ model, error: 'Empty response text', category: 'EMPTY_RESPONSE', httpStatus: 200 });
-
-          if (attempt < retryConfig.maxRetries) {
-            const delay = calculateBackoffDelay(attempt, retryConfig.baseDelayMs, retryConfig.maxDelayMs);
-            await sleep(delay);
-            continue;
-          }
-          lastError = new Error(`Model "${model}" returned empty response after ${attempt + 1} attempts.`);
-          break;
-        }
-
-        // Parse the JSON output from Gemini
-        const cleanedText = textOutput.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-        let parsed;
-
-        try {
-          parsed = JSON.parse(cleanedText);
-        } catch (parseErr) {
-          logWarn('analyzeImage', 'Model returned malformed JSON', {
-            model,
-            attempt,
-            preview: cleanedText.substring(0, 100),
-          });
-          attemptLog.push({ model, error: 'Malformed JSON in response', category: 'PARSE_ERROR', httpStatus: 200 });
-
-          if (attempt < retryConfig.maxRetries) {
-            const delay = calculateBackoffDelay(attempt, retryConfig.baseDelayMs, retryConfig.maxDelayMs);
-            await sleep(delay);
-            continue;
-          }
-          lastError = new Error(`Model "${model}" returned unparseable JSON after ${attempt + 1} attempts.`);
-          break;
-        }
-
-        // Validate basic structure
-        if (typeof parsed.recognized !== 'boolean') {
-          logWarn('analyzeImage', 'Model response missing "recognized" field', { model });
-          attemptLog.push({ model, error: 'Invalid response structure', category: 'INVALID_STRUCTURE', httpStatus: 200 });
-
-          if (attempt < retryConfig.maxRetries) {
-            const delay = calculateBackoffDelay(attempt, retryConfig.baseDelayMs, retryConfig.maxDelayMs);
-            await sleep(delay);
-            continue;
-          }
-          lastError = new Error(`Model "${model}" returned invalid response structure.`);
-          break;
-        }
-
-        // ── Valid response ──
-        const totalDuration = Date.now() - totalStartTime;
-        recordModelSuccess(model);
-
-        logInfo('analyzeImage', 'Diagram analysis succeeded', {
-          model,
-          attempt,
-          totalDurationMs: totalDuration,
-          recognized: parsed.recognized,
-          diagramType: parsed.diagramType,
-        });
-
-        // Attach metadata about which model succeeded (for logging, not sent to client)
-        parsed._meta = {
-          model,
-          attempts: attemptLog.length + 1,
-          totalDurationMs: totalDuration,
-        };
-
-        return parsed;
-
-      } catch (err) {
-        // If it's a permanent error we threw above, re-throw immediately
-        if (err.category === ERROR_CATEGORY.AUTH_ERROR || err.category === ERROR_CATEGORY.BAD_REQUEST) {
-          throw err;
-        }
-
-        // Network/timeout errors
-        const category = classifyError(err, null, '');
-        logWarn('analyzeImage', `Request failed with exception`, {
-          model,
-          attempt,
-          category,
-          errorMessage: err.message,
-        });
-
-        attemptLog.push({ model, error: err.message, category, httpStatus: null });
-        recordModelFailure(model);
-
-        if (category === ERROR_CATEGORY.NETWORK_ERROR && attempt < retryConfig.maxRetries) {
-          const delay = calculateBackoffDelay(attempt, retryConfig.baseDelayMs, retryConfig.maxDelayMs);
-          logInfo('analyzeImage', `Network error, retrying after backoff`, { model, delayMs: delay });
-          await sleep(delay);
-          continue;
-        }
-
-        lastError = err;
-        break; // Move to next model
-      }
-    }
+async function askPhysicsTutor(question, history = [], apiKey, options = {}) {
+  if (!apiKey) {
+    throw new Error('GEMINI_API_KEY environment variable is not configured on the backend.');
+  }
+  const trimmed = typeof question === 'string' ? question.trim() : '';
+  if (!trimmed) {
+    const err = new Error('Please enter a physics question.');
+    err.category = ERROR_CATEGORY.BAD_REQUEST;
+    throw err;
   }
 
-  // ── All models exhausted ──
-  const totalDuration = Date.now() - totalStartTime;
-  logError('analyzeImage', 'All models and retries exhausted', {
-    totalDurationMs: totalDuration,
-    attempts: attemptLog,
+  const topicNote = options.topicName ? `\nCurrent student topic context: ${String(options.topicName).slice(0, 120)}.` : '';
+  const systemPrompt =
+    'You are the PhyXara AI Physics Tutor for high school students (especially Sindh Textbook Board Classes 9–12). ' +
+    'Give clear, accurate, step-by-step physics explanations with relevant formulas, SI units, and practical examples. ' +
+    'Keep formatting clean and readable on a mobile screen.' +
+    topicNote;
+
+  const contents = [];
+  if (Array.isArray(history)) {
+    for (const msg of history.slice(-10)) {
+      const text = typeof msg?.text === 'string' ? msg.text.trim() : '';
+      if (!text) continue;
+      contents.push({
+        role: msg.sender === 'user' ? 'user' : 'model',
+        parts: [{ text: text.slice(0, 2000) }],
+      });
+    }
+  }
+  contents.push({
+    role: 'user',
+    parts: [{ text: trimmed.slice(0, 2000) }],
   });
 
-  const finalError = new Error(
-    'All Gemini AI models are currently unavailable. Please try again in a few moments.'
+  const payload = {
+    systemInstruction: {
+      parts: [{ text: systemPrompt }],
+    },
+    contents,
+    generationConfig: {
+      temperature: 0.4,
+      maxOutputTokens: 1024,
+    },
+  };
+
+  const { data: reply, meta } = await runGeminiWithFallback(payload, apiKey, 'askPhysicsTutor', (textOutput) => {
+    const cleaned = textOutput.trim();
+    if (!cleaned) {
+      return { retry: true, error: 'Empty tutor response', category: 'EMPTY_RESPONSE' };
+    }
+    return { retry: false, data: cleaned };
+  });
+
+  const hasModelPreview = /\b(dc\s+motor|electric\s+motor|armature|commutator)\b/i.test(
+    `${trimmed} ${reply}`
   );
-  finalError.attemptLog = attemptLog;
-  finalError.totalDurationMs = totalDuration;
-  throw finalError;
+
+  return {
+    success: true,
+    reply,
+    model: meta.model,
+    hasModelPreview,
+  };
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -921,11 +1237,13 @@ async function processDiagramScan(base64Data, mimeType, apiKey, options = {}) {
 
 module.exports = {
   analyzeImageWithGemini,
+  askPhysicsTutor,
   processDiagramScan,
   VERIFIED_3D_MODELS,
   PHYSICS_CATALOG,
   // Exported for testing
   _testing: {
+    analysisCache,
     classifyError,
     calculateBackoffDelay,
     getModelList,

@@ -34,7 +34,11 @@ export const ElectricMotorAnimatedSvg: React.FC<{
       cancelAnimation(rotation);
       cancelAnimation(fluxWave);
     }
-  }, [isPlaying]);
+    return () => {
+      cancelAnimation(rotation);
+      cancelAnimation(fluxWave);
+    };
+  }, [isPlaying, rotation, fluxWave]);
 
   const animatedRotorStyle = useAnimatedStyle(() => ({
     transform: [{ rotate: `${rotation.value}deg` }],

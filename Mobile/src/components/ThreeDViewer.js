@@ -36,6 +36,7 @@ import { GeneratorViewerSvg } from './illustrations/GeneratorViewerSvg';
 import { VernierViewerSvg } from './illustrations/VernierViewerSvg';
 import { CircuitViewerSvg } from './illustrations/CircuitViewerSvg';
 import { MechanicalGearViewerSvg } from './illustrations/MechanicalGearViewerSvg';
+import { Class9ApparatusSvg } from './illustrations/Class9ApparatusSvg';
 
 let Canvas = null;
 let useFrame = () => { };
@@ -765,8 +766,24 @@ export const ThreeDViewer = ({
     return null;
   }, [modelPath]);
 
+  const CLASS9_PRACTICAL_KEYS = [
+    'inclined-plane',
+    'free-fall',
+    'limiting-friction',
+    'rolling-friction',
+    'principle-of-moments',
+    'force-table',
+    'simple-pendulum',
+    'helical-spring',
+    'archimedes-principle',
+    'syringe-density',
+    'calorimeter',
+    'heating-curve',
+  ];
+
   // Model Verification: Check if a 3D model is supported for this diagram
   const key = (diagramId || '').toLowerCase();
+  const matchedClass9Key = CLASS9_PRACTICAL_KEYS.find((item) => key.includes(item));
   const isModelMatched =
     has3DModel &&
     (key.includes('motor') ||
@@ -776,7 +793,8 @@ export const ThreeDViewer = ({
       key.includes('generator') ||
       key.includes('vernier') ||
       key.includes('circuit') ||
-      key.includes('gear'));
+      key.includes('gear') ||
+      Boolean(matchedClass9Key));
 
   // 1. If NO MATCHING 3D MODEL is available for this recognized diagram
   if (!isModelMatched || !modelPath) {
@@ -875,6 +893,17 @@ export const ThreeDViewer = ({
         <MechanicalGearViewerSvg
           width={290} height={230}
           rotationAngle={svgYaw}
+        />
+      );
+    }
+    if (matchedClass9Key) {
+      return (
+        <Class9ApparatusSvg
+          model={matchedClass9Key}
+          width={290}
+          height={230}
+          yaw={svgYaw}
+          pitch={svgPitch}
         />
       );
     }

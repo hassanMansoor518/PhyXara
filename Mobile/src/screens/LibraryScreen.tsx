@@ -7,13 +7,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppHeader } from '../components/AppHeader';
 import { BottomTabBar } from '../components/BottomTabBar';
 import { class9Labs } from '../data/class9Labs';
+import { class10Labs, type Class10Lab } from '../data/class10Labs';
+import { useClass10Progress } from '../data/useClass10Progress';
 import { ClassBannerAtomSvg } from '../components/illustrations/ClassBannerAtomSvg';
 import { learningRequest, Progress, useLearningData, usePracticalOverview } from '../services/learningService';
 import { PhysicsChapter, SINDH_PHYSICS_CHAPTERS } from '../data/physicsTopics';
 
 export const LibraryScreen: React.FC = () => {
   const [selectedClass, setSelectedClass] = useState<'Class 9' | 'Class 10' | 'Class 11' | 'Class 12'>('Class 9');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery] = useState('');
 
   const classFilters: ('Class 9' | 'Class 10' | 'Class 11' | 'Class 12')[] = [
     'Class 9',
@@ -53,6 +55,8 @@ export const LibraryScreen: React.FC = () => {
   const filteredPracticals = class9Labs.map((lab, index) => ({ lab, number: index + 1 }))
     .filter(({ lab, number }) => (lab.title + ' ' + lab.apparatus + ' experiment ' + number)
       .toLowerCase().includes(practicalQuery));
+  const filteredClass10 = class10Labs.filter(lab =>
+    (lab.title + ' ' + lab.description + ' ' + lab.apparatus + ' experiment ' + lab.number).toLowerCase().includes(practicalQuery));
 
   const getDifficultyBadge = (difficulty: 'Easy' | 'Medium' | 'Hard') => {
     switch (difficulty) {
@@ -101,17 +105,12 @@ export const LibraryScreen: React.FC = () => {
                   accessibilityRole="button"
                   accessibilityState={{ selected: isSelected }}
                   onPress={() => setSelectedClass(filter)}
-                  className={`px-3 py-2 rounded-full border ${
-                    isSelected
-                      ? 'bg-[#0B1528] border-[#0B1528] shadow-sm'
-                      : 'bg-white border-[#E2E8F0] active:bg-gray-50'
-                  }`}
+                  className="px-3 py-2 rounded-full border"
+                  style={{ backgroundColor: isSelected ? '#0B1528' : '#FFFFFF', borderColor: isSelected ? '#0B1528' : '#E2E8F0', elevation: isSelected ? 2 : 0 }}
                 >
                   <Text
-                    style={styles.interMedium}
-                    className={`text-xs font-bold ${
-                      isSelected ? 'text-white' : 'text-[#0F172A]'
-                    }`}
+                    style={[styles.interMedium, { color: isSelected ? '#FFFFFF' : '#0F172A' }]}
+                    className="text-xs font-bold"
                   >
                     {filter}
                   </Text>
@@ -129,7 +128,7 @@ export const LibraryScreen: React.FC = () => {
             </Text>
             <Text style={styles.poppinsBold} className="text-xl text-white mb-1">{selectedClass} Physics</Text>
             <Text style={styles.interRegular} className="text-xs text-[#94A3B8]">
-              {selectedClass === 'Class 9' ? '16 practical experiments • 3D apparatus' : 'Chapter theory and activities'}
+              {selectedClass === 'Class 9' ? '16 practical experiments • 3D apparatus' : selectedClass === 'Class 10' ? '12 practical experiments • 3D apparatus' : 'Chapter theory and activities'}
             </Text>
           </View>
 
@@ -154,7 +153,7 @@ export const LibraryScreen: React.FC = () => {
                     <Text style={styles.poppinsBold} className="text-lg text-[#2563EB]">{String(number).padStart(2, '0')}</Text>
                   </View>
                   <View className="flex-1 mr-2">
-                    <View className="flex-row items-center mb-1">
+                    <View className="flex-row flex-wrap items-center gap-y-1 mb-1">
                       <View className="bg-[#E0F2FE] px-2 py-0.5 rounded-md mr-1.5">
                         <Text style={styles.interMedium} className="text-[9px] text-[#0284C7] uppercase tracking-wide">3D Apparatus</Text>
                       </View>
@@ -182,7 +181,17 @@ export const LibraryScreen: React.FC = () => {
             </View>
           </View>
         )}
-        {selectedClass !== 'Class 9' && <>
+        {selectedClass === 'Class 10' && <View className="mb-6">
+          <View className="flex-row items-center justify-between mb-3.5">
+            <Text style={styles.poppinsSemiBold} className="text-lg text-[#0F172A]">All Practicals</Text>
+            <Text style={styles.interMedium} className="text-xs text-[#94A3B8]">{filteredClass10.length} practicals</Text>
+          </View>
+          <View className="gap-3">
+            {filteredClass10.map(lab => <Class10PracticalRow key={lab.number} lab={lab} />)}
+            {filteredClass10.length === 0 && <Text className="text-sm text-[#64748B]">No practicals match your search.</Text>}
+          </View>
+        </View>}
+        {selectedClass !== 'Class 9' && selectedClass !== 'Class 10' && <>
         {/* All Chapters Section Header */}
         <View className="flex-row items-center justify-between mb-3.5">
           <Text style={styles.poppinsSemiBold} className="text-lg text-[#0F172A]">All Chapters</Text>
@@ -216,7 +225,7 @@ export const LibraryScreen: React.FC = () => {
                 {/* Middle Content */}
                 <View className="flex-1 mr-2">
                   {/* Badges Row */}
-                  <View className="flex-row items-center mb-1">
+                  <View className="flex-row flex-wrap items-center gap-y-1 mb-1">
                     {chapter.hasAR && (
                       <View className="bg-[#E0F2FE] px-2 py-0.5 rounded-md mr-1.5">
                         <Text style={styles.interMedium} className="text-[9px] text-[#0284C7] uppercase tracking-wide">
@@ -269,6 +278,38 @@ export const LibraryScreen: React.FC = () => {
     </SafeAreaView>
   );
 };
+
+function Class10PracticalRow({ lab }: { lab: Class10Lab }) {
+  const { state } = useClass10Progress(lab.number);
+  const done = Number(state.learned) + Number(state.viewed) +
+    Number(Boolean(lab.calculate && state.calculated)) + Number(Boolean(state.attempts.length));
+  const percent = Math.round(100 * done / (lab.calculate ? 4 : 3));
+  return (
+    <Pressable accessibilityRole="button"
+      className="bg-white rounded-3xl p-4 border border-[#E2E8F0] shadow-sm flex-row items-center active:bg-gray-50/80"
+      onPress={() => router.push({ pathname: '/practical-10', params: { experiment: String(lab.number) } })}>
+      <View className="w-14 h-16 rounded-2xl bg-[#EFF6FF] items-center justify-center mr-3.5 border border-[#DBEAFE]/40">
+        <Text style={styles.poppinsBold} className="text-lg text-[#2563EB]">{String(lab.number).padStart(2, '0')}</Text>
+      </View>
+      <View className="flex-1 mr-2">
+        <View className="flex-row flex-wrap items-center gap-y-1 mb-1">
+          <View className="bg-[#E0F2FE] px-2 py-0.5 rounded-md mr-1.5"><Text className="text-[9px] text-[#0284C7] uppercase tracking-wide font-bold">3D Apparatus</Text></View>
+          <View className="bg-[#DCFCE7] px-2 py-0.5 rounded-md"><Text className="text-[10px] text-[#16A34A]">Journal data</Text></View>
+        </View>
+        <Text style={styles.poppinsSemiBold} className="text-base text-[#0F172A]" numberOfLines={2}>{lab.title}</Text>
+        <Text style={styles.interRegular} className="text-xs text-[#64748B] mt-0.5" numberOfLines={1}>PDF pp. {lab.pages} • {lab.apparatus}</Text>
+        <View className="flex-row items-center gap-2 mt-2.5">
+          <View accessibilityRole="progressbar" accessibilityLabel={'Practical ' + lab.number + ' completion'} accessibilityValue={{ min: 0, max: 100, now: percent }}
+            className="flex-1 h-1.5 rounded-full bg-[#EAF1FF] overflow-hidden">
+            <View style={{ width: (percent + '%') as `${number}%`, height: '100%', borderRadius: 8, backgroundColor: '#1751F0' }} />
+          </View>
+          <Text className="text-[11px] text-[#1751F0]">{percent}%</Text>
+        </View>
+      </View>
+      <ChevronRight size={18} color="#94A3B8" />
+    </Pressable>
+  );
+}
 
 const styles = StyleSheet.create({
   poppinsBold: { fontFamily: 'AuthPoppins-Bold' },

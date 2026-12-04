@@ -2,6 +2,7 @@ import React from 'react';
 import { View, TextInput, Pressable } from 'react-native';
 import { Search, ScanLine } from 'lucide-react-native';
 import { router } from 'expo-router';
+import { colors } from '../theme/colors';
 
 interface SearchBarProps {
   value?: string;
@@ -42,7 +43,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           className="w-8 h-8 rounded-xl bg-primary/10 items-center justify-center ml-2 active:bg-primary/20"
           hitSlop={8}
         >
-          <ScanLine size={16} color="#6C4DFF" />
+          <ScanLine size={16} color={colors.primary.DEFAULT} />
         </Pressable>
       )}
     </View>

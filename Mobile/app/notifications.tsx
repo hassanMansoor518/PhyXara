@@ -22,7 +22,10 @@ export default function NotificationsScreen() {
     try { if (!item.read) await request(`/notifications/${item.id}/read`, { method: 'POST' }); }
     catch { /* Still open the saved activity when read-state sync fails. */ }
     finally { setOpening(undefined); retry(); }
-    if (item.destination === 'practical' && item.number) router.push({ pathname: '/practical', params: { experiment: String(item.number) } });
+    if (item.destination === 'practical' && item.number) {
+      if (item.number >= 101) router.push({ pathname: '/practical-10', params: { experiment: String(item.number - 100) } });
+      else router.push({ pathname: '/practical', params: { experiment: String(item.number) } });
+    }
     else if (item.destination === 'chapter' && item.chapterId) router.push({ pathname: '/electricity', params: { chapterId: item.chapterId } });
     else router.push('/progress');
   };

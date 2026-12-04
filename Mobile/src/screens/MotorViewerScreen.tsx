@@ -1,6 +1,5 @@
 import { router } from 'expo-router';
 import {
-  BookOpen,
   Box,
   Maximize2,
   Play,
@@ -41,46 +40,46 @@ export const MotorViewerScreen: React.FC = () => {
 
   // Pan gesture for 3D rotation
   const panGesture = Gesture.Pan().onUpdate((e) => {
-    rotationAngle.value = (rotationAngle.value + e.velocityX / 300) % 360;
+    rotationAngle.set((rotationAngle.get() + e.velocityX / 300) % 360);
   });
 
   // Pinch gesture for 3D zoom
   const pinchGesture = Gesture.Pinch()
     .onUpdate((e) => {
-      scale.value = Math.min(Math.max(savedScale.value * e.scale, 0.75), 1.8);
+      scale.set(Math.min(Math.max(savedScale.get() * e.scale, 0.75), 1.8));
     })
     .onEnd(() => {
-      savedScale.value = scale.value;
+      savedScale.set(scale.get());
     });
 
   const composedGestures = Gesture.Simultaneous(panGesture, pinchGesture);
 
   const modelAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
+    transform: [{ scale: scale.get() }],
   }));
 
   const handleToggleRotate = () => {
-    rotationAngle.value = withSpring((rotationAngle.value + 45) % 360);
+    rotationAngle.set(withSpring((rotationAngle.get() + 45) % 360));
   };
 
   const handleToggleZoom = () => {
-    if (scale.value > 1.1) {
-      scale.value = withSpring(1);
-      savedScale.value = 1;
+    if (scale.get() > 1.1) {
+      scale.set(withSpring(1));
+      savedScale.set(1);
     } else {
-      scale.value = withSpring(1.35);
-      savedScale.value = 1.35;
+      scale.set(withSpring(1.35));
+      savedScale.set(1.35);
     }
   };
 
   const handleReset = () => {
-    rotationAngle.value = withSpring(0);
-    scale.value = withSpring(1);
-    savedScale.value = 1;
+    rotationAngle.set(withSpring(0));
+    scale.set(withSpring(1));
+    savedScale.set(1);
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#F8FAFC] justify-between" edges={['top', 'left', 'right']}>
+    <SafeAreaView className="flex-1 bg-[#F8FAFC] justify-between" edges={['top', 'left', 'right', 'bottom']}>
       {/* Header */}
       <AppHeader
         title="3D Model - DC Electric Motor"
@@ -153,10 +152,10 @@ export const MotorViewerScreen: React.FC = () => {
               ]}
             >
               {selectedView === 'front' && (
-                <ElectricMotorFrontSvg width={290} height={230} rotationAngle={rotationAngle.value} />
+                <ElectricMotorFrontSvg width={290} height={230} animatedRotation={rotationAngle} />
               )}
               {selectedView === 'side' && (
-                <ElectricMotorSideSvg width={280} height={220} rotationAngle={rotationAngle.value} />
+                <ElectricMotorSideSvg width={280} height={220} animatedRotation={rotationAngle} />
               )}
               {selectedView === 'exploded' && (
                 <ElectricMotorExplodedSvg width={300} height={230} separation={0.85} />

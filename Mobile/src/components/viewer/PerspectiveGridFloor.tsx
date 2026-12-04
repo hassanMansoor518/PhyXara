@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, Dimensions } from 'react-native';
+import { View, StyleSheet, useWindowDimensions } from 'react-native';
 import Svg, { Line, Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 
 interface PerspectiveGridFloorProps {
@@ -7,12 +7,12 @@ interface PerspectiveGridFloorProps {
   height?: number;
 }
 
-const SCREEN_WIDTH = Dimensions.get('window').width;
-
 export const PerspectiveGridFloor: React.FC<PerspectiveGridFloorProps> = ({
-  width = SCREEN_WIDTH - 32,
+  width: suppliedWidth,
   height = 140,
 }) => {
+  const { width: windowWidth } = useWindowDimensions();
+  const width = suppliedWidth ?? Math.max(0, windowWidth - 32);
   const horizonY = 10;
   const bottomY = height;
   const centerX = width / 2;

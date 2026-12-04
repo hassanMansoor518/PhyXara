@@ -109,7 +109,6 @@ const styles = StyleSheet.create({
   inactiveTab: {
     flex: 1,
     borderRadius: VIEWER_TOKENS.radius.full,
-    paddingVertical: 9,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -117,6 +116,8 @@ const styles = StyleSheet.create({
     opacity: 0.75,
   },
   tabContent: {
+    flex: 1,
+    minHeight: 36,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -127,12 +128,16 @@ const styles = StyleSheet.create({
     marginRight: 6,
   },
   activeTabText: {
+    flexShrink: 1,
+    textAlign: 'center',
     fontSize: 12.5,
     fontWeight: '700',
     color: VIEWER_TOKENS.colors.primaryText,
     letterSpacing: -0.1,
   },
   inactiveTabText: {
+    flexShrink: 1,
+    textAlign: 'center',
     fontSize: 12.5,
     fontWeight: '600',
     color: VIEWER_TOKENS.colors.secondaryText,

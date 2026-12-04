@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { View } from 'react-native';
 import Animated, {
   Easing,
+  cancelAnimation,
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
@@ -61,6 +62,12 @@ export const ARIllustration: React.FC<Props> = ({ width, height }) => {
       -1,
       true
     );
+    return () => {
+      cancelAnimation(pendulumAngle);
+      cancelAnimation(pillFloat1);
+      cancelAnimation(pillFloat2);
+      cancelAnimation(pillFloat3);
+    };
   }, [pendulumAngle, pillFloat1, pillFloat2, pillFloat3]);
 
   const animatedPendulumStyle = useAnimatedStyle(() => ({

@@ -1,6 +1,6 @@
 
 import { FileText } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, type ImageSourcePropType, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, {
   Circle,
   Defs,
@@ -27,6 +27,8 @@ interface PracticalHeroCardProps {
   pages: string;
   frameWidth: number;
   onOpenManual?: () => void;
+  classLevel?: 9 | 10;
+  artSource?: ImageSourcePropType;
 }
 
 export function PracticalHeroCard({
@@ -36,6 +38,8 @@ export function PracticalHeroCard({
   pages,
   frameWidth,
   onOpenManual,
+  classLevel = 9,
+  artSource,
 }: PracticalHeroCardProps) {
 
   // Reference design is based on a 390px mobile viewport.
@@ -43,7 +47,7 @@ export function PracticalHeroCard({
 
   const artWidth = 199 * scale;
   const cardHeight = 187 * scale;
-  const practicalTitle = heroTitles[number - 1] ?? title;
+  const practicalTitle = classLevel === 9 ? heroTitles[number - 1] ?? title : title;
 
   return (
     <View
@@ -140,7 +144,9 @@ export function PracticalHeroCard({
           },
         ]}
       >
-        {model === 'caliper' ? (
+        {artSource ? (
+          <Image source={artSource} resizeMode="contain" style={{ width: artWidth, height: 177 * scale }} />
+        ) : model === 'caliper' ? (
           <VernierHeroIllustration width={artWidth} height={177 * scale} />
         ) : (
           <LabApparatus
@@ -172,7 +178,7 @@ export function PracticalHeroCard({
             }}
             numberOfLines={1}
           >
-            Class 9 • Practical {String(number).padStart(2, '0')}
+            Class {classLevel} • Practical {String(number).padStart(2, '0')}
           </Text>
         </View>
 

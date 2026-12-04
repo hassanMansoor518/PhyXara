@@ -74,24 +74,23 @@ export const ScanOverlay: React.FC<ScanOverlayProps> = ({
 
         <View className="bg-white/95 backdrop-blur-md px-4 py-2 rounded-full border border-[#E2E8F0] shadow-md flex-row items-center">
           <View
-            className={`w-2.5 h-2.5 rounded-full mr-2 ${
-              status === 'DETECTED'
-                ? 'bg-[#16A34A]'
-                : status === 'FAILED'
+            className={`w-2.5 h-2.5 rounded-full mr-2 ${status === 'DETECTED'
+              ? 'bg-[#16A34A]'
+              : status === 'FAILED'
                 ? 'bg-[#DC2626]'
                 : status === 'SCANNING'
-                ? 'bg-[#F59E0B]'
-                : 'bg-[#2563EB]'
-            }`}
+                  ? 'bg-[#F59E0B]'
+                  : 'bg-[#2563EB]'
+              }`}
           />
           <Text className="text-xs font-bold text-[#0F172A] tracking-wide">
             {status === 'READY'
               ? 'AR Scanner Ready'
               : status === 'SCANNING'
-              ? 'Analyzing Diagram...'
-              : status === 'DETECTED'
-              ? 'Diagram Detected!'
-              : 'AR Scanner'}
+                ? 'Analyzing Diagram...'
+                : status === 'DETECTED'
+                  ? 'Diagram Detected!'
+                  : 'AR Scanner'}
           </Text>
         </View>
 
@@ -134,16 +133,14 @@ export const ScanOverlay: React.FC<ScanOverlayProps> = ({
               <Pressable
                 key={item.id}
                 onPress={() => onSelectTarget && onSelectTarget(item.id)}
-                className={`px-3.5 py-1.5 rounded-full border shadow-sm flex-row items-center ${
-                  isSelected
-                    ? 'bg-[#2563EB] border-[#1D4ED8]'
-                    : 'bg-white/90 border-[#E2E8F0] active:bg-white'
-                }`}
+                className={`px-3.5 py-1.5 rounded-full border shadow-sm flex-row items-center ${isSelected
+                  ? 'bg-[#2563EB] border-[#1D4ED8]'
+                  : 'bg-white/90 border-[#E2E8F0] active:bg-white'
+                  }`}
               >
                 <Text
-                  className={`text-xs font-bold ${
-                    isSelected ? 'text-white' : 'text-[#334155]'
-                  }`}
+                  className={`text-xs font-bold ${isSelected ? 'text-white' : 'text-[#334155]'
+                    }`}
                 >
                   {item.name}
                 </Text>
@@ -160,9 +157,8 @@ export const ScanOverlay: React.FC<ScanOverlayProps> = ({
           <Text className="text-xs font-extrabold text-[#0F172A] text-center">
             {selectedTarget === 'auto'
               ? 'Point camera at any Physics textbook diagram'
-              : `Scanning for ${
-                  TARGET_DIAGRAMS.find((t) => t.id === selectedTarget)?.name || 'Diagram'
-                }`}
+              : `Scanning for ${TARGET_DIAGRAMS.find((t) => t.id === selectedTarget)?.name || 'Diagram'
+              }`}
           </Text>
           <Text className="text-[11px] font-medium text-[#64748B] text-center mt-0.5">
             Keep the diagram centered inside the blue brackets

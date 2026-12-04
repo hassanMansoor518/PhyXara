@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, {
+  cancelAnimation,
   Easing,
   useAnimatedStyle,
   useSharedValue,
@@ -67,15 +68,21 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ autoNavigate = true 
       )
     );
 
-    if (!autoNavigate) return;
+    return () => {
+      [logoOpacity, logoScale, atomOpacity, atomScale, textOpacity, textTranslateY, barOpacity, shimmerX]
+        .forEach(cancelAnimation);
+    };
+  }, [logoOpacity, logoScale, atomOpacity, atomScale, textOpacity, textTranslateY, barOpacity, shimmerX, width]);
 
+  useEffect(() => {
+    if (!autoNavigate) return;
     // Auto-navigate after 2.2 seconds
     const timer = setTimeout(() => {
       router.replace('/onboarding');
     }, 2200);
 
     return () => clearTimeout(timer);
-  }, []);
+  }, [autoNavigate]);
 
   // --- Animated styles ---
   const logoStyle = useAnimatedStyle(() => ({

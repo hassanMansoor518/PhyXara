@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import { Pause, Play, RotateCcw, Zap } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
@@ -7,19 +7,20 @@ import { AppHeader } from '../components/AppHeader';
 import { ElectricMotorAnimatedSvg } from '../components/illustrations/ElectricMotorAnimatedSvg';
 
 export const AnimationScreen: React.FC = () => {
+  const isFocused = useIsFocused();
   const [isPlaying, setIsPlaying] = useState(true);
   const [isStarred, setIsStarred] = useState(false);
   const [progressSeconds, setProgressSeconds] = useState(0);
 
   useEffect(() => {
-    let timer: any;
-    if (isPlaying) {
+    let timer: ReturnType<typeof setInterval> | undefined;
+    if (isPlaying && isFocused) {
       timer = setInterval(() => {
         setProgressSeconds((prev) => (prev >= 5 ? 0 : Number((prev + 0.1).toFixed(1))));
       }, 100);
     }
     return () => clearInterval(timer);
-  }, [isPlaying]);
+  }, [isPlaying, isFocused]);
 
   const handleReset = () => {
     setProgressSeconds(0);
@@ -27,7 +28,7 @@ export const AnimationScreen: React.FC = () => {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#F8FAFC] justify-between" edges={['top', 'left', 'right']}>
+    <SafeAreaView className="flex-1 bg-[#F8FAFC] justify-between" edges={['top', 'left', 'right', 'bottom']}>
       {/* Header */}
       <AppHeader
         title="Working Animation"
@@ -46,7 +47,7 @@ export const AnimationScreen: React.FC = () => {
 
         {/* Animation Visual Stage */}
         <View className="w-full bg-white rounded-3xl border border-[#E2E8F0] p-4 items-center justify-center shadow-sm overflow-hidden mb-4">
-          <ElectricMotorAnimatedSvg isPlaying={isPlaying} width={300} height={230} />
+          <ElectricMotorAnimatedSvg isPlaying={isPlaying && isFocused} width={300} height={230} />
 
           {/* Indicators Legend */}
           <View className="flex-row items-center justify-around w-full mt-2 pt-3 border-t border-[#F1F5F9]">

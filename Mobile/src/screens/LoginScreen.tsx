@@ -7,6 +7,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { AuthButton, AuthError, AuthInput, SocialAuthButtons } from '../components/auth/AuthControls';
 import { AuthLayout, authColors, authStyles } from '../components/auth/AuthLayout';
 import { useSocialAuth } from '../hooks/useSocialAuth';
+import { INTERNET_REQUIRED_MESSAGE, isInternetAvailable, isNetworkFailure, showInternetRequired } from '../services/connectivity';
 
 const REMEMBERED_EMAIL_KEY = 'phyxara.remembered-email';
 
@@ -32,6 +33,12 @@ export const LoginScreen: React.FC = () => {
     return () => { active = false; };
   }, []);
 
+  useEffect(() => {
+    void isInternetAvailable().then(online => {
+      if (!online) setErrorMsg('Internet connection required to sign in or renew an expired session. Please reconnect and try again.');
+    });
+  }, []);
+
   const rememberEmail = async () => {
     try {
       if (rememberMe) await AsyncStorage.setItem(REMEMBERED_EMAIL_KEY, email.trim());
@@ -53,6 +60,12 @@ export const LoginScreen: React.FC = () => {
       return;
     }
 
+    if (!(await isInternetAvailable())) {
+      setErrorMsg(INTERNET_REQUIRED_MESSAGE);
+      showInternetRequired(() => { void handleLogin(); });
+      return;
+    }
+
     setIsLoading(true);
     try {
       const result = await signIn.create({
@@ -68,6 +81,14 @@ export const LoginScreen: React.FC = () => {
         setErrorMsg('Authentication requires further steps.');
       }
     } catch (err: any) {
+      if (!(await isInternetAvailable())) {
+        setErrorMsg(INTERNET_REQUIRED_MESSAGE);
+        return;
+      }
+      if (isNetworkFailure(err)) {
+        setErrorMsg('Could not connect to the sign-in service. Please check your connection and retry.');
+        return;
+      }
       const message =
         err?.errors?.[0]?.longMessage ||
         err?.errors?.[0]?.message ||

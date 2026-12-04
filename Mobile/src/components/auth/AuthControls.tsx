@@ -41,21 +41,44 @@ export function AuthError({ message }: { message: string }) {
   return <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={authStyles.error}><Text style={authStyles.errorText}>{message}</Text></View>;
 }
 
+function SocialAuthButton({ label, disabled, onPress, children }: React.PropsWithChildren<{
+  label: string;
+  disabled: boolean;
+  onPress: () => void;
+}>) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={styles.socialHitTarget}
+    >
+      {({ pressed }) => (
+        <View style={[styles.social, disabled && styles.disabled, pressed && styles.pressed]}>
+          {children}
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
 export function SocialAuthButtons({ signUp = false, disabled, onGoogle, onFacebook }: { signUp?: boolean; disabled: boolean; onGoogle: () => void; onFacebook: () => void }) {
   return <>
     <View style={styles.divider}><Text style={authStyles.text}>{signUp ? 'or sign up with' : 'or continue with'}</Text></View>
     <View style={styles.socialRow}>
-      <Pressable accessibilityRole="button" accessibilityLabel={`${signUp ? 'Sign up' : 'Continue'} with Google`} disabled={disabled} onPress={onGoogle} style={({ pressed }) => [styles.social, disabled && styles.disabled, pressed && styles.pressed]}>
+      <SocialAuthButton label={`${signUp ? 'Sign up' : 'Continue'} with Google`} disabled={disabled} onPress={onGoogle}>
         <Svg width={20} height={20} viewBox="0 0 24 24">
           <Path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
           <Path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
           <Path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
           <Path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
         </Svg>
-      </Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel={`${signUp ? 'Sign up' : 'Continue'} with Facebook`} disabled={disabled} onPress={onFacebook} style={({ pressed }) => [styles.social, disabled && styles.disabled, pressed && styles.pressed]}>
+      </SocialAuthButton>
+      <SocialAuthButton label={`${signUp ? 'Sign up' : 'Continue'} with Facebook`} disabled={disabled} onPress={onFacebook}>
         <Svg width={20} height={20} viewBox="0 0 24 24"><Circle cx="12" cy="12" r="12" fill="#1877F2" /><Path fill="#FFFFFF" d="M16.67 15.47l.53-3.47h-3.33V9.75c0-.95.47-1.88 1.96-1.88h1.51V4.92s-1.37-.23-2.68-.23c-2.74 0-4.53 1.66-4.53 4.67V12H7.08v3.47h3.05v8.39a12.1 12.1 0 003.74 0v-8.39h2.8z" /></Svg>
-      </Pressable>
+      </SocialAuthButton>
     </View>
   </>;
 }
@@ -71,6 +94,7 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.55 },
   pressed: { opacity: 0.8, transform: [{ scale: 0.98 }] },
   divider: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginVertical: 4 },
-  socialRow: { flexDirection: 'row', gap: 16 },
-  social: { flex: 1, minHeight: 46, borderRadius: 999, borderWidth: 1, borderColor: authColors.border, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  socialRow: { alignSelf: 'stretch', flexDirection: 'row', gap: 16 },
+  socialHitTarget: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, minHeight: 46 },
+  social: { flexGrow: 1, alignSelf: 'stretch', minHeight: 46, borderRadius: 999, borderWidth: 1, borderColor: authColors.border, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
 });

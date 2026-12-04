@@ -1,12 +1,19 @@
 import '../global.css';
 import { ClerkProvider, useAuth } from '@clerk/expo';
-import { Stack, useRouter, useSegments } from 'expo-router';
+import { resourceCache } from '@clerk/expo/resource-cache';
+import { tokenCache as nativeTokenCache } from '@clerk/expo/token-cache';
+import { Stack, useRootNavigationState, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
-import React, { useEffect, useState } from 'react';
+import * as NativeSplashScreen from 'expo-splash-screen';
+import React, { useEffect } from 'react';
+import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import 'react-native-reanimated';
 import { tokenCache } from '../src/services/tokenCache';
+
+// Register before rendering so Router cannot dismiss the native artwork early.
+void NativeSplashScreen.preventAutoHideAsync();
 
 const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY;
 
@@ -20,21 +27,18 @@ export const unstable_settings = {
   initialRouteName: 'index',
 };
 
-// Keep route guards from waiting forever when Clerk cannot load.
-const CLERK_LOAD_TIMEOUT_MS = 8000;
-
 function InitialLayout() {
-  const { isLoaded: clerkLoaded, isSignedIn } = useAuth();
-  const [clerkTimedOut, setClerkTimedOut] = useState(false);
-  const isLoaded = clerkLoaded || clerkTimedOut;
+  const { isLoaded, isSignedIn } = useAuth();
   const segments = useSegments();
   const router = useRouter();
+  const navigationState = useRootNavigationState();
 
   useEffect(() => {
-    if (clerkLoaded) return;
-    const timer = setTimeout(() => setClerkTimedOut(true), CLERK_LOAD_TIMEOUT_MS);
-    return () => clearTimeout(timer);
-  }, [clerkLoaded]);
+    if (!navigationState?.key) return;
+    // The navigator has mounted its first screen. Hide on its next paint.
+    const frame = requestAnimationFrame(() => NativeSplashScreen.hide());
+    return () => cancelAnimationFrame(frame);
+  }, [navigationState?.key]);
 
   useEffect(() => {
     if (!isLoaded) return;
@@ -52,6 +56,7 @@ function InitialLayout() {
       'library',
       'electricity',
       'practical',
+      'practical-10',
       'ai-tutor',
       'quiz',
       'profile',
@@ -87,6 +92,7 @@ function InitialLayout() {
       <Stack.Screen name="animation" options={{ headerShown: false }} />
       <Stack.Screen name="library" options={{ headerShown: false }} />
       <Stack.Screen name="practical" options={{ headerShown: false }} />
+      <Stack.Screen name="practical-10" options={{ headerShown: false }} />
       <Stack.Screen name="electricity" options={{ headerShown: false }} />
       <Stack.Screen name="ai-tutor" options={{ headerShown: false }} />
       <Stack.Screen name="quiz" options={{ headerShown: false }} />
@@ -98,18 +104,27 @@ function InitialLayout() {
 }
 
 export default function RootLayout() {
-  useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     'AuthPoppins-Bold': require('../assets/fonts/Poppins-Bold.ttf'),
     'AuthPoppins-SemiBold': require('../assets/fonts/Poppins-SemiBold.ttf'),
     'AuthInter-Regular': require('../assets/fonts/Inter-Regular.ttf'),
     'AuthInter-Medium': require('../assets/fonts/Inter-Medium.ttf'),
   });
 
+  useEffect(() => {
+    if (fontError) console.warn('Startup fonts could not load; using system fonts.', fontError);
+  }, [fontError]);
+
+  // Keep the native splash visible while bundled fonts load. Font failures
+  // must still allow the app to open with its existing system fallback.
+  if (!fontsLoaded && !fontError) return null;
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <ClerkProvider publishableKey={publishableKey || ''} tokenCache={tokenCache}>
+      <ClerkProvider publishableKey={publishableKey || ''} tokenCache={Platform.OS === 'web' ? tokenCache : nativeTokenCache}
+        __experimental_resourceCache={Platform.OS === 'web' ? undefined : resourceCache}>
+        <StatusBar style="dark" />
         <InitialLayout />
-        <StatusBar style="auto" />
       </ClerkProvider>
     </GestureHandlerRootView>
   );

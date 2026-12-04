@@ -7,13 +7,14 @@ import {
   NativeScrollEvent,
   NativeSyntheticEvent,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   useWindowDimensions,
   View,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ARIllustration } from '../components/illustrations/ARIllustration';
 import { PhysicsModelIllustration } from '../components/illustrations/PhysicsModelIllustration';
 import { ScanIllustration } from '../components/illustrations/ScanIllustration';
@@ -99,7 +100,7 @@ const SlideItem: React.FC<{
   illustrationH: number;
 }> = ({ item, index, slideWidth, slideHeight, illustrationH }) => {
   return (
-    <View style={[styles.slide, { width: slideWidth, height: slideHeight }]}>
+    <ScrollView style={{ width: slideWidth }} contentContainerStyle={[styles.slide, { minHeight: slideHeight }]} showsVerticalScrollIndicator={false}>
       <View style={[styles.decorativeGlow, { pointerEvents: 'none' }]} />
       {/* Top Section */}
       <View style={styles.topSection}>
@@ -134,7 +135,7 @@ const SlideItem: React.FC<{
           </View>
         </View>
       </View>
-    </View>
+    </ScrollView>
   );
 };
 
@@ -143,10 +144,13 @@ const BOTTOMNAV_H = 92;
 
 export const OnboardingScreen: React.FC = () => {
   const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const slideWidth = width - insets.left - insets.right;
+  const getStartedWidth = Math.min(220, Math.max(0, slideWidth - 48));
   const [currentIndex, setCurrentIndex] = useState(0);
-  const flatListRef = useRef<any>(null);
+  const flatListRef = useRef<FlatList<SlideData>>(null);
 
-  const slideHeight = height - TOPBAR_H - BOTTOMNAV_H;
+  const slideHeight = Math.max(0, height - insets.top - insets.bottom - TOPBAR_H - BOTTOMNAV_H);
   const illustrationH = Math.round(Math.min(slideHeight * 0.43, width < 390 ? 260 : 300));
 
   const handleSkip = useCallback(() => {
@@ -158,19 +162,19 @@ export const OnboardingScreen: React.FC = () => {
     if (currentIndex < SLIDES.length - 1) {
       const next = currentIndex + 1;
       setCurrentIndex(next);
-      flatListRef.current?.scrollToOffset({ offset: next * width, animated: true });
+      flatListRef.current?.scrollToOffset({ offset: next * slideWidth, animated: true });
     } else {
       void authService.setOnboardingDone();
       router.replace('/login');
     }
-  }, [currentIndex, width]);
+  }, [currentIndex, slideWidth]);
 
   const onMomentumScrollEnd = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const idx = Math.round(e.nativeEvent.contentOffset.x / width);
+      const idx = Math.max(0, Math.min(SLIDES.length - 1, Math.round(e.nativeEvent.contentOffset.x / slideWidth)));
       setCurrentIndex(idx);
     },
-    [width]
+    [slideWidth]
   );
 
   return (
@@ -210,17 +214,18 @@ export const OnboardingScreen: React.FC = () => {
         initialNumToRender={1}
         maxToRenderPerBatch={1}
         windowSize={1}
-        snapToInterval={width}
+        snapToInterval={slideWidth}
         snapToAlignment="start"
         showsHorizontalScrollIndicator={false}
         bounces={false}
         onMomentumScrollEnd={onMomentumScrollEnd}
-        getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
+        onLayout={() => flatListRef.current?.scrollToOffset({ offset: currentIndex * slideWidth, animated: false })}
+        getItemLayout={(_, i) => ({ length: slideWidth, offset: slideWidth * i, index: i })}
         renderItem={({ item, index }) => (
           <SlideItem
             item={item}
             index={index}
-            slideWidth={width}
+            slideWidth={slideWidth}
             slideHeight={slideHeight}
             illustrationH={illustrationH}
           />
@@ -252,13 +257,19 @@ export const OnboardingScreen: React.FC = () => {
             hitSlop={8}
             style={({ pressed }) => [
               styles.getStartedBtn,
+              { width: getStartedWidth },
               pressed && styles.getStartedBtnPressed,
             ]}
           >
-            <LinearGradient colors={['#702EFF', '#2563EB']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.getStartedFill}>
-              <Text style={styles.getStartedText}>Get Started</Text>
-              <ArrowRight size={18} color="#FFFFFF" />
-            </LinearGradient>
+            <LinearGradient
+              pointerEvents="none"
+              colors={['#702EFF', '#2563EB']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.getStartedFill}
+            />
+            <Text style={styles.getStartedText}>Get Started</Text>
+            <ArrowRight size={18} color="#FFFFFF" />
           </Pressable>
         )}
       </View>
@@ -311,7 +322,7 @@ const styles = StyleSheet.create({
     color: '#2563EB',
   },
   slide: {
-    flex: 1,
+    flexGrow: 1,
     justifyContent: 'space-between',
     backgroundColor: '#F8FAFF',
   },
@@ -410,6 +421,7 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   bottomNav: {
+    alignSelf: 'stretch',
     paddingHorizontal: 24,
     justifyContent: 'center',
     alignItems: 'flex-end',
@@ -436,20 +448,23 @@ const styles = StyleSheet.create({
     opacity: 0.9,
   },
   getStartedBtn: {
-    width: '100%',
-    height: 56,
-    borderRadius: 28,
-    boxShadow: '0 8px 16px rgba(112, 46, 255, 0.28)',
-    elevation: 7,
-  },
-  getStartedFill: {
-    width: '100%',
     height: 56,
     borderRadius: 28,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 24,
     gap: 8,
+    boxShadow: '0 8px 16px rgba(112, 46, 255, 0.28)',
+    elevation: 7,
+  },
+  getStartedFill: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    borderRadius: 28,
   },
   getStartedBtnPressed: {
     transform: [{ scale: 0.98 }],
