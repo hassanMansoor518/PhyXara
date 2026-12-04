@@ -13,7 +13,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { processDiagramScan, PHYSICS_CATALOG, VERIFIED_3D_MODELS } = require('./geminiService');
+const { processDiagramScan, askPhysicsTutor, PHYSICS_CATALOG, VERIFIED_3D_MODELS } = require('./geminiService');
 
 // Load environment variables from .env
 function loadEnv() {
@@ -38,7 +38,6 @@ function loadEnv() {
 loadEnv();
 
 const PORT = process.env.PORT || 5001;
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
 
 // Request Body Parser Helper
 function parseRequestBody(req) {
@@ -84,6 +83,63 @@ const server = http.createServer(async (req, res) => {
   }
 
   const url = req.url || '';
+  if ((url === '/api/ai-tutor' || url === '/api/v1/ai-tutor') && req.method === 'POST') {
+    try {
+      const rawBody = await parseRequestBody(req);
+      let payload;
+      try {
+        payload = JSON.parse(rawBody);
+      } catch {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, error: 'Invalid JSON request payload.' }));
+        return;
+      }
+
+      const question = typeof payload.question === 'string'
+        ? payload.question.trim()
+        : typeof payload.message === 'string'
+        ? payload.message.trim()
+        : '';
+      if (!question) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, error: 'Please enter a physics question.' }));
+        return;
+      }
+
+      const activeApiKey = process.env.GEMINI_API_KEY || '';
+      if (!activeApiKey) {
+        res.writeHead(503, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({
+          success: false,
+          error: 'AI Tutor is not configured on the server (GEMINI_API_KEY missing).',
+          retryable: false,
+        }));
+        return;
+      }
+
+      const result = await askPhysicsTutor(question, payload.history, activeApiKey, {
+        topicName: payload.topicName,
+      });
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      console.error('[AI Tutor Error]', err.message);
+      const status = err.category === 'BAD_REQUEST' ? 400 : 503;
+      const userMessage = err.category === 'AUTH_ERROR'
+        ? 'Server AI configuration error. Please contact support.'
+        : err.category === 'BAD_REQUEST'
+        ? err.message
+        : 'AI Tutor is temporarily unavailable. Please try again.';
+      res.writeHead(status, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        success: false,
+        error: userMessage,
+        retryable: err.category !== 'AUTH_ERROR' && err.category !== 'BAD_REQUEST',
+      }));
+    }
+    return;
+  }
+
   if (url.startsWith('/api/v1/')) return require('./learning').handleLearning(req, res, url);
 
   // 1. Health check endpoint
@@ -225,7 +281,7 @@ const server = http.createServer(async (req, res) => {
         return;
       }
 
-      const activeApiKey = process.env.GEMINI_API_KEY || GEMINI_API_KEY;
+      const activeApiKey = process.env.GEMINI_API_KEY || '';
 
       if (!activeApiKey && !testMockResult) {
         res.writeHead(200, { 'Content-Type': 'application/json' });
