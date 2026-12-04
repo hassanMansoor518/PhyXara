@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { ArrowLeft, ArrowRight } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { ProgressPressable as Pressable } from './ProgressPressable';
 import { class9Labs } from '../../data/class9Labs';
 import { emptyPracticalState, PracticalState } from '../../data/practicalProgress';
 import { useLearningData } from '../../services/learningService';

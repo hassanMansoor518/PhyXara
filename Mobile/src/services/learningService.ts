@@ -1,11 +1,13 @@
 import { useAuth } from '@clerk/expo';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Network from 'expo-network';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import { applyPracticalEvent, emptyPracticalState, practicalAchievements, practicalStatistics, type PracticalEvent, type PracticalState } from '../data/practicalProgress';
 import { class9Labs } from '../data/class9Labs';
 import { SINDH_PHYSICS_CHAPTERS, type PhysicsChapter } from '../data/physicsTopics';
+import { isInternetAvailable } from './connectivity';
 
 export interface Achievement {
   id: string;
@@ -51,9 +53,13 @@ class RequestError extends Error {
   }
 }
 
+const activeFlushes = new Map<string, Promise<void>>();
+
 export async function learningRequest<T>(path: string, options?: RequestInit): Promise<T> {
+  if (!(await isInternetAvailable())) throw new Error('Internet connection required');
   let base = process.env.EXPO_PUBLIC_LEARNING_API_URL ||
-    process.env.EXPO_PUBLIC_DIAGRAM_MATCH_URL?.replace(/\/api\/[^/]+\/?$/, '');
+    process.env.EXPO_PUBLIC_DIAGRAM_MATCH_URL?.replace(/\/api\/[^/]+\/?$/, '') ||
+    'https://phyxara-production.up.railway.app';
   if (!base) throw new Error('Learning API URL is missing');
   // The web preview runs on this computer even when its bundled LAN IP is stale.
   if (Platform.OS === 'web' && typeof window !== 'undefined' &&
@@ -98,25 +104,42 @@ export function useLearningAccount() {
   const prefix = userId ? '@phyxara_queue:' + userId + ':' : null;
   const flush = useCallback(async () => {
     if (!prefix) return;
-    const keys = (await AsyncStorage.getAllKeys()).filter(key => key.startsWith(prefix));
-    if (!keys.length) return;
-    for (const [key, raw] of await AsyncStorage.multiGet([...keys].sort())) {
-      if (!raw) continue;
-      const event: Submission & { occurredAt: string } = JSON.parse(raw);
-      try {
-        const endpoint = event.kind === 'practical' ? '/practicals/' + event.number + '/events'
-          : event.kind === 'quiz' ? '/quiz-attempts' : '/activity';
-        const payload = event.kind === 'practical' ? { ...event.event, occurredAt: event.occurredAt } : event;
-        await request(endpoint, {
-          method: 'POST',
-          body: JSON.stringify({ ...payload, eventId: key.slice(prefix.length) }),
-        });
-      } catch (error) {
-        if (!(error instanceof RequestError) || ![400, 409].includes(error.status)) return;
+    if (activeFlushes.has(prefix)) return activeFlushes.get(prefix);
+    const pending = (async () => {
+      if (!(await isInternetAvailable())) return;
+      const keys = (await AsyncStorage.getAllKeys()).filter(key => key.startsWith(prefix));
+      for (const [key, raw] of await AsyncStorage.multiGet([...keys].sort())) {
+        if (!raw) continue;
+        const event: Submission & { occurredAt: string } = JSON.parse(raw);
+        try {
+          const endpoint = event.kind === 'practical' ? '/practicals/' + event.number + '/events'
+            : event.kind === 'quiz' ? '/quiz-attempts' : '/activity';
+          const payload = event.kind === 'practical' ? { ...event.event, occurredAt: event.occurredAt } : event;
+          await request(endpoint, {
+            method: 'POST',
+            body: JSON.stringify({ ...payload, eventId: key.slice(prefix.length) }),
+          });
+        } catch (error) {
+          // A rejected item stays on disk; it must not block later valid items.
+          if (error instanceof RequestError && [400, 409].includes(error.status)) continue;
+          return;
+        }
+        await AsyncStorage.removeItem(key);
       }
-      await AsyncStorage.removeItem(key);
-    }
+    })();
+    activeFlushes.set(prefix, pending);
+    try { await pending; } finally { activeFlushes.delete(prefix); }
   }, [prefix, request]);
+
+  useEffect(() => {
+    if (!prefix) return;
+    const tryFlush = () => { void flush().catch(error => console.warn('Learning sync failed', error)); };
+    void isInternetAvailable().then(online => { if (online) tryFlush(); });
+    const subscription = Network.addNetworkStateListener(state => {
+      if (state.isConnected !== false && state.isInternetReachable !== false) tryFlush();
+    });
+    return () => subscription.remove();
+  }, [prefix, flush]);
 
   const record = useCallback(async (event: Submission, eventId = newEventId()) => {
     if (!prefix || !userId) throw new Error('Sign in required');
@@ -187,6 +210,7 @@ export function useLearningData<T>(path: string) {
         const cached = await AsyncStorage.getItem(cacheKey);
         const local = await mergeLocal(cached ? JSON.parse(cached) as T : undefined);
         if (current && local) setResult({ owner: userId, data: local });
+        if (!(await isInternetAvailable())) return;
         await flush();
         const acknowledged = new Set<string>();
         if (practicalNumber) {
@@ -257,6 +281,7 @@ export function usePracticalOverview() {
       try {
         await loadSaved();
         if (!current) return;
+        if (!(await isInternetAvailable())) return;
         await flush();
         const savedKeys = new Set(await AsyncStorage.getAllKeys());
         const acknowledged = [...savedKeys].filter(key => key.startsWith('@phyxara_practical:' + owner + ':') &&

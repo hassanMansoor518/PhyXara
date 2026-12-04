@@ -12,6 +12,7 @@ import { BottomTabBar } from '../components/BottomTabBar';
 import { AppHeader } from '../components/AppHeader';
 import { PhyXaraLogo } from '../components/PhyXaraLogo';
 import { Preferences, useLearningAccount, useLearningData, usePracticalOverview } from '../services/learningService';
+import { isInternetAvailable, showInternetRequired } from '../services/connectivity';
 
 const purple = '#0375f0', navy = '#172044', muted = '#858BA0', lavender = '#F3EEFF';
 type Page = 'home' | 'edit' | 'settings' | 'help' | 'about';
@@ -47,6 +48,7 @@ export function ProfileScreen() {
   const open = (next: Page) => { notice(''); if (next === 'edit') { setName(fullName); setSelectedClass(preferences?.classLevel || 'Class 9'); } setPage(next); };
   const savePreferences = async (patch: Partial<Preferences>) => {
     if (!preferences || busy) return;
+    if (!(await isInternetAvailable())) { showInternetRequired(() => { void savePreferences(patch); }); return; }
     setBusy(true); notice('');
     try { await request('/me/preferences', { method: 'PATCH', body: JSON.stringify(patch) }); retry(); notice('Settings saved.'); }
     catch { notice('Could not save settings. Check your connection and try again.', true); }
@@ -63,6 +65,7 @@ export function ProfileScreen() {
     if (trimmed.length < 2 || trimmed.length > 80) { notice('Enter a name between 2 and 80 characters.', true); return; }
     if (!preferences && selectedClass !== 'Class 9') { notice('Class settings are unavailable. Retry before saving.', true); return; }
     if (busy || !user) return;
+    if (!(await isInternetAvailable())) { showInternetRequired(() => { void saveProfile(); }); return; }
     setBusy(true); notice('');
     let field: 'name' | 'photo' | 'class' = 'name';
     try {
@@ -93,7 +96,18 @@ export function ProfileScreen() {
     finally { setBusy(false); }
   };
   const row = (title: string, subtitle: string, Icon: typeof UserRound, onPress: () => void) =>
-    <Pressable key={title} accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.row, pressed && { opacity: 0.6 }]}><View style={styles.rowIcon}><Icon size={19} color={purple} /></View><View style={{ flex: 1 }}><Text style={styles.rowTitle}>{title}</Text>{subtitle ? <Text style={styles.small}>{subtitle}</Text> : null}</View><ChevronRight size={18} color={muted} /></Pressable>;
+    <Pressable key={title} accessibilityRole="button" onPress={onPress} style={styles.row}>
+      {({ pressed }) => (
+        <View style={[styles.rowContent, pressed && styles.rowPressed]}>
+          <View style={styles.rowIcon}><Icon size={19} color={purple} /></View>
+          <View style={styles.rowText}>
+            <Text style={styles.rowTitle}>{title}</Text>
+            {subtitle ? <Text style={styles.small}>{subtitle}</Text> : null}
+          </View>
+          <ChevronRight size={18} color={muted} />
+        </View>
+      )}
+    </Pressable>;
   return <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
     <AppHeader
       title={page === 'home' ? 'Student Profile' : page === 'edit' ? 'Edit Profile' : page === 'settings' ? 'App Settings' : page === 'help' ? 'Help & Support' : 'About PhyXara'}
@@ -113,8 +127,10 @@ export function ProfileScreen() {
           <Text style={styles.heroName} numberOfLines={2}>{fullName}</Text>
           <Text style={styles.heroEmail} numberOfLines={1}>{email}</Text>
           <View style={styles.classPill}><Text style={styles.pillText}>{preferences ? preferences.classLevel + ' · ' : ''}Sindh Textbook Board</Text></View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Edit profile" onPress={() => open('edit')} style={({ pressed }) => [styles.editButton, pressed && { opacity: 0.78 }]}>
-            <Pencil size={14} color={purple} /><Text style={styles.editText}>Edit Profile</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Edit profile" onPress={() => open('edit')} style={styles.editButton}>
+            {({ pressed }) => <View style={[styles.editButtonContent, pressed && styles.rowPressed]}>
+              <Pencil size={14} color={purple} /><Text style={styles.editText}>Edit Profile</Text>
+            </View>}
           </Pressable>
         </LinearGradient>
         <View style={styles.stats}>{[[Zap, practicalOverview.statistics.xp, 'Total XP'], [Flame, practicalOverview.statistics.streak, 'Day Streak'], [Award, practicalOverview.percentage, 'Progress']].map(([Icon, value, label], i) => { const Symbol = Icon as typeof Zap; return <View key={String(label)} style={[styles.stat, i < 2 && styles.statDivider]}><Symbol size={17} color={purple} /><Text style={styles.statValue}>{practicalOverview.loaded ? String(value) + (i === 2 ? '%' : '') : '—'}</Text><Text style={styles.small}>{label as string}</Text></View>; })}</View>
@@ -134,6 +150,10 @@ export function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
+  rowContent: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  rowText: { flex: 1, minWidth: 0 },
+  rowPressed: { opacity: 0.6 },
+  editButtonContent: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
   screen: { flex: 1, backgroundColor: '#FBFAFF' }, content: { width: '100%', maxWidth: 540, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 16, paddingBottom: 32, gap: 12 },
   hero: { alignItems: 'center', paddingHorizontal: 20, paddingTop: 20, paddingBottom: 22, borderRadius: 26, gap: 6, overflow: 'hidden' },
   heroAvatarRing: { width: 84, height: 84, borderRadius: 42, padding: 4, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', marginBottom: 5, shadowColor: '#702EFF', shadowOpacity: 0.14, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 3 },

@@ -203,3 +203,39 @@ test('practical statistics count real attempts, unique model views and local stu
   const bookmark = applyPracticalEvent(emptyPracticalState, 1, { kind: 'bookmark', bookmarked: true }, 'bookmark-one', now.toISOString());
   assert.equal(practicalStatistics([bookmark], 'Asia/Karachi', now).streak, 0);
 });
+
+test('AI tutor endpoint validates input and reports missing API key cleanly', async () => {
+  const savedKey = process.env.GEMINI_API_KEY;
+  delete process.env.GEMINI_API_KEY;
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  try {
+    const base = 'http://127.0.0.1:' + server.address().port;
+    const badJson = await fetch(base + '/api/ai-tutor', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{invalid',
+    });
+    assert.equal(badJson.status, 400);
+
+    const emptyQuestion = await fetch(base + '/api/ai-tutor', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: '   ' }),
+    });
+    assert.equal(emptyQuestion.status, 400);
+
+    const missingKey = await fetch(base + '/api/ai-tutor', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: 'What is Ohm law?' }),
+    });
+    assert.equal(missingKey.status, 503);
+    const body = await missingKey.json();
+    assert.equal(body.success, false);
+    assert.ok(body.error.includes('GEMINI_API_KEY'));
+  } finally {
+    if (savedKey !== undefined) process.env.GEMINI_API_KEY = savedKey;
+    await new Promise(resolve => server.close(resolve));
+  }
+});

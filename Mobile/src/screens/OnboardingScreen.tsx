@@ -146,6 +146,7 @@ export const OnboardingScreen: React.FC = () => {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const slideWidth = width - insets.left - insets.right;
+  const getStartedWidth = Math.min(220, Math.max(0, slideWidth - 48));
   const [currentIndex, setCurrentIndex] = useState(0);
   const flatListRef = useRef<FlatList<SlideData>>(null);
 
@@ -256,13 +257,19 @@ export const OnboardingScreen: React.FC = () => {
             hitSlop={8}
             style={({ pressed }) => [
               styles.getStartedBtn,
+              { width: getStartedWidth },
               pressed && styles.getStartedBtnPressed,
             ]}
           >
-            <LinearGradient colors={['#702EFF', '#2563EB']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.getStartedFill}>
-              <Text style={styles.getStartedText}>Get Started</Text>
-              <ArrowRight size={18} color="#FFFFFF" />
-            </LinearGradient>
+            <LinearGradient
+              pointerEvents="none"
+              colors={['#702EFF', '#2563EB']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.getStartedFill}
+            />
+            <Text style={styles.getStartedText}>Get Started</Text>
+            <ArrowRight size={18} color="#FFFFFF" />
           </Pressable>
         )}
       </View>
@@ -414,6 +421,7 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   bottomNav: {
+    alignSelf: 'stretch',
     paddingHorizontal: 24,
     justifyContent: 'center',
     alignItems: 'flex-end',
@@ -440,20 +448,23 @@ const styles = StyleSheet.create({
     opacity: 0.9,
   },
   getStartedBtn: {
-    width: '100%',
-    height: 56,
-    borderRadius: 28,
-    boxShadow: '0 8px 16px rgba(112, 46, 255, 0.28)',
-    elevation: 7,
-  },
-  getStartedFill: {
-    width: '100%',
     height: 56,
     borderRadius: 28,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 24,
     gap: 8,
+    boxShadow: '0 8px 16px rgba(112, 46, 255, 0.28)',
+    elevation: 7,
+  },
+  getStartedFill: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    borderRadius: 28,
   },
   getStartedBtnPressed: {
     transform: [{ scale: 0.98 }],
