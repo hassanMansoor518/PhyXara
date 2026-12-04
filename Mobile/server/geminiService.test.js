@@ -469,7 +469,6 @@ test('askPhysicsTutor returns reply with history and falls back on 503', async (
   resetMocks();
   fetchMockResponses = [
     makeErrorResponse(503, 'Overloaded'),
-    makeErrorResponse(503, 'Overloaded'),
     {
       ok: true,
       status: 200,
@@ -488,6 +487,25 @@ test('askPhysicsTutor returns reply with history and falls back on 503', async (
   assert.ok(res.reply.includes('Torque'));
   assert.strictEqual(res.hasModelPreview, true);
   assert.strictEqual(res.model, 'gemini-3.5-flash');
+  assert.strictEqual(fetchCallCount, 2);
+  const payload = JSON.parse(fetchCallLog[0].options.body);
+  assert.deepStrictEqual(payload.generationConfig.thinkingConfig, { thinkingLevel: 'low' });
+  assert.strictEqual(payload.generationConfig.maxOutputTokens, 768);
+  assert.strictEqual(payload.contents.length, 3);
+});
+
+test('askPhysicsTutor returns readable plain text from Markdown and LaTeX', async () => {
+  resetMocks();
+  fetchMockResponses = [{
+    ok: true,
+    status: 200,
+    headers: new Map(),
+    text: async () => JSON.stringify({
+      candidates: [{ content: { parts: [{ text: '## Velocity\n\n**Formula:** $$v = \\frac{\\text{displacement}}{\\text{time}}$$\n\n---\n- Unit: m/s' }] } }],
+    }),
+  }];
+  const res = await askPhysicsTutor('What is velocity?', [], FAKE_API_KEY);
+  assert.strictEqual(res.reply, 'Velocity\n\nFormula: v = (displacement) / (time)\n• Unit: m/s');
 });
 
 runTests();
