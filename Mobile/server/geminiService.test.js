@@ -50,6 +50,7 @@ global.fetch = async (url, options) => {
 // Now require the service after mocking fetch
 const {
   analyzeImageWithGemini,
+  askPhysicsTutor,
   processDiagramScan,
   VERIFIED_3D_MODELS,
   PHYSICS_CATALOG,
@@ -108,6 +109,7 @@ function makeErrorResponse(status, body = '', retryAfter = null) {
 }
 
 function resetMocks() {
+  _testing.analysisCache.clear();
   fetchCallCount = 0;
   fetchMockResponses = [];
   fetchCallLog = [];
@@ -424,4 +426,68 @@ test('Circuit breaker opens after threshold failures', () => {
 });
 
 // ─── Run ───
+test('Identical concurrent and repeated scans share one API request', async () => {
+  resetMocks();
+  fetchMockResponses = [makeSuccessResponse()];
+  const [first, second] = await Promise.all([
+    analyzeImageWithGemini(FAKE_BASE64, 'image/png', FAKE_API_KEY),
+    analyzeImageWithGemini(FAKE_BASE64, 'image/png', FAKE_API_KEY),
+  ]);
+  first.diagramType = 'changed-by-caller';
+  const cached = await analyzeImageWithGemini(FAKE_BASE64, 'image/png', FAKE_API_KEY);
+  assert.strictEqual(fetchCallCount, 1);
+  assert.strictEqual(second.diagramType, 'electric-motor');
+  assert.strictEqual(cached.diagramType, 'electric-motor');
+});
+
+test('Expired entries and different API keys require a new request', async () => {
+  resetMocks();
+  fetchMockResponses = [makeSuccessResponse(), makeSuccessResponse(), makeSuccessResponse()];
+  await analyzeImageWithGemini(FAKE_BASE64, 'image/png', FAKE_API_KEY);
+  for (const entry of _testing.analysisCache.values()) entry.savedAt = 0;
+  await analyzeImageWithGemini(FAKE_BASE64, 'image/png', FAKE_API_KEY);
+  await analyzeImageWithGemini(FAKE_BASE64, 'image/png', 'different-test-key');
+  assert.strictEqual(fetchCallCount, 3);
+});
+
+test('Failed requests are not cached and retries can be disabled', async () => {
+  resetMocks();
+  const retries = process.env.GEMINI_MAX_RETRIES;
+  process.env.GEMINI_MAX_RETRIES = '0';
+  try {
+    assert.strictEqual(getRetryConfig().maxRetries, 0);
+    fetchMockResponses = [makeErrorResponse(401), makeSuccessResponse()];
+    await assert.rejects(analyzeImageWithGemini(FAKE_BASE64, 'image/png', FAKE_API_KEY));
+    await analyzeImageWithGemini(FAKE_BASE64, 'image/png', FAKE_API_KEY);
+    assert.strictEqual(fetchCallCount, 2);
+  } finally {
+    process.env.GEMINI_MAX_RETRIES = retries;
+  }
+});
+
+test('askPhysicsTutor returns reply with history and falls back on 503', async () => {
+  resetMocks();
+  fetchMockResponses = [
+    makeErrorResponse(503, 'Overloaded'),
+    makeErrorResponse(503, 'Overloaded'),
+    {
+      ok: true,
+      status: 200,
+      headers: new Map(),
+      text: async () => JSON.stringify({
+        candidates: [{ content: { parts: [{ text: 'Torque in a DC motor is given by τ = NIAB sin(θ).' }] } }],
+      }),
+    },
+  ];
+  const res = await askPhysicsTutor(
+    'How does an electric motor work?',
+    [{ sender: 'user', text: 'Hi' }, { sender: 'tutor', text: 'Hello!' }],
+    FAKE_API_KEY
+  );
+  assert.strictEqual(res.success, true);
+  assert.ok(res.reply.includes('Torque'));
+  assert.strictEqual(res.hasModelPreview, true);
+  assert.strictEqual(res.model, 'gemini-3.5-flash');
+});
+
 runTests();
