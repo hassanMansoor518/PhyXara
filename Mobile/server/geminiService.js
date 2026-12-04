@@ -797,9 +797,9 @@ async function analyzeImageWithGemini(base64Data, mimeType = 'image/jpeg', apiKe
   return structuredClone(await pending);
 }
 
-async function runGeminiWithFallback(payload, apiKey, logContext, parseOutput) {
-  const models = getModelList();
-  const retryConfig = getRetryConfig();
+async function runGeminiWithFallback(payload, apiKey, logContext, parseOutput, options = {}) {
+  const models = options.models || getModelList();
+  const retryConfig = options.retryConfig || getRetryConfig();
   const totalStartTime = Date.now();
 
   /** @type {Array<{model: string, error: string, category: string, httpStatus: number|null}>} */
@@ -1089,6 +1089,22 @@ Task:
   return parsed;
 }
 
+function cleanTutorReply(text) {
+  return text
+    .replace(/\\(?:text|mathrm)\{([^{}]*)\}/g, '$1')
+    .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1) / ($2)')
+    .replace(/\\(?:cdot|times)\b/g, '×')
+    .replace(/\\(?:Delta|delta)\b/g, 'Δ')
+    .replace(/\\(?:left|right)\b/g, '')
+    .replace(/\$\$?|\\\(|\\\)|\\\[|\\\]/g, '')
+    .replace(/^\s*#{1,6}\s*/gm, '')
+    .replace(/^\s*(?:---+|___+|\*\*\*+)\s*$/gm, '')
+    .replace(/^\s*[-*]\s+/gm, '• ')
+    .replace(/\*\*|__/g, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 async function askPhysicsTutor(question, history = [], apiKey, options = {}) {
   if (!apiKey) {
     throw new Error('GEMINI_API_KEY environment variable is not configured on the backend.');
@@ -1103,8 +1119,9 @@ async function askPhysicsTutor(question, history = [], apiKey, options = {}) {
   const topicNote = options.topicName ? `\nCurrent student topic context: ${String(options.topicName).slice(0, 120)}.` : '';
   const systemPrompt =
     'You are the PhyXara AI Physics Tutor for high school students (especially Sindh Textbook Board Classes 9–12). ' +
-    'Give clear, accurate, step-by-step physics explanations with relevant formulas, SI units, and practical examples. ' +
-    'Keep formatting clean and readable on a mobile screen.' +
+    'Answer the student question directly in clear plain text. Keep simple answers under 100 words. ' +
+    'For calculations or explanations that need steps, use at most five short numbered steps, a formula in ordinary text, and SI units. ' +
+    'Give one brief example only when it helps. Do not use Markdown, LaTeX, emoji, headings, decorative lines, or repeated summaries.' +
     topicNote;
 
   const contents = [];
@@ -1129,17 +1146,22 @@ async function askPhysicsTutor(question, history = [], apiKey, options = {}) {
     },
     contents,
     generationConfig: {
-      temperature: 0.4,
-      maxOutputTokens: 1024,
+      temperature: 0.3,
+      maxOutputTokens: 768,
+      thinkingConfig: { thinkingLevel: 'low' },
     },
   };
 
+  const tutorRetries = getRetryConfig();
   const { data: reply, meta } = await runGeminiWithFallback(payload, apiKey, 'askPhysicsTutor', (textOutput) => {
-    const cleaned = textOutput.trim();
+    const cleaned = cleanTutorReply(textOutput);
     if (!cleaned) {
       return { retry: true, error: 'Empty tutor response', category: 'EMPTY_RESPONSE' };
     }
     return { retry: false, data: cleaned };
+  }, {
+    models: getModelList().slice(0, 3),
+    retryConfig: { ...tutorRetries, maxRetries: 0, requestTimeoutMs: 12000, totalTimeoutMs: 20000 },
   });
 
   const hasModelPreview = /\b(dc\s+motor|electric\s+motor|armature|commutator)\b/i.test(
@@ -1244,6 +1266,7 @@ module.exports = {
   // Exported for testing
   _testing: {
     analysisCache,
+    cleanTutorReply,
     classifyError,
     calculateBackoffDelay,
     getModelList,
