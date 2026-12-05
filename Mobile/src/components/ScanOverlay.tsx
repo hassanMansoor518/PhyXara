@@ -5,30 +5,12 @@ import {
   Zap,
   ZapOff,
   Sparkles,
-  Sliders,
 } from 'lucide-react-native';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View, ScrollView } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export type ScannerStatus = 'READY' | 'SCANNING' | 'DETECTED' | 'FAILED' | 'LOADING';
-
-export interface TargetDiagramOption {
-  id: string;
-  name: string;
-  icon?: string;
-}
-
-export const TARGET_DIAGRAMS: TargetDiagramOption[] = [
-  { id: 'auto', name: '🎯 Auto Detect' },
-  { id: 'electric-motor', name: '⚡ DC Motor (3D)' },
-  { id: 'micrometer', name: '🔬 Micrometer (3D)' },
-  { id: 'ac-motor', name: '⚡ AC Motor' },
-  { id: 'circuit', name: '🔌 Circuit Diagram' },
-  { id: 'transformer', name: '🔄 Transformer' },
-  { id: 'vernier', name: '📐 Vernier Caliper' },
-  { id: 'generator', name: '⚡ AC Generator' },
-];
 
 interface ScanOverlayProps {
   onBack: () => void;
@@ -38,9 +20,6 @@ interface ScanOverlayProps {
   flashMode: 'on' | 'off';
   onToggleFlash: () => void;
   status?: ScannerStatus;
-  selectedTarget?: string;
-  onSelectTarget?: (targetId: string) => void;
-  onOpenScenarios?: () => void;
 }
 
 export const ScanOverlay: React.FC<ScanOverlayProps> = ({
@@ -51,9 +30,6 @@ export const ScanOverlay: React.FC<ScanOverlayProps> = ({
   flashMode,
   onToggleFlash,
   status = 'READY',
-  selectedTarget = 'auto',
-  onSelectTarget,
-  onOpenScenarios,
 }) => {
   const insets = useSafeAreaInsets();
 
@@ -95,17 +71,6 @@ export const ScanOverlay: React.FC<ScanOverlayProps> = ({
         </View>
 
         <View className="flex-row items-center gap-2">
-          {onOpenScenarios && (
-            <Pressable
-              onPress={onOpenScenarios}
-              className="px-3 h-11 rounded-full bg-white items-center justify-center shadow-md active:bg-gray-100 border border-[#E2E8F0] flex-row"
-              hitSlop={8}
-            >
-              <Sliders size={16} color="#2563EB" style={{ marginRight: 4 }} />
-              <Text className="text-[11px] font-bold text-[#2563EB]">Scenarios</Text>
-            </Pressable>
-          )}
-
           <Pressable
             onPress={onToggleFlash}
             className="w-11 h-11 rounded-full bg-white items-center justify-center shadow-md active:bg-gray-100 border border-[#E2E8F0]"
@@ -120,45 +85,12 @@ export const ScanOverlay: React.FC<ScanOverlayProps> = ({
         </View>
       </View>
 
-      {/* Target Diagram Selector Carousel */}
-      <View className="z-10 mt-3 px-4">
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 4, gap: 8 }}
-        >
-          {TARGET_DIAGRAMS.map((item) => {
-            const isSelected = selectedTarget === item.id;
-            return (
-              <Pressable
-                key={item.id}
-                onPress={() => onSelectTarget && onSelectTarget(item.id)}
-                className={`px-3.5 py-1.5 rounded-full border shadow-sm flex-row items-center ${isSelected
-                  ? 'bg-[#2563EB] border-[#1D4ED8]'
-                  : 'bg-white/90 border-[#E2E8F0] active:bg-white'
-                  }`}
-              >
-                <Text
-                  className={`text-xs font-bold ${isSelected ? 'text-white' : 'text-[#334155]'
-                    }`}
-                >
-                  {item.name}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
-      </View>
-
       {/* Center Viewfinder & Instructions */}
       <View className="flex-1 items-center justify-center px-8">
         {/* Floating Instruction Card */}
         <View className="bg-white/95 backdrop-blur-md px-5 py-2.5 rounded-2xl mb-4 border border-[#E2E8F0] shadow-md items-center">
           <Text className="text-xs font-extrabold text-[#0F172A] text-center">
-            {selectedTarget === 'auto'
-              ? 'Point camera at any Physics textbook diagram'
-              : `Scanning for ${TARGET_DIAGRAMS.find((t) => t.id === selectedTarget)?.name || 'Diagram'
-              }`}
+            Point camera at any Physics textbook diagram
           </Text>
           <Text className="text-[11px] font-medium text-[#64748B] text-center mt-0.5">
             Keep the diagram centered inside the blue brackets
