@@ -13,7 +13,9 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { processDiagramScan, askPhysicsTutor, PHYSICS_CATALOG, VERIFIED_3D_MODELS } = require('./geminiService');
+const { randomUUID } = require('crypto');
+const { processDiagramScan, askPhysicsTutor, getTutorModelList, PHYSICS_CATALOG, VERIFIED_3D_MODELS } = require('./geminiService');
+const { streamPhysicsTutor } = require('./tutorStream');
 
 // Load environment variables from .env
 function loadEnv() {
@@ -40,14 +42,14 @@ loadEnv();
 const PORT = process.env.PORT || 5001;
 
 // Request Body Parser Helper
-function parseRequestBody(req) {
+function parseRequestBody(req, maxBytes = 25 * 1024 * 1024) {
   return new Promise((resolve, reject) => {
     let body = '';
     req.on('data', (chunk) => {
       body += chunk;
       // Guard against excessively large payloads (max 25MB)
-      if (body.length > 25 * 1024 * 1024) {
-        reject(new Error('Payload too large. Maximum size is 25MB.'));
+      if (body.length > maxBytes) {
+        reject(new Error('Payload too large.'));
       }
     });
     req.on('end', () => {
@@ -83,9 +85,85 @@ const server = http.createServer(async (req, res) => {
   }
 
   const url = req.url || '';
-  if ((url === '/api/ai-tutor' || url === '/api/v1/ai-tutor') && req.method === 'POST') {
+  if (url === '/api/ai-tutor/stream' && req.method === 'POST') {
+    const startedAt = Date.now();
+    const requestId = randomUUID();
+    let keepAlive;
+    const controller = new AbortController();
+    const abort = () => controller.abort();
+    res.on('close', abort);
     try {
-      const rawBody = await parseRequestBody(req);
+      const payload = JSON.parse(await parseRequestBody(req, 32 * 1024));
+      const question = typeof payload.question === 'string' ? payload.question.trim() : '';
+      if (!question) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Please enter a physics question.' }));
+        return;
+      }
+      if (!process.env.GEMINI_API_KEY) {
+        res.writeHead(503, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'AI Tutor is not configured on the server.' }));
+        return;
+      }
+
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-transform',
+        'Connection': 'keep-alive',
+        'X-Accel-Buffering': 'no',
+        'X-Request-Id': requestId,
+      });
+      res.flushHeaders();
+      res.write('event: ready\ndata: {}\n\n');
+      keepAlive = setInterval(() => {
+        if (!res.writableEnded) res.write(': keepalive\n\n');
+      }, 10000);
+
+      const result = await streamPhysicsTutor(question, payload.history, process.env.GEMINI_API_KEY, {
+        topicName: payload.topicName,
+        signal: controller.signal,
+        onDelta: text => {
+          if (!res.writableEnded) res.write(`event: delta\ndata: ${JSON.stringify({ text })}\n\n`);
+        },
+      });
+      console.info('[AI Tutor Performance]', JSON.stringify({
+        requestId, model: result.model, firstTokenMs: result.firstTokenMs,
+        totalMs: Date.now() - startedAt, providerMs: result.totalMs, attempts: result.attempts,
+        cacheHit: Boolean(result.cacheHit), rssMb: Math.round(process.memoryUsage().rss / 1048576),
+      }));
+      if (!res.writableEnded) {
+        res.write(`event: done\ndata: ${JSON.stringify(result)}\n\n`);
+        res.end();
+      }
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        console.warn('[AI Tutor Failure]', JSON.stringify({
+          requestId, code: error.code || 'BAD_REQUEST', totalMs: Date.now() - startedAt,
+          attempts: error.attempts || [],
+        }));
+        if (!res.headersSent) {
+          const status = error instanceof SyntaxError || error.code === 'BAD_REQUEST' ? 400 : 503;
+          res.writeHead(status, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: status === 400 ? 'Invalid AI Tutor request.' : 'AI Tutor is temporarily unavailable.' }));
+        } else if (!res.writableEnded) {
+          res.write(`event: error\ndata: ${JSON.stringify({
+            code: error.code || 'PROVIDER_UNAVAILABLE',
+            message: error.message || 'AI Tutor is temporarily unavailable.',
+            retryable: error.retryable !== false,
+          })}\n\n`);
+          res.end();
+        }
+      }
+    } finally {
+      if (keepAlive) clearInterval(keepAlive);
+      res.off('close', abort);
+    }
+    return;
+  }
+  if ((url === '/api/ai-tutor' || url === '/api/v1/ai-tutor') && req.method === 'POST') {
+    const startedAt = Date.now();
+    try {
+      const rawBody = await parseRequestBody(req, 32 * 1024);
       let payload;
       try {
         payload = JSON.parse(rawBody);
@@ -120,15 +198,30 @@ const server = http.createServer(async (req, res) => {
       const result = await askPhysicsTutor(question, payload.history, activeApiKey, {
         topicName: payload.topicName,
       });
+      console.info('[AI Tutor Performance]', JSON.stringify({
+        model: result.model, totalMs: Date.now() - startedAt,
+        providerMs: result.providerMs, cacheHit: Boolean(result.cacheHit), streaming: false,
+        rssMb: Math.round(process.memoryUsage().rss / 1048576),
+      }));
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify(result));
     } catch (err) {
-      console.error('[AI Tutor Error]', err.message);
-      const status = err.category === 'BAD_REQUEST' ? 400 : 503;
+      console.warn('[AI Tutor Failure]', JSON.stringify({
+        category: err.category || 'UNKNOWN', totalMs: Date.now() - startedAt,
+        attempts: (err.attemptLog || []).map(item => ({
+          model: item.model, category: item.category, httpStatus: item.httpStatus,
+        })),
+      }));
+      const status = err.category === 'BAD_REQUEST' ? 400
+        : ['RATE_LIMITED', 'QUOTA_EXHAUSTED'].includes(err.category) ? 429 : 503;
       const userMessage = err.category === 'AUTH_ERROR'
         ? 'Server AI configuration error. Please contact support.'
         : err.category === 'BAD_REQUEST'
         ? err.message
+        : status === 429
+        ? 'AI Tutor has reached its provider limit. Please retry shortly.'
+        : err.category === 'NETWORK_ERROR'
+        ? 'AI provider took too long to respond. Please retry.'
         : 'AI Tutor is temporarily unavailable. Please try again.';
       res.writeHead(status, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({
@@ -155,6 +248,7 @@ const server = http.createServer(async (req, res) => {
         hasGeminiKey: Boolean(process.env.GEMINI_API_KEY),
         configuredModels: modelList,
         primaryModel: modelList[0] || 'none',
+        tutorModels: getTutorModelList(),
       })
     );
     return;

@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from '@clerk/expo';
 import { router, useLocalSearchParams } from 'expo-router';
-import { AlertCircle, RefreshCw, Send, Sparkles } from 'lucide-react-native';
+import { AlertCircle, RefreshCw, Send, Sparkles, Square } from 'lucide-react-native';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -17,7 +17,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppHeader } from '../components/AppHeader';
 import { ChatBubble } from '../components/ChatBubble';
-import { aiService } from '../services/aiService';
+import { aiService, TutorApiError } from '../services/aiService';
 import { INTERNET_REQUIRED_MESSAGE, isInternetAvailable, showInternetRequired } from '../services/connectivity';
 import { newEventId } from '../services/learningService';
 import { ChatMessage } from '../types';
@@ -42,6 +42,7 @@ export const AITutorScreen: React.FC = () => {
   const [messages, setMessages] = useState<ChatMessage[]>(() => [createWelcomeMessage()]);
   const [loadedHistoryOwner, setLoadedHistoryOwner] = useState<string | null>(null);
   const [isTyping, setIsTyping] = useState(false);
+  const [streamingText, setStreamingText] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [keyboardOverlap, setKeyboardOverlap] = useState(0);
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
@@ -53,12 +54,13 @@ export const AITutorScreen: React.FC = () => {
   const lastQuestionRef = useRef<string | null>(null);
   const initialSentRef = useRef(false);
   const saveQueueRef = useRef<Promise<void>>(Promise.resolve());
-  const historyReady = isLoaded && (!userId || loadedHistoryOwner === userId);
+  const streamingTextRef = useRef('');
+  const streamUpdateRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const historyReady = Boolean(isLoaded && userId && loadedHistoryOwner === userId);
 
   useEffect(() => {
     let active = true;
-    setLoadedHistoryOwner(null);
-    setMessages([createWelcomeMessage()]);
     if (!isLoaded || !userId) return () => { active = false; };
 
     void AsyncStorage.getItem(chatStorageKey(userId)).then((raw) => {
@@ -80,7 +82,7 @@ export const AITutorScreen: React.FC = () => {
     }).catch(() => {
       if (active) setLoadedHistoryOwner(userId);
     });
-    return () => { active = false; };
+    return () => { active = false; abortRef.current?.abort(); };
   }, [isLoaded, userId]);
 
   useEffect(() => {
@@ -102,6 +104,8 @@ export const AITutorScreen: React.FC = () => {
     });
     return () => {
       mounted.current = false;
+      abortRef.current?.abort();
+      if (streamUpdateRef.current) clearTimeout(streamUpdateRef.current);
     };
   }, []);
 
@@ -148,7 +152,7 @@ export const AITutorScreen: React.FC = () => {
 
   useEffect(() => {
     scrollViewRef.current?.scrollToEnd({ animated: true });
-  }, [messages, isTyping, errorMessage]);
+  }, [messages, isTyping, streamingText, errorMessage]);
 
   const handleSend = async (
     textToSend?: string,
@@ -158,7 +162,12 @@ export const AITutorScreen: React.FC = () => {
     if (!text || requestPending.current || !historyReady) return;
 
     requestPending.current = true;
+    const controller = new AbortController();
+    abortRef.current = controller;
     setErrorMessage(null);
+    setStreamingText('');
+    streamingTextRef.current = '';
+    setIsTyping(true);
     lastQuestionRef.current = text;
 
     let historyForRequest = messages;
@@ -174,30 +183,56 @@ export const AITutorScreen: React.FC = () => {
       setInputText('');
     }
 
-    if (!(await isInternetAvailable())) {
-      requestPending.current = false;
-      if (mounted.current) {
-        setErrorMessage(INTERNET_REQUIRED_MESSAGE);
-      }
-      showInternetRequired(() => {
-        void handleSend(text, { skipAppendUser: true });
-      });
-      return;
-    }
-
-    setIsTyping(true);
-
     try {
-      const response = await aiService.askTutor(text, {
+      const online = await isInternetAvailable();
+      if (controller.signal.aborted) throw new TutorApiError('Response stopped.', 'cancelled');
+      if (!online) {
+        if (mounted.current) setErrorMessage(INTERNET_REQUIRED_MESSAGE);
+        showInternetRequired(() => { void handleSend(text, { skipAppendUser: true }); });
+        return;
+      }
+
+      const response = await aiService.streamTutor(text, {
         history: historyForRequest.slice(-11, -1),
         topicName,
-      });
+      }, (delta) => {
+        streamingTextRef.current += delta;
+        if (!streamUpdateRef.current && mounted.current) {
+          streamUpdateRef.current = setTimeout(() => {
+            streamUpdateRef.current = null;
+            if (mounted.current) setStreamingText(streamingTextRef.current);
+          }, 60);
+        }
+      }, controller.signal);
+      if (streamUpdateRef.current) {
+        clearTimeout(streamUpdateRef.current);
+        streamUpdateRef.current = null;
+      }
       if (mounted.current) {
+        setStreamingText('');
+        streamingTextRef.current = '';
         lastQuestionRef.current = null;
         setMessages((prev) => [...prev, response]);
       }
     } catch (err) {
+      if (streamUpdateRef.current) {
+        clearTimeout(streamUpdateRef.current);
+        streamUpdateRef.current = null;
+      }
       if (mounted.current) {
+        const partial = streamingTextRef.current.trim();
+        setStreamingText('');
+        streamingTextRef.current = '';
+        if (controller.signal.aborted) {
+          lastQuestionRef.current = null;
+          if (partial) {
+            setMessages((prev) => [...prev, {
+              id: newEventId(), sender: 'tutor', text: partial,
+              timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            }]);
+          }
+          return;
+        }
         const message =
           err instanceof Error && err.message
             ? err.message
@@ -206,9 +241,8 @@ export const AITutorScreen: React.FC = () => {
       }
     } finally {
       requestPending.current = false;
-      if (mounted.current) {
-        setIsTyping(false);
-      }
+      abortRef.current = null;
+      if (mounted.current) setIsTyping(false);
     }
   };
 
@@ -266,11 +300,15 @@ export const AITutorScreen: React.FC = () => {
             keyboardDismissMode="on-drag"
             showsVerticalScrollIndicator={false}
           >
-            {messages.map((msg) => (
+            {(historyReady ? messages : [createWelcomeMessage()]).map((msg) => (
               <ChatBubble key={msg.id} message={msg} />
             ))}
 
-            {isTyping && (
+            {streamingText ? (
+              <ChatBubble message={{ id: 'streaming', sender: 'tutor', text: streamingText, timestamp: '' }} />
+            ) : null}
+
+            {isTyping && !streamingText && (
               <View className="flex-row items-center px-5 py-2">
                 <View className="w-8 h-8 rounded-full bg-[#EFF6FF] items-center justify-center mr-2 border border-[#DBEAFE]">
                   <ActivityIndicator size="small" color="#2563EB" />
@@ -345,14 +383,15 @@ export const AITutorScreen: React.FC = () => {
 
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Send message"
-              onPress={() => void handleSend()}
-              disabled={!canSend}
+              accessibilityLabel={isTyping ? 'Stop response' : 'Send message'}
+              onPress={isTyping ? () => abortRef.current?.abort() : () => void handleSend()}
+              disabled={!isTyping && !canSend}
               className={`w-11 h-11 rounded-2xl items-center justify-center shadow-sm ${
-                canSend ? 'bg-[#2563EB] active:bg-[#1D4ED8]' : 'bg-[#E2E8F0]'
+                isTyping || canSend ? 'bg-[#2563EB] active:bg-[#1D4ED8]' : 'bg-[#E2E8F0]'
               }`}
             >
-              <Send size={18} color={canSend ? '#FFFFFF' : '#94A3B8'} />
+              {isTyping ? <Square size={18} color="#FFFFFF" fill="#FFFFFF" /> :
+                <Send size={18} color={canSend ? '#FFFFFF' : '#94A3B8'} />}
             </Pressable>
           </View>
         </KeyboardAvoidingView>

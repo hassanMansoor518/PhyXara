@@ -26,6 +26,7 @@
 const fs = require('fs');
 const path = require('path');
 const { createHash } = require('crypto');
+const tutorCache = require('./tutorCache');
 
 const analysisCache = new Map();
 const pendingAnalyses = new Map();
@@ -693,7 +694,7 @@ function sleep(ms) {
  * @returns {Promise<{response: Response, body: string}>}
  */
 async function fetchGeminiWithTimeout(model, payload, apiKey, timeoutMs) {
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
@@ -701,7 +702,7 @@ async function fetchGeminiWithTimeout(model, payload, apiKey, timeoutMs) {
   try {
     const response = await fetch(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify(payload),
       signal: controller.signal,
     });
@@ -992,6 +993,13 @@ async function runGeminiWithFallback(payload, apiKey, logContext, parseOutput, o
   );
   finalError.attemptLog = attemptLog;
   finalError.totalDurationMs = totalDuration;
+  finalError.category = attemptLog.some(item => item.category === ERROR_CATEGORY.QUOTA_EXHAUSTED)
+    ? ERROR_CATEGORY.QUOTA_EXHAUSTED
+    : attemptLog.some(item => item.category === ERROR_CATEGORY.RATE_LIMITED)
+    ? ERROR_CATEGORY.RATE_LIMITED
+    : attemptLog.some(item => item.category === ERROR_CATEGORY.NETWORK_ERROR)
+    ? ERROR_CATEGORY.NETWORK_ERROR
+    : ERROR_CATEGORY.TRANSIENT;
   throw finalError;
 }
 
@@ -1106,45 +1114,40 @@ function cleanTutorReply(text) {
     .trim();
 }
 
-async function askPhysicsTutor(question, history = [], apiKey, options = {}) {
-  if (!apiKey) {
-    throw new Error('GEMINI_API_KEY environment variable is not configured on the backend.');
-  }
+function getTutorModelList() {
+  const preferred = (process.env.GEMINI_TUTOR_MODEL || 'gemini-3.5-flash-lite').trim();
+  const configured = (process.env.GEMINI_TUTOR_FALLBACK_MODELS || 'gemini-3.1-flash-lite')
+    .split(',').map(model => model.trim()).filter(Boolean);
+  return [...new Set([preferred, ...configured, getModelList()[0]])].slice(0, 3);
+}
+
+function buildTutorPayload(question, history = [], options = {}) {
   const trimmed = typeof question === 'string' ? question.trim() : '';
   if (!trimmed) {
     const err = new Error('Please enter a physics question.');
     err.category = ERROR_CATEGORY.BAD_REQUEST;
     throw err;
   }
-
-  const topicNote = options.topicName ? `\nCurrent student topic context: ${String(options.topicName).slice(0, 120)}.` : '';
+  const topicNote = options.topicName ? ` Current topic: ${String(options.topicName).slice(0, 80)}.` : '';
   const systemPrompt =
-    'You are the PhyXara AI Physics Tutor for high school students (especially Sindh Textbook Board Classes 9–12). ' +
-    'Answer the student question directly in clear plain text. Keep simple answers under 100 words. ' +
-    'For calculations or explanations that need steps, use at most five short numbered steps, a formula in ordinary text, and SI units. ' +
-    'Give one brief example only when it helps. Do not use Markdown, LaTeX, emoji, headings, decorative lines, or repeated summaries.' +
-    topicNote;
-
+    'You are PhyXara, a Physics Tutor for Sindh Board Classes 9–12. ' +
+    'Answer directly in plain text. Keep simple answers under 100 words. ' +
+    'For calculations, show up to five short numbered steps, ordinary-text formulas and SI units. ' +
+    'Use one example only if helpful. No Markdown, LaTeX, emoji or repeated summaries.' + topicNote;
   const contents = [];
   if (Array.isArray(history)) {
-    for (const msg of history.slice(-10)) {
+    for (const msg of history.slice(-6)) {
       const text = typeof msg?.text === 'string' ? msg.text.trim() : '';
       if (!text) continue;
       contents.push({
         role: msg.sender === 'user' ? 'user' : 'model',
-        parts: [{ text: text.slice(0, 2000) }],
+        parts: [{ text: text.slice(0, 600) }],
       });
     }
   }
-  contents.push({
-    role: 'user',
-    parts: [{ text: trimmed.slice(0, 2000) }],
-  });
-
-  const payload = {
-    systemInstruction: {
-      parts: [{ text: systemPrompt }],
-    },
+  contents.push({ role: 'user', parts: [{ text: trimmed.slice(0, 1000) }] });
+  return {
+    systemInstruction: { parts: [{ text: systemPrompt }] },
     contents,
     generationConfig: {
       temperature: 0.3,
@@ -1152,6 +1155,17 @@ async function askPhysicsTutor(question, history = [], apiKey, options = {}) {
       thinkingConfig: { thinkingLevel: 'low' },
     },
   };
+}
+
+async function askPhysicsTutor(question, history = [], apiKey, options = {}) {
+  if (!apiKey) {
+    throw new Error('GEMINI_API_KEY environment variable is not configured on the backend.');
+  }
+  const payload = buildTutorPayload(question, history, options);
+  const models = getTutorModelList();
+  const key = tutorCache.cacheKey(question, history, options.topicName, apiKey, models);
+  const cached = tutorCache.get(key);
+  if (cached) return { success: true, ...cached, cacheHit: true, providerMs: 0 };
 
   const tutorRetries = getRetryConfig();
   const { data: reply, meta } = await runGeminiWithFallback(payload, apiKey, 'askPhysicsTutor', (textOutput) => {
@@ -1161,21 +1175,22 @@ async function askPhysicsTutor(question, history = [], apiKey, options = {}) {
     }
     return { retry: false, data: cleaned };
   }, {
-    models: getModelList().slice(0, 3),
+    models,
     skipTimeoutRetry: true,
-    retryConfig: { ...tutorRetries, maxRetries: 1, requestTimeoutMs: 20000, totalTimeoutMs: 40000 },
+    retryConfig: { ...tutorRetries, maxRetries: 1, requestTimeoutMs: 10000, totalTimeoutMs: 30000 },
   });
 
   const hasModelPreview = /\b(dc\s+motor|electric\s+motor|armature|commutator)\b/i.test(
-    `${trimmed} ${reply}`
+    `${question} ${reply}`
   );
 
-  return {
-    success: true,
+  const result = {
     reply,
     model: meta.model,
     hasModelPreview,
   };
+  tutorCache.set(key, result);
+  return { success: true, ...result, providerMs: meta.totalDurationMs };
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -1262,6 +1277,8 @@ async function processDiagramScan(base64Data, mimeType, apiKey, options = {}) {
 module.exports = {
   analyzeImageWithGemini,
   askPhysicsTutor,
+  buildTutorPayload,
+  getTutorModelList,
   processDiagramScan,
   VERIFIED_3D_MODELS,
   PHYSICS_CATALOG,
@@ -1269,6 +1286,7 @@ module.exports = {
   _testing: {
     analysisCache,
     cleanTutorReply,
+    tutorCache,
     classifyError,
     calculateBackoffDelay,
     getModelList,
