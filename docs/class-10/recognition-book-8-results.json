@@ -1,0 +1,17 @@
+{
+  "source": "book",
+  "testedAt": "2026-12-05T20:28:27.266Z",
+  "results": [
+    {
+      "number": 8,
+      "title": "Ohm's law using a wire conductor",
+      "expectedId": "108",
+      "recognizedId": null,
+      "confidence": null,
+      "modelKey": null,
+      "status": "fail",
+      "reason": "The image explicitly labels the experiment as 'Verify Ohm's Law' and provides a circuit diagram showing a single wire conductor in series with an ammeter, rheostat, and power supply, with a voltmeter connected in parallel across the wire.",
+      "durationMs": 5934
+    }
+  ]
+}

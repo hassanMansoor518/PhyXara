@@ -7,11 +7,13 @@ import { LanguageSelector, Language } from './LanguageSelector';
 interface HowItWorksCardProps {
   customExplanationEn?: string;
   customExplanationUr?: string;
+  customStepTitles?: string[];
 }
 
 export const HowItWorksCard: React.FC<HowItWorksCardProps> = ({
   customExplanationEn,
   customExplanationUr,
+  customStepTitles,
 }) => {
   const [language, setLanguage] = useState<Language>('EN');
   const isUrdu = language === 'UR';
@@ -26,7 +28,9 @@ export const HowItWorksCard: React.FC<HowItWorksCardProps> = ({
     ? customExplanationUr || defaultExplanationUr
     : customExplanationEn || defaultExplanationEn;
 
-  const steps = [
+  const steps = customStepTitles?.slice(0, 3).map((title, index) => ({
+    num: String(index + 1), titleEn: title, titleUr: '',
+  })) || [
     {
       num: '1',
       titleEn: 'Rotate Thimble',
@@ -55,7 +59,7 @@ export const HowItWorksCard: React.FC<HowItWorksCardProps> = ({
           <Text style={styles.heading}>How it works</Text>
         </View>
 
-        <LanguageSelector language={language} onSelectLanguage={setLanguage} />
+        {(!customExplanationEn || customExplanationUr) ? <LanguageSelector language={language} onSelectLanguage={setLanguage} /> : null}
       </View>
 
       {/* Explanation Paragraph */}
@@ -69,7 +73,7 @@ export const HowItWorksCard: React.FC<HowItWorksCardProps> = ({
       </Text>
 
       {/* 3 Numbered Steps with Connecting Arrows */}
-      <View style={[styles.stepsContainer, isUrdu && styles.stepsContainerRtl]}>
+      {steps.length > 0 && <View style={[styles.stepsContainer, isUrdu && styles.stepsContainerRtl]}>
         {steps.map((step, idx) => {
           const isLast = idx === steps.length - 1;
 
@@ -80,12 +84,8 @@ export const HowItWorksCard: React.FC<HowItWorksCardProps> = ({
                 <View style={styles.stepBadge}>
                   <Text style={styles.stepBadgeText}>{step.num}</Text>
                 </View>
-                <Text style={styles.stepTitleEn}>
-                  {step.titleEn}
-                </Text>
-                <Text style={styles.stepTitleUr}>
-                  {step.titleUr}
-                </Text>
+                <Text style={styles.stepTitleEn}>{step.titleEn}</Text>
+                {step.titleUr ? <Text style={styles.stepTitleUr}>{step.titleUr}</Text> : null}
               </View>
 
               {/* Connecting Arrow */}
@@ -101,7 +101,7 @@ export const HowItWorksCard: React.FC<HowItWorksCardProps> = ({
             </React.Fragment>
           );
         })}
-      </View>
+      </View>}
     </View>
   );
 };

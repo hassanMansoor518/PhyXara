@@ -27,6 +27,7 @@ const fs = require('fs');
 const path = require('path');
 const { createHash } = require('crypto');
 const tutorCache = require('./tutorCache');
+const { CLASS10_DIAGRAMS } = require('./class10Recognition');
 
 const analysisCache = new Map();
 const pendingAnalyses = new Map();
@@ -487,6 +488,39 @@ const PHYSICS_CATALOG = {
     defaultComponents: ['Glass Beaker', 'Ice & Water', 'Thermometer', 'Tripod Stand', 'Burner Flame'],
   },
 };
+
+for (const lab of CLASS10_DIAGRAMS) {
+  const number = Number(lab.diagramId) - 100;
+  const modelName = `${lab.name} 3D Model`;
+  VERIFIED_3D_MODELS[lab.diagramId] = {
+    modelKey: lab.diagramId,
+    modelName,
+    assetPath: `assets/class10/three/experiment-${String(number).padStart(2, '0')}.glb`,
+    compatibleDiagrams: [lab.diagramId],
+  };
+  PHYSICS_CATALOG[lab.diagramId] = {
+    diagramId: lab.diagramId,
+    name: lab.name,
+    title: lab.name,
+    chapter: `Class 10 Practical ${number}`,
+    board: 'Class 10 • Sindh Textbook Board',
+    has3DModel: true,
+    modelKey: lab.diagramId,
+    modelName,
+    principle: '',
+    formula: '',
+    defaultComponents: lab.defaultComponents,
+  };
+}
+
+// The other Class 9 entries have educational illustrations, not matching GLBs.
+// Never advertise a motor or micrometer asset as their 3D model.
+for (const [id, entry] of Object.entries(PHYSICS_CATALOG)) {
+  if (Number(id) >= 101 && Number(id) <= 112) continue;
+  if (id === 'micrometer') continue;
+  entry.has3DModel = false;
+  delete VERIFIED_3D_MODELS[id];
+}
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // Multi-Model Fallback & Retry System
@@ -1010,7 +1044,7 @@ Analyze the uploaded image thoroughly.
 Examine its structure, labels, circuit symbols, magnetic field lines, coils, scales, and mechanical parts.
 
 Task:
-1. Determine if this image is a genuine technical/physics diagram from high school or college physics.
+1. Determine if this image is a genuine technical/physics diagram from high school or college physics. A printed practical journal page with text and a schematic is valid; identify the apparatus and experiment on that page.
    If the image is a non-technical photo (e.g. human face, selfie, pet, cat, dog, food, scenery, automobile, or unrelated object) or unreadable/blurry, mark "recognized": false.
 2. If it is a physics diagram, accurately classify which specific diagram it is. Supported diagram types include:
    - "electric-motor": DC Electric Motor (shows armature coil, magnetic poles N/S, split-ring commutator, carbon brushes, DC battery)
@@ -1033,14 +1067,24 @@ Task:
    - "syringe-density": 5 mL Graduated Syringe (barrel with mL graduations, rubber piston, plunger rod, thumb pad, nozzle)
    - "calorimeter": Calorimeter & Hypsometer / Method of Mixtures (hypsometer boiler with burner & thermometer B, wooden screen, calorimeter cup with stirrer, lid, thermometer A, hot solid)
    - "heating-curve": Heating Curve from Ice to Steam (beaker with ice/melting ice/water, thermometer, tripod stand, burner flame, steam)
+   Class 10 practical apparatus (use these IDs for the described experiments, even if some components also appear in a Class 9 diagram):
+${CLASS10_DIAGRAMS.map(lab => `   - "${lab.diagramId}": ${lab.name} (${lab.visualCue})`).join('\n')}
+   Distinguish the water mirror and vertical needle (102) from a swinging pendulum.
+   Distinguish the glass slab (101) from prism experiments (103, 104). For prism images, count upright optical pins: 104 has four pins; 103 has a ray source and angle arc instead.
+   Distinguish one conductor for Ohm's law (108), two fixed resistors in one path (109), parallel branches (110), and a shunted galvanometer (111). Count visible fixed resistors before choosing 108 or 109.
+   A printed "Verify Ohm's Law" experiment with one wire conductor, ammeter, voltmeter and rheostat is 108 even when shown as a textbook schematic rather than rendered apparatus.
+   If the image shows a Class 10 practical apparatus, select its specific Class 10 ID instead of a broad Class 9 category such as "circuit".
+   If the defining parts are obscured or you cannot distinguish two visually similar experiments, return "unrecognized" instead of guessing.
    - "unrecognized": Any other diagram or non-physics photo
 
 3. Output format: Return ONLY a valid JSON object without any Markdown formatting or code blocks:
 {
   "recognized": true or false,
-  "diagramType": "electric-motor" | "micrometer" | "circuit" | "ac-motor" | "transformer" | "vernier" | "generator" | "mechanical-gear" | "inclined-plane" | "free-fall" | "limiting-friction" | "rolling-friction" | "principle-of-moments" | "force-table" | "simple-pendulum" | "helical-spring" | "archimedes-principle" | "syringe-density" | "calorimeter" | "heating-curve" | "unrecognized",
+  "diagramType": one of the exact supported IDs listed above, including 101 through 112, or "unrecognized",
   "objectName": "Full name of detected object",
   "confidence": float between 0.0 and 1.0,
+  "secondChoice": "next most plausible supported ID or unrecognized",
+  "secondChoiceConfidence": float between 0.0 and 1.0,
   "detectedComponents": ["list", "of", "visible", "components"],
   "principle": "scientific working principle",
   "formula": "governing equation",
@@ -1227,7 +1271,19 @@ async function processDiagramScan(base64Data, mimeType, apiKey, options = {}) {
     };
   }
 
-  const diagramType = geminiResult.diagramType;
+  const confidence = Number(geminiResult.confidence);
+  const secondConfidence = Number(geminiResult.secondChoiceConfidence);
+  if (!Number.isFinite(confidence) || confidence < 0.8 || confidence > 1 ||
+      (geminiResult.secondChoice && Number.isFinite(secondConfidence) && confidence - secondConfidence < 0.1)) {
+    return {
+      success: false,
+      recognized: false,
+      error: 'Recognition uncertain. Please capture a clearer view of the apparatus.',
+      message: geminiResult.reason || 'The diagram could not be distinguished reliably.',
+    };
+  }
+
+  const diagramType = String(geminiResult.diagramType);
   const catalogEntry = PHYSICS_CATALOG[diagramType];
 
   if (!catalogEntry) {
@@ -1254,7 +1310,11 @@ async function processDiagramScan(base64Data, mimeType, apiKey, options = {}) {
     title: catalogEntry.title,
     chapter: catalogEntry.chapter,
     board: catalogEntry.board,
-    confidence: geminiResult.confidence || 0.95,
+    confidence,
+    recognitionSource: 'Gemini',
+    recognitionMs: totalDurationMs,
+    secondChoice: geminiResult.secondChoice || null,
+    secondChoiceConfidence: Number.isFinite(secondConfidence) ? secondConfidence : null,
     components: geminiResult.detectedComponents?.length
       ? geminiResult.detectedComponents
       : catalogEntry.defaultComponents,

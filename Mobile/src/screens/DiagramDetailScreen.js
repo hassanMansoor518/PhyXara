@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import {
   View,
   Text,
@@ -16,6 +16,7 @@ import {
   HelpCircle,
   CheckCircle2,
   Scan,
+  Ruler,
 } from 'lucide-react-native';
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { Camera } from 'expo-camera';
@@ -32,33 +33,8 @@ import {
 
 import { UnityBridge } from '../unity/UnityBridge';
 import { scannerService } from '../services/scannerService';
-
-// Bundled GLB models for 3D Visual Mode
-const DEFAULT_MOTOR_MODEL = require('../../AR_MODE/Assets/Model/electric_motor.glb');
-const DEFAULT_MICROMETER_MODEL = require('../../AR_MODE/Assets/Model/micrometer_screw_gauge_v2.glb');
-
-const MODEL_SOURCES = {
-  'electric-motor': DEFAULT_MOTOR_MODEL,
-  'micrometer': DEFAULT_MICROMETER_MODEL,
-  'ac-motor': DEFAULT_MOTOR_MODEL,
-  'transformer': DEFAULT_MOTOR_MODEL,
-  'generator': DEFAULT_MOTOR_MODEL,
-  'vernier': DEFAULT_MICROMETER_MODEL,
-  'circuit': DEFAULT_MOTOR_MODEL,
-  'mechanical-gear': DEFAULT_MOTOR_MODEL,
-  'inclined-plane': DEFAULT_MICROMETER_MODEL,
-  'free-fall': DEFAULT_MICROMETER_MODEL,
-  'limiting-friction': DEFAULT_MICROMETER_MODEL,
-  'rolling-friction': DEFAULT_MICROMETER_MODEL,
-  'principle-of-moments': DEFAULT_MICROMETER_MODEL,
-  'force-table': DEFAULT_MICROMETER_MODEL,
-  'simple-pendulum': DEFAULT_MICROMETER_MODEL,
-  'helical-spring': DEFAULT_MICROMETER_MODEL,
-  'archimedes-principle': DEFAULT_MICROMETER_MODEL,
-  'syringe-density': DEFAULT_MICROMETER_MODEL,
-  'calorimeter': DEFAULT_MICROMETER_MODEL,
-  'heating-curve': DEFAULT_MICROMETER_MODEL,
-};
+import { class10Labs, class10PracticalId } from '../data/class10Labs';
+import { getDiagramModelSource } from '../data/diagramModelRegistry';
 
 const CLASS9_EXPERIMENT_TARGETS = {
   'micrometer': 'exp3_micrometer',
@@ -94,55 +70,63 @@ export const DiagramDetailScreen = ({ navigation = null, route = null } = {}) =>
   const searchParams = useLocalSearchParams?.() || {};
   const params = route?.params || searchParams || {};
 
-  const rawTopicId = params.topicId || params.diagramId || 'micrometer';
-
+  const rawTopicId = params.topicId || params.diagramId || '';
   // Fetch diagram metadata from scanner service
   const diagramData = useMemo(() => {
     return scannerService.getDiagramData(rawTopicId);
   }, [rawTopicId]);
+  const class10Lab = class10Labs.find(lab => String(class10PracticalId(lab.number)) === diagramData?.diagramId) || null;
 
   const diagram = useMemo(() => {
+    if (class10Lab) {
+      const id = String(100 + class10Lab.number);
+      return {
+        id, experimentId: class10Lab.target, title: class10Lab.title,
+        board: 'Class 10 • Sindh Textbook Board', chapter: `Practical ${class10Lab.number}`,
+        has3DModel: Boolean(getDiagramModelSource(id)), modelSource: getDiagramModelSource(id),
+        description: class10Lab.theory, formula: class10Lab.formula,
+        components: class10Lab.apparatus.split(',').map(part => part.trim()),
+        specifications: [
+          { label: 'Practical', value: String(class10Lab.number) },
+          { label: 'Journal pages', value: class10Lab.pages },
+          { label: 'Diagram page', value: String(class10Lab.diagramPage) },
+          { label: 'Target', value: class10Lab.target },
+        ],
+      };
+    }
     if (!diagramData) {
       return {
-        id: 'micrometer',
-        experimentId: 'exp3_micrometer',
-        title: 'Micrometer Screw Gauge',
-        board: 'Class 9 • Sindh Textbook Board',
-        chapter: 'Chapter 1: Measurement',
-        has3DModel: true,
-        modelSource: DEFAULT_MICROMETER_MODEL,
-        description:
-          'Translates the rotary motion of a precision screw into linear motion to measure dimensions up to 0.01 mm precision.',
-        formula: 'Least Count = Pitch / Total Divisions on Thimble = 0.5 mm / 50 = 0.01 mm',
-        components: [
-          'Anvil & Spindle',
-          'Sleeve (Main Scale)',
-          'Thimble (Circular Scale)',
-          'Ratchet Knob',
-          'Lock Nut',
-          'U-shaped Metal Frame',
-        ],
-        specifications: [
-          { label: 'Pitch of Screw', value: '0.5 mm' },
-          { label: 'Least Count', value: '0.01 mm' },
-          { label: 'Thimble Divisions', value: '50' },
-          { label: 'Precision', value: '±0.005 mm' },
-        ],
+        id: String(rawTopicId),
+        experimentId: String(rawTopicId),
+        title: 'Diagram unavailable',
+        board: '', chapter: '', has3DModel: false, modelSource: null,
+        description: 'No supported diagram matches this ID.', formula: '',
+        components: [], specifications: [],
       };
     }
 
     const id = diagramData.diagramId;
-    const isModelVerified = Boolean(diagramData.has3DModel);
+    const modelSource = getDiagramModelSource(id);
 
     return {
       ...diagramData,
       id,
-      has3DModel: isModelVerified,
+      has3DModel: Boolean(modelSource),
       description: diagramData.principle || diagramData.description || '',
       experimentId: CLASS9_EXPERIMENT_TARGETS[id] || id,
-      modelSource: isModelVerified ? (MODEL_SOURCES[id] || DEFAULT_MICROMETER_MODEL) : null,
+      modelSource,
     };
-  }, [diagramData]);
+  }, [diagramData, class10Lab, rawTopicId]);
+
+  useEffect(() => {
+    if (__DEV__) console.debug('[DiagramDetail] model resolution', {
+      diagramId: diagram.id,
+      classNumber: class10Lab ? 10 : 9,
+      practicalId: class10Lab ? diagram.id : null,
+      modelKey: diagram.modelSource ? diagram.id : null,
+      reason: diagram.modelSource ? 'bundled model matched' : 'no exact bundled model',
+    });
+  }, [diagram, class10Lab]);
 
   // State Management
   const [activeMode, setActiveMode] = useState('3D'); // '3D' | 'AR' | 'Animation'
@@ -163,6 +147,7 @@ export const DiagramDetailScreen = ({ navigation = null, route = null } = {}) =>
 
       if (result.ok) {
         setActiveMode('AR');
+        setAnimationMode(false);
       } else {
         setActiveMode('3D');
         if (result.reason === 'camera_denied') {
@@ -219,7 +204,8 @@ export const DiagramDetailScreen = ({ navigation = null, route = null } = {}) =>
 
         if (
           !['exp3_micrometer', 'exp_vernier_caliper'].includes(diagram.experimentId) &&
-          !diagram.experimentId.startsWith('referencematerial_')
+          !diagram.experimentId.startsWith('referencematerial_') &&
+          !class10Lab
         ) {
           Alert.alert(
             'AR Target Unavailable',
@@ -233,7 +219,7 @@ export const DiagramDetailScreen = ({ navigation = null, route = null } = {}) =>
         triggerUnityAR();
       }
     },
-    [diagram, triggerUnityAR]
+    [diagram, class10Lab, triggerUnityAR]
   );
 
   // Back Navigation handler
@@ -267,7 +253,11 @@ export const DiagramDetailScreen = ({ navigation = null, route = null } = {}) =>
     router.push({
       pathname: '/ai-tutor',
       params: {
-        initialQuestion: `Explain how the ${diagram.title} operates, how to calculate its least count, and how to read the scale in Sindh Board Physics.`,
+        initialQuestion: class10Lab
+          ? `Explain the principle, procedure, and formula for ${diagram.title} in Sindh Board Class 10 Physics.`
+          : diagram.id === 'micrometer'
+            ? `Explain how the ${diagram.title} operates, how to calculate its least count, and how to read the scale in Sindh Board Physics.`
+            : `Explain the principle and formula for ${diagram.title} in Sindh Board Physics.`,
         topicId: diagram.id,
         topicName: diagram.title,
       },
@@ -303,13 +293,14 @@ export const DiagramDetailScreen = ({ navigation = null, route = null } = {}) =>
         {/* C & D. Interactive 3D Viewer with Floating & Animation Controls */}
         {isScreenFocused ? (
           <Interactive3DViewer
+            key={diagram.id}
             modelPath={diagram.modelSource}
             diagramId={diagram.id}
             has3DModel={diagram.has3DModel}
             autoRotate={autoRotate}
             onToggleAutoRotate={() => setAutoRotate((prev) => !prev)}
             showAnnotations={true}
-            animationMode={animationMode}
+            animationMode={activeMode === 'Animation'}
             onAnimationModeExit={() => {
               setAnimationMode(false);
               setActiveMode('3D');
@@ -326,10 +317,24 @@ export const DiagramDetailScreen = ({ navigation = null, route = null } = {}) =>
         )}
 
         {/* E. How It Works Section with EN/Urdu Toggle & 3 Steps */}
-        <HowItWorksCard />
+        <HowItWorksCard
+          customExplanationEn={diagram.id === 'micrometer' ? undefined : diagram.description}
+          customStepTitles={class10Lab?.steps?.slice(0, 3) || (diagram.id === 'micrometer' ? undefined : [])}
+        />
 
         {/* F. Measurement Information Section 2x2 Grid */}
-        <MeasurementInfoGrid />
+        <MeasurementInfoGrid
+          title={class10Lab ? 'Practical Information' : diagram.id === 'micrometer' ? undefined : 'Diagram Information'}
+          subtitle={class10Lab ? class10Lab.title : diagram.id === 'micrometer' ? undefined : diagram.title}
+          customSpecs={class10Lab ? [
+            { id: 'practical', title: 'Practical', value: String(class10Lab.number), description: 'Class 10 practical number', icon: Ruler },
+            { id: 'pages', title: 'Journal pages', value: class10Lab.pages, description: 'Printed practical journal', icon: Ruler },
+            { id: 'diagram', title: 'Diagram page', value: String(class10Lab.diagramPage), description: 'Reference image page', icon: Ruler },
+            { id: 'class', title: 'Class', value: '10', description: 'Sindh Board Physics', icon: Ruler },
+          ] : diagram.id === 'micrometer' ? undefined : diagram.specifications?.slice(0, 4).map((spec, index) => ({
+            id: String(index), title: spec.label, value: spec.value, description: diagram.title, icon: Ruler,
+          }))}
+        />
 
         {/* G. Ask AI Tutor Prominent Bottom Action */}
         <AskAITutorButton
@@ -357,21 +362,24 @@ export const DiagramDetailScreen = ({ navigation = null, route = null } = {}) =>
             <View style={styles.guideItem}>
               <Text style={styles.guideHeading}>🔬 3D Exploration</Text>
               <Text style={styles.guideText}>
-                Drag with one finger to rotate the micrometer, pinch with two fingers to zoom, or tap the 360° button.
+                {diagram.id === 'micrometer' ? 'Drag with one finger to rotate the micrometer, pinch with two fingers to zoom, or tap the 360° button.'
+                  : 'Drag to rotate the available apparatus, pinch to zoom, or use the 360° button.'}
               </Text>
             </View>
 
             <View style={styles.guideItem}>
               <Text style={styles.guideHeading}>▶ Animation Playback</Text>
               <Text style={styles.guideText}>
-                Press the play button or scrub the timeline slider to see the spindle advance and the thimble scale rotate.
+                {diagram.id === 'micrometer' ? 'Press the play button or scrub the timeline slider to see the spindle advance and the thimble scale rotate.'
+                  : 'If an animation is available, press play or scrub the timeline to follow this practical.'}
               </Text>
             </View>
 
             <View style={styles.guideItem}>
               <Text style={styles.guideHeading}>🌐 Bilingual Notes</Text>
               <Text style={styles.guideText}>
-                Toggle between EN and Urdu in the &quot;How it works&quot; section for textbook-aligned explanations.
+                {diagram.id === 'micrometer' ? 'Toggle between EN and Urdu in the &quot;How it works&quot; section for textbook-aligned explanations.'
+                  : 'Read the practical principle and formula in the information below.'}
               </Text>
             </View>
 

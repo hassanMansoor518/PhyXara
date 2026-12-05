@@ -1,0 +1,122 @@
+{
+  "testedAt": "2026-12-05T20:33:02.047Z",
+  "results": [
+    {
+      "target": "referencematerial_1",
+      "expectedId": "vernier",
+      "recognizedId": "vernier",
+      "confidence": 1,
+      "status": "pass",
+      "reason": "The image clearly displays a standard vernier caliper with labeled components including internal/external jaws, locking screw, and both metric and imperial scales.",
+      "durationMs": 5057
+    },
+    {
+      "target": "referencematerial_2",
+      "expectedId": "micrometer",
+      "recognizedId": "micrometer",
+      "confidence": 1,
+      "status": "pass",
+      "reason": "The image clearly shows a standard 0-25mm micrometer screw gauge with its characteristic U-shaped frame, spindle, sleeve, thimble, and ratchet mechanism.",
+      "durationMs": 4099
+    },
+    {
+      "target": "referencematerial_3",
+      "expectedId": "inclined-plane",
+      "recognizedId": "inclined-plane",
+      "confidence": 0.98,
+      "status": "pass",
+      "reason": "The image shows a ball rolling down an angled track (angle iron) supported at different heights, which is a classic setup for studying motion on an inclined plane.",
+      "durationMs": 4396
+    },
+    {
+      "target": "referencematerial_4",
+      "expectedId": "free-fall",
+      "recognizedId": "free-fall",
+      "confidence": 0.98,
+      "status": "pass",
+      "reason": "The image displays a classic physics laboratory apparatus consisting of a vertical wooden board, pulleys, a thread, a pendulum bob, and a hanging weight, which is characteristic of experiments demonstrating free-fall or mechanical equilibrium.",
+      "durationMs": 5154
+    },
+    {
+      "target": "referencematerial_5",
+      "expectedId": "limiting-friction",
+      "recognizedId": "limiting-friction",
+      "confidence": 0.98,
+      "status": "pass",
+      "reason": "The image shows a block on a horizontal surface connected by a string over a pulley to a hanging pan with weights, which is the standard setup for measuring limiting friction.",
+      "durationMs": 5115
+    },
+    {
+      "target": "referencematerial_6",
+      "expectedId": "rolling-friction",
+      "recognizedId": null,
+      "confidence": null,
+      "status": "missing-reference",
+      "reason": "Unity target thumbnail is absent",
+      "durationMs": 0
+    },
+    {
+      "target": "referencematerial_7",
+      "expectedId": "principle-of-moments",
+      "recognizedId": "principle-of-moments",
+      "confidence": 1,
+      "status": "pass",
+      "reason": "The image shows a meter rule balanced on a central triangular fulcrum with weights suspended at specific distances (d1, d2) from the pivot, which is the classic setup for demonstrating the principle of moments.",
+      "durationMs": 2165
+    },
+    {
+      "target": "referencematerial_8",
+      "expectedId": "simple-pendulum",
+      "recognizedId": "simple-pendulum",
+      "confidence": 1,
+      "status": "pass",
+      "reason": "The image clearly depicts a classic physics diagram of a simple pendulum, showing a bob suspended by a thread from a rigid support, with labels for the mean and extreme positions during oscillation.",
+      "durationMs": 3324
+    },
+    {
+      "target": "referencematerial_9",
+      "expectedId": "helical-spring",
+      "recognizedId": "helical-spring",
+      "confidence": 1,
+      "status": "pass",
+      "reason": "The image shows a classic physics laboratory setup for Hooke's Law, featuring a vertical helical spring suspended from a stand, with a set of weights attached to the bottom and a vertical scale to measure the extension.",
+      "durationMs": 2234
+    },
+    {
+      "target": "referencematerial_10",
+      "expectedId": "archimedes-principle",
+      "recognizedId": "archimedes-principle",
+      "confidence": 1,
+      "status": "pass",
+      "reason": "The image explicitly labels 'Archimedes' principle' and shows a mass being weighed in air (50N) and then submerged in water, resulting in a lower apparent weight (30N) and displaced water in a catch beaker.",
+      "durationMs": 3848
+    },
+    {
+      "target": "referencematerial_11",
+      "expectedId": "syringe-density",
+      "recognizedId": "syringe-density",
+      "confidence": 1,
+      "status": "pass",
+      "reason": "The image shows a standard graduated syringe used in physics experiments to measure the volume of irregular objects by water displacement or to measure liquid volumes.",
+      "durationMs": 1716
+    },
+    {
+      "target": "referencematerial_12",
+      "expectedId": "calorimeter",
+      "recognizedId": "calorimeter",
+      "confidence": 1,
+      "status": "pass",
+      "reason": "The image explicitly labels a hypsometer, boiler, calorimeter, and thermometers, and includes the text 'Determination of specific heat of solid by method of mixture', which is the standard setup for this experiment.",
+      "durationMs": 2454
+    },
+    {
+      "target": "referencematerial_13",
+      "expectedId": "heating-curve",
+      "recognizedId": "heating-curve",
+      "confidence": 0.95,
+      "status": "pass",
+      "reason": "The image shows three sequential stages of heating: ice melting in water, water warming up, and water boiling into steam, which is the standard representation of a heating curve experiment.",
+      "durationMs": 2665
+    }
+  ]
+}

@@ -25,9 +25,13 @@ function DetectionSession({ params }: { params: ScanParams }) {
   const [errorMessage, setErrorMessage] = useState('');
   const activeScanRef = useRef<string>('');
   const requestVersionRef = useRef<object | null>(null);
+  const requestAbortRef = useRef<AbortController | null>(null);
   const tickerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const executeScan = useCallback(() => {
+    requestAbortRef.current?.abort();
+    const requestAbort = new AbortController();
+    requestAbortRef.current = requestAbort;
     const requestVersion = {};
     requestVersionRef.current = requestVersion;
     if (tickerRef.current !== null) clearInterval(tickerRef.current);
@@ -44,6 +48,7 @@ function DetectionSession({ params }: { params: ScanParams }) {
 
     return scannerService.scanDiagram(params.imageUri, {
       forcedTopicId: params.topicId,
+      signal: requestAbort.signal,
     }).then(result => {
       // Ignore stale scan result if a new scan was started
       if (requestVersionRef.current !== requestVersion) {
@@ -72,6 +77,7 @@ function DetectionSession({ params }: { params: ScanParams }) {
   useEffect(() => {
     void executeScan();
     return () => {
+      requestAbortRef.current?.abort();
       requestVersionRef.current = null;
       activeScanRef.current = '';
       if (tickerRef.current !== null) clearInterval(tickerRef.current);

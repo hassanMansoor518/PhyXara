@@ -20,6 +20,7 @@ export const ScannerScreen: React.FC = () => {
   const isFocused = useIsFocused();
 
   const handleCapture = async () => {
+    scannerService.clearActiveImage();
     try {
       let imageUri = '';
       if (cameraRef.current && cameraRef.current.takePictureAsync) {
@@ -73,6 +74,7 @@ export const ScannerScreen: React.FC = () => {
       }
 
       const asset = picked.assets[0];
+      scannerService.clearActiveImage();
       scannerService.setActiveImage({
         uri: asset.uri,
         width: asset.width,

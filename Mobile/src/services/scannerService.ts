@@ -1,4 +1,6 @@
 import { getDiagramMatchUrl } from '../unity/config';
+import { class10Labs, class10PracticalId } from '../data/class10Labs';
+import { getDiagramModelSource } from '../data/diagramModelRegistry';
 
 export interface ImageAssetData {
   uri: string;
@@ -555,6 +557,33 @@ export const PHYSICS_DIAGRAM_CATALOG: Record<string, DetectedDiagramData> = {
   },
 };
 
+for (const lab of class10Labs) {
+  const id = String(class10PracticalId(lab.number));
+  PHYSICS_DIAGRAM_CATALOG[id] = {
+    diagramId: id,
+    name: lab.title,
+    title: lab.title,
+    chapter: `Class 10 Practical ${lab.number}`,
+    board: 'Class 10 • Sindh Textbook Board',
+    confidence: 0.9,
+    components: lab.apparatus.split(',').map(component => component.trim()),
+    principle: lab.theory,
+    formula: lab.formula,
+    specifications: [
+      { label: 'Practical', value: String(lab.number) },
+      { label: 'Journal pages', value: lab.pages },
+      { label: 'Diagram page', value: String(lab.diagramPage) },
+    ],
+    has3DModel: true,
+    modelKey: id,
+    modelName: `${lab.title} 3D Model`,
+  };
+}
+
+for (const entry of Object.values(PHYSICS_DIAGRAM_CATALOG)) {
+  entry.has3DModel = Boolean(getDiagramModelSource(entry.diagramId));
+}
+
 // Aliases for matching IDs and backend outputs
 export const DIAGRAM_ALIASES: Record<string, string> = {
   'motor': 'electric-motor',
@@ -625,6 +654,10 @@ export const DIAGRAM_ALIASES: Record<string, string> = {
   'heating_curve': 'heating-curve',
   'referencematerial_13': 'heating-curve',
 };
+
+for (const lab of class10Labs) {
+  DIAGRAM_ALIASES[lab.target] = String(class10PracticalId(lab.number));
+}
 
 // In-memory active image cache to avoid URL length/serialization truncation
 let activeImageAsset: ImageAssetData | null = null;
@@ -888,11 +921,16 @@ export const scannerService = {
     options?: { timeoutMs?: number; signal?: AbortSignal; forcedTopicId?: string }
   ): Promise<ScanResponse> => {
     const scanId = `scan_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+    const startedAt = Date.now();
+    const diagnostic = (stage: string, details: Record<string, unknown>) => {
+      if (__DEV__) console.debug('[ScannerService]', stage, { ...details, durationMs: Date.now() - startedAt });
+    };
     // The backend may try several Gemini models for up to 90 seconds.
     const timeoutMs = options?.timeoutMs ?? 100000;
-    const activeAsset = getActiveImageAsset();
-    const effectiveUri = imageUri || activeAsset?.uri || '';
-    const localScenario = Boolean(options?.forcedTopicId) || effectiveUri.startsWith('sample_');
+    const cachedAsset = getActiveImageAsset();
+    const activeAsset = imageUri === undefined || cachedAsset?.uri === imageUri ? cachedAsset : null;
+    const effectiveUri = imageUri !== undefined ? imageUri : activeAsset?.uri || '';
+    const localScenario = __DEV__ && (Boolean(options?.forcedTopicId) || effectiveUri.startsWith('sample_'));
 
     // Validation: Empty image
     if (!effectiveUri || effectiveUri.trim() === '') {
@@ -905,7 +943,7 @@ export const scannerService = {
     }
 
     // Check for simulated timeout test
-    if (effectiveUri.toLowerCase().includes('test_timeout') || effectiveUri.toLowerCase().includes('sample_timeout')) {
+    if (__DEV__ && (effectiveUri.toLowerCase().includes('test_timeout') || effectiveUri.toLowerCase().includes('sample_timeout'))) {
       await new Promise((resolve) => setTimeout(resolve, 600));
       return {
         success: false,
@@ -917,11 +955,11 @@ export const scannerService = {
     }
 
     // Check for simulated failure test
-    if (
+    if (__DEV__ && (
       effectiveUri.toLowerCase().includes('test_fail') ||
       effectiveUri.toLowerCase().includes('unrecognized') ||
       effectiveUri.toLowerCase().includes('sample_unrelated')
-    ) {
+    )) {
       await new Promise((resolve) => setTimeout(resolve, 500));
       return {
         success: false,
@@ -934,6 +972,9 @@ export const scannerService = {
 
     // Abort controller for timeout
     const controller = new AbortController();
+    const onExternalAbort = () => controller.abort();
+    options?.signal?.addEventListener('abort', onExternalAbort, { once: true });
+    if (options?.signal?.aborted) controller.abort();
     const timeoutHandle = setTimeout(() => {
       controller.abort();
     }, timeoutMs);
@@ -958,6 +999,10 @@ export const scannerService = {
             resolvedBase64 = resolved.base64;
             resolvedMime = resolved.mimeType;
           }
+        }
+        if (!resolvedBase64 && !localScenario) {
+          diagnostic('image-unreadable', { source: 'Gemini', reason: 'No image bytes' });
+          return { success: false, error: SCAN_MESSAGES.CORRUPTED_FILE, canRetry: true, scanId, imageUri: effectiveUri };
         }
 
         const payload: Record<string, any> = {
@@ -987,6 +1032,7 @@ export const scannerService = {
           const result = await response.json();
 
           if (result.recognized === false || result.success === false) {
+            diagnostic('rejected', { source: 'Gemini', reason: result.error || 'unrecognized' });
             return {
               success: false,
               error: result.error || SCAN_MESSAGES.UNRECOGNIZED,
@@ -997,20 +1043,34 @@ export const scannerService = {
           }
 
           if (result.diagramId) {
-            const canonicalId = DIAGRAM_ALIASES[result.diagramId] || result.diagramId;
+            const canonicalId = DIAGRAM_ALIASES[String(result.diagramId)] || String(result.diagramId);
             const catalogData = PHYSICS_DIAGRAM_CATALOG[canonicalId];
+            const confidence = Number(result.confidence);
+
+            if (!Number.isFinite(confidence) || confidence < 0.8 || confidence > 1) {
+              diagnostic('rejected', { source: 'Gemini', topLabel: canonicalId, confidence, reason: 'Low or invalid confidence' });
+              return { success: false, error: SCAN_MESSAGES.UNRECOGNIZED, canRetry: true, scanId, imageUri: effectiveUri };
+            }
 
             if (catalogData) {
-              const hasVerified3D = Boolean(catalogData.has3DModel);
+              const modelSource = getDiagramModelSource(canonicalId);
+              const hasVerified3D = Boolean(modelSource);
+              const isClass10 = Number(canonicalId) >= 101 && Number(canonicalId) <= 112;
+              diagnostic('resolved', { source: result.recognitionSource || 'Gemini', topLabel: canonicalId, confidence,
+                secondLabel: result.secondChoice ?? null, secondConfidence: result.secondChoiceConfidence ?? null,
+                classNumber: isClass10 ? 10 : 9,
+                diagramId: canonicalId, practicalId: isClass10 ? canonicalId : null,
+                modelKey: hasVerified3D ? canonicalId : null,
+                providerMs: result.recognitionMs ?? null });
               return {
                 success: true,
                 diagramId: canonicalId,
                 name: catalogData.name,
-                confidence: result.confidence || catalogData.confidence,
+                confidence,
                 has3DModel: hasVerified3D,
                 data: {
                   ...catalogData,
-                  components: result.components?.length ? result.components : catalogData.components,
+                  components: Array.isArray(result.components) && result.components.length ? result.components : catalogData.components,
                   principle: result.principle || catalogData.principle,
                   formula: result.formula || catalogData.formula,
                   has3DModel: hasVerified3D,
@@ -1021,10 +1081,11 @@ export const scannerService = {
             }
           }
 
+          diagnostic('rejected', { source: 'Gemini', topLabel: result.diagramId ?? null, reason: 'Unknown diagram ID' });
           return { success: false, error: SCAN_MESSAGES.EMPTY_RESPONSE, canRetry: true, scanId, imageUri: effectiveUri };
         }
       } catch (backendErr: any) {
-        console.warn('[ScannerService] Recognition request failed:', backendErr?.message || backendErr);
+        diagnostic('request-failed', { source: 'Gemini', reason: backendErr?.message || 'Request failed' });
         if (!localScenario) {
           return {
             success: false,
@@ -1048,7 +1109,7 @@ export const scannerService = {
       clearTimeout(timeoutHandle);
 
       // Determine diagram: options.forcedTopicId takes precedence, then semantic image analysis
-      const detectedRawId = options?.forcedTopicId || identifyDiagramFromInput(effectiveUri, activeAsset);
+      const detectedRawId = (__DEV__ ? options?.forcedTopicId : undefined) || identifyDiagramFromInput(effectiveUri, activeAsset);
 
       if (detectedRawId === 'unrecognized' || !PHYSICS_DIAGRAM_CATALOG[detectedRawId]) {
         return {
@@ -1100,6 +1161,7 @@ export const scannerService = {
       };
     } finally {
       clearTimeout(timeoutHandle);
+      options?.signal?.removeEventListener('abort', onExternalAbort);
     }
   },
 

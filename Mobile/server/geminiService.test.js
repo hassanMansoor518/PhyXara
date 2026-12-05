@@ -8,6 +8,8 @@
  */
 
 const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
 
 // ─── Mock fetch globally before requiring geminiService ───
 
@@ -75,7 +77,7 @@ const {
 const FAKE_API_KEY = 'test-api-key-fake-12345';
 const FAKE_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
-function makeSuccessResponse(diagramType = 'electric-motor') {
+function makeSuccessResponse(diagramType = 'electric-motor', overrides = {}) {
   const geminiOutput = JSON.stringify({
     recognized: true,
     diagramType,
@@ -85,6 +87,7 @@ function makeSuccessResponse(diagramType = 'electric-motor') {
     principle: 'Electromagnetic torque',
     formula: 'τ = NIAB sin(θ)',
     reason: 'Visible coil, magnets, and commutator',
+    ...overrides,
   });
 
   return {
@@ -535,6 +538,68 @@ test('askPhysicsTutor switches model after a timed out request', async () => {
   const res = await askPhysicsTutor('Find the current.', [], FAKE_API_KEY);
   assert.strictEqual(res.model, 'gemini-3.5-flash');
   assert.strictEqual(fetchCallCount, 2);
+});
+
+test('Class 10 recognition maps each supported ID to its own bundled model', async () => {
+  for (let number = 1; number <= 12; number++) {
+    resetMocks();
+    const id = String(100 + number);
+    fetchMockResponses = [makeSuccessResponse(id)];
+    const result = await processDiagramScan(FAKE_BASE64, 'image/png', FAKE_API_KEY);
+    assert.strictEqual(result.success, true, `Practical ${number} should be recognized`);
+    assert.strictEqual(result.diagramId, id);
+    assert.strictEqual(result.has3DModel, true);
+    assert.strictEqual(result.modelKey, id);
+    assert.strictEqual(PHYSICS_CATALOG[id].diagramId, id);
+    assert.ok(fs.existsSync(path.join(path.dirname(require.resolve('./geminiService')), '..', VERIFIED_3D_MODELS[id].assetPath)));
+    const prompt = JSON.parse(fetchCallLog[0].options.body).contents[0].parts[0].text;
+    assert.ok(prompt.includes(`"${id}":`), `Practical ${number} must be in the recognition prompt`);
+  }
+});
+
+test('Ambiguous or low-confidence recognition does not open a model', async () => {
+  for (const overrides of [
+    { confidence: 0.7 },
+    { confidence: 0.95, secondChoice: '104', secondChoiceConfidence: 0.9 },
+  ]) {
+    resetMocks();
+    fetchMockResponses = [makeSuccessResponse('103', overrides)];
+    const result = await processDiagramScan(FAKE_BASE64, 'image/png', FAKE_API_KEY);
+    assert.strictEqual(result.success, false);
+    assert.strictEqual(result.recognized, false);
+    assert.strictEqual(result.diagramId, undefined);
+  }
+});
+
+test('Class 9 diagrams without an exact GLB remain recognized without a fake model', async () => {
+  for (const id of ['circuit', 'electric-motor']) {
+    resetMocks();
+    fetchMockResponses = [makeSuccessResponse(id)];
+    const result = await processDiagramScan(FAKE_BASE64, 'image/png', FAKE_API_KEY);
+    assert.strictEqual(result.success, true);
+    assert.strictEqual(result.diagramId, id);
+    assert.strictEqual(result.has3DModel, false);
+    assert.strictEqual(result.modelKey, null);
+    assert.strictEqual(VERIFIED_3D_MODELS[id], undefined);
+  }
+});
+
+test('Consecutive different images do not reuse the previous diagram result', async () => {
+  resetMocks();
+  fetchMockResponses = [makeSuccessResponse('101'), makeSuccessResponse('102')];
+  const first = await processDiagramScan(FAKE_BASE64, 'image/png', FAKE_API_KEY);
+  const second = await processDiagramScan(`${FAKE_BASE64}A`, 'image/png', FAKE_API_KEY);
+  assert.strictEqual(first.diagramId, '101');
+  assert.strictEqual(second.diagramId, '102');
+  assert.strictEqual(fetchCallCount, 2);
+});
+
+test('Unsupported image does not resolve to a model', async () => {
+  resetMocks();
+  fetchMockResponses = [makeSuccessResponse('unrecognized', { recognized: false, confidence: 0.1 })];
+  const result = await processDiagramScan(FAKE_BASE64, 'image/png', FAKE_API_KEY);
+  assert.strictEqual(result.success, false);
+  assert.strictEqual(result.diagramId, undefined);
 });
 
 test('askPhysicsTutor returns readable plain text from Markdown and LaTeX', async () => {

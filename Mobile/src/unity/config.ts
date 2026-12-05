@@ -23,6 +23,12 @@ export function getDiagramMatchUrl(): string {
   if (Platform.OS !== 'web' || typeof window === 'undefined' || !configured ||
       !['localhost', '127.0.0.1'].includes(window.location.hostname)) return configured;
 
+  // The local web preview should use the backend running beside Expo. The
+  // production URL remains bundled for Android and deployed web builds.
+  if (__DEV__ && configured.startsWith('https://phyxara-production.up.railway.app/')) {
+    return `http://${window.location.hostname}:5001/api/recognize-diagram`;
+  }
+
   try {
     const url = new URL(configured);
     // The web preview and backend run on this computer. A bundled LAN address can become stale.

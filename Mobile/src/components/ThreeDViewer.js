@@ -37,28 +37,25 @@ import { VernierViewerSvg } from './illustrations/VernierViewerSvg';
 import { CircuitViewerSvg } from './illustrations/CircuitViewerSvg';
 import { MechanicalGearViewerSvg } from './illustrations/MechanicalGearViewerSvg';
 import { Class9ApparatusSvg } from './illustrations/Class9ApparatusSvg';
+import { class10ModelPreviews } from '../data/class10Images';
+import { Canvas, useFrame, OrbitControls, useGLTF, Center } from './threeRenderer';
 
-let Canvas = null;
-let useFrame = () => { };
-let OrbitControls = null;
-let useGLTF = null;
-let Center = null;
-let isFiberSupported = false;
+const isFiberSupported = Boolean(Canvas && OrbitControls && useGLTF);
 
-try {
-  require('react-native-get-random-values');
-  const fiber = require('@react-three/fiber/native');
-  Canvas = fiber.Canvas;
-  useFrame = fiber.useFrame || (() => { });
-  const drei = require('@react-three/drei/native');
-  OrbitControls = drei.OrbitControls;
-  useGLTF = drei.useGLTF;
-  Center = drei.Center;
-  if (Canvas && typeof Canvas === 'function') {
-    isFiberSupported = true;
+class ModelCanvasErrorBoundary extends React.Component {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
   }
-} catch {
-  isFiberSupported = false;
+
+  componentDidCatch(error) {
+    this.props.onError?.(error);
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
 }
 
 // ─── Constants (pre-allocated, never inside render loop) ───
@@ -111,15 +108,18 @@ function ModelMesh({
   autoRotateSpeed = 0.4,
   onLoaded,
   animationState, // { playing: bool, clipIndex: number } ref
+  controlledAnimation = false,
 } = {}) {
   const gltf = useGLTF ? useGLTF(uri) : null;
   const groupRef = useRef(null);
   const mixerRef = useRef(null);
   const actionsRef = useRef([]);
+  const onLoadedRef = useRef(onLoaded);
+  useEffect(() => { onLoadedRef.current = onLoaded; }, [onLoaded]);
 
   useEffect(() => {
     if (!gltf) return;
-    if (onLoaded) onLoaded();
+    onLoadedRef.current?.();
 
     // Set up AnimationMixer if model has animation clips
     if (gltf.animations && gltf.animations.length > 0 && gltf.scene) {
@@ -140,16 +140,28 @@ function ModelMesh({
         mixerRef.current = null;
       }
       actionsRef.current = [];
+      if (controlledAnimation) {
+        gltf.scene?.traverse((node) => {
+          node.geometry?.dispose?.();
+          if (Array.isArray(node.material)) node.material.forEach((mat) => mat.dispose?.());
+          else node.material?.dispose?.();
+        });
+        useGLTF?.clear?.(uri);
+      }
     };
-  }, [gltf, onLoaded]);
+  }, [gltf, controlledAnimation, uri]);
 
   useFrame((_, delta) => {
     if (autoRotate && groupRef.current) {
       groupRef.current.rotation.y += delta * autoRotateSpeed;
     }
     // Advance animation mixer
-    if (mixerRef.current && animationState?.current?.playing !== false) {
-      mixerRef.current.update(delta);
+    if (mixerRef.current) {
+      if (controlledAnimation) {
+        mixerRef.current.setTime((animationState?.current?.progress || 0) * (animationState?.current?.duration || 3));
+      } else if (animationState?.current?.playing !== false) {
+        mixerRef.current.update(delta);
+      }
     }
   });
 
@@ -198,6 +210,8 @@ export const ThreeDViewer = ({
   onError = undefined,
   onLoad = undefined,
   onScanAnother,
+  isFullscreen = false,
+  onToggleFullscreen,
   // New API props
   autoRotateSpeed = 1.5,
   enableRotate = true,
@@ -220,7 +234,13 @@ export const ThreeDViewer = ({
   const [loadingWebGL, setLoadingWebGL] = useState(isFiberSupported);
   const [webGLFailed, setWebGLFailed] = useState(!isFiberSupported);
   const orbitRef = useRef(null);
+  const webGLReadyRef = useRef(false);
   const animationStateRef = useRef({ playing: true, clipIndex: 0 });
+  const class10Model = /^10[1-9]$|^11[0-2]$/.test(String(diagramId));
+  const windowSize = Dimensions.get('window');
+  const fullscreenCameraScale = isFullscreen
+    ? Math.max(1, windowSize.height / 320 * (windowSize.width - 32) / windowSize.width)
+    : 1;
 
   // ─── Gesture State (refs to avoid React re-renders every frame) ───
   const yawAngle = useSharedValue(0);
@@ -357,11 +377,12 @@ export const ThreeDViewer = ({
   // ─── WebGL safety timeout ───
   useEffect(() => {
     const safetyTimer = setTimeout(() => {
+      if (class10Model && webGLReadyRef.current) return;
       setLoadingWebGL(false);
       setWebGLFailed(true);
-    }, 400);
+    }, class10Model ? 2500 : 400);
     return () => clearTimeout(safetyTimer);
-  }, []);
+  }, [class10Model]);
 
   // Rotation speed normalized to viewport width so it feels consistent across devices
   const rotationFactor = 360 / SCREEN_WIDTH;
@@ -518,6 +539,13 @@ export const ThreeDViewer = ({
   const [animPlaying, setAnimPlaying] = useState(false);
   const [animProgress, setAnimProgress] = useState(0); // 0..1
   const [animSpeed, setAnimSpeed] = useState(1);       // 0.5 | 1 | 2
+  useEffect(() => {
+    if (class10Model) animationStateRef.current = {
+      playing: animationMode && animPlaying,
+      progress: animationMode ? animProgress : 0,
+      duration: (animEntry?.totalMs || 3000) / 1000,
+    };
+  }, [class10Model, animationMode, animPlaying, animProgress, animEntry]);
   // animPose holds the full interpolated pose for the current frame.
   // Computed directly inside the rAF tick so slide updates every frame.
   const [animPose, setAnimPose] = useState({
@@ -718,8 +746,8 @@ export const ThreeDViewer = ({
   // ─── Zoom buttons ───
   const handleZoomIn = () => {
     if (!enableZoom) return;
-    if (isFiberSupported && !webGLFailed && orbitRef.current?.dollyIn) {
-      orbitRef.current.dollyIn(1.25);
+    if (isFiberSupported && !webGLFailed && orbitRef.current?.dollyOut) {
+      orbitRef.current.dollyOut(1.25);
       orbitRef.current.update();
     } else {
       zoomScale.value = withSpring(Math.min(zoomScale.value + 0.25, maxZoom));
@@ -729,8 +757,8 @@ export const ThreeDViewer = ({
 
   const handleZoomOut = () => {
     if (!enableZoom) return;
-    if (isFiberSupported && !webGLFailed && orbitRef.current?.dollyOut) {
-      orbitRef.current.dollyOut(1.25);
+    if (isFiberSupported && !webGLFailed && orbitRef.current?.dollyIn) {
+      orbitRef.current.dollyIn(1.25);
       orbitRef.current.update();
     } else {
       zoomScale.value = withSpring(Math.max(zoomScale.value - 0.25, minZoom));
@@ -786,7 +814,7 @@ export const ThreeDViewer = ({
   const matchedClass9Key = CLASS9_PRACTICAL_KEYS.find((item) => key.includes(item));
   const isModelMatched =
     has3DModel &&
-    (key.includes('motor') ||
+    (class10Model || key.includes('motor') ||
       key.includes('micrometer') ||
       key.includes('screw') ||
       key.includes('transformer') ||
@@ -832,6 +860,14 @@ export const ThreeDViewer = ({
   // real 3D projection. The wrapper Animated.View applies NO rotateX/rotateY
   // (that caused the flat-paper / sliver bug).
   const renderDiagramVisual = () => {
+    if (class10Model) {
+      return (
+        <View style={{ alignItems: 'center', gap: 8 }}>
+          <Image source={class10ModelPreviews[Number(diagramId) - 100]} resizeMode="contain" style={{ width: 290, height: 200 }} />
+          <Text style={{ color: '#CBD5E1', textAlign: 'center' }}>3D rendering is unavailable on this device.</Text>
+        </View>
+      );
+    }
     if (key.includes('micrometer') || key.includes('screw') || key.includes('exp3')) {
       return (
         <MicrometerViewerSvg
@@ -938,8 +974,19 @@ export const ThreeDViewer = ({
 
         {/* 1. WebGL 3D Canvas (If Fiber is available without errors) */}
         {isFiberSupported && !webGLFailed ? (
+          <ModelCanvasErrorBoundary onError={(error) => {
+            console.warn('[ThreeDViewer] 3D canvas failed:', error?.message || error);
+            setLoadingWebGL(false);
+            setWebGLFailed(true);
+          }}>
           <Canvas
-            camera={{ position: [0, 1.5, 4], fov: 45 }}
+            onCreated={() => { webGLReadyRef.current = true; }}
+            camera={{
+              position: class10Model
+                ? [3 * fullscreenCameraScale, 3 * fullscreenCameraScale, 4.6 * fullscreenCameraScale]
+                : [0, 1.5 * fullscreenCameraScale, 4 * fullscreenCameraScale],
+              fov: 45,
+            }}
             dpr={[1, 1.5]}
             gl={{
               powerPreference: 'default',
@@ -966,7 +1013,7 @@ export const ThreeDViewer = ({
               minPolarAngle={Math.PI * 0.05} // ~9° from top (prevents flip)
               maxPolarAngle={Math.PI * 0.95} // ~171° from top
               minDistance={minZoom}
-              maxDistance={maxZoom * 5}
+              maxDistance={Math.max(maxZoom * 5, 20 * fullscreenCameraScale)}
               makeDefault
             />
 
@@ -980,7 +1027,9 @@ export const ThreeDViewer = ({
                   autoRotate={autoRotateProp}
                   autoRotateSpeed={autoRotateSpeed * 0.3}
                   animationState={animationStateRef}
+                  controlledAnimation={class10Model}
                   onLoaded={() => {
+                    webGLReadyRef.current = true;
                     setLoadingWebGL(false);
                     if (onLoad) onLoad();
                   }}
@@ -990,6 +1039,7 @@ export const ThreeDViewer = ({
               )}
             </Suspense>
           </Canvas>
+          </ModelCanvasErrorBoundary>
         ) : (
           /* 2. Standard Interactive 3D Viewer (Immediate, zero loading hang, 100% reliable) */
           <View style={styles.standardContainer}>
@@ -1014,10 +1064,12 @@ export const ThreeDViewer = ({
           onToggleAutoRotate={onToggleAutoRotate}
           onZoomIn={handleZoomIn}
           onZoomOut={handleZoomOut}
+          isFullscreen={isFullscreen}
+          onToggleFullscreen={onToggleFullscreen}
         />
 
         {/* Integrated In-Viewport Animation Playback Bar */}
-        <AnimationControls
+        {animationMode && <AnimationControls
           isPlaying={animPlaying}
           progress={animProgress}
           currentTimeMs={Math.round(animProgress * totalDurationMs)}
@@ -1026,7 +1078,7 @@ export const ThreeDViewer = ({
           onTogglePlayPause={handleAnimPlayPause}
           onScrub={handleAnimScrub}
           onCycleSpeed={handleSpeedCycle}
-        />
+        />}
 
         {/* Loading Overlay */}
         {loadingWebGL && (

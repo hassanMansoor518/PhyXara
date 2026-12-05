@@ -1,0 +1,138 @@
+{
+  "source": "render",
+  "testedAt": "2026-12-05T20:30:54.228Z",
+  "results": [
+    {
+      "number": 1,
+      "title": "Refraction through a glass slab",
+      "expectedId": "101",
+      "recognizedId": "101",
+      "confidence": 0.98,
+      "modelKey": "101",
+      "status": "pass",
+      "reason": "The image clearly shows a transparent rectangular glass slab placed on a drawing board with four optical pins used to trace the incident ray, refracted ray inside the slab, and the laterally displaced emergent ray.",
+      "durationMs": 4963
+    },
+    {
+      "number": 2,
+      "title": "Refractive index of water using a concave mirror",
+      "expectedId": "102",
+      "recognizedId": "102",
+      "confidence": 0.98,
+      "modelKey": "102",
+      "status": "pass",
+      "reason": "The image shows a concave mirror containing water, a vertical needle mounted on a stand, and a scale, which are the standard components for the refractive index of water experiment using a concave mirror.",
+      "durationMs": 5604
+    },
+    {
+      "number": 3,
+      "title": "Critical angle and total internal reflection in glass",
+      "expectedId": "103",
+      "recognizedId": "103",
+      "confidence": 0.95,
+      "modelKey": "103",
+      "status": "pass",
+      "reason": "The image shows a triangular prism on a board with a light ray source and a circular arc (protractor) used to measure angles, which is characteristic of the critical angle experiment. It lacks the four upright optical pins required for the prism deviation experiment (104).",
+      "durationMs": 3329
+    },
+    {
+      "number": 4,
+      "title": "Ray path and angle of deviation through a prism",
+      "expectedId": "104",
+      "recognizedId": "104",
+      "confidence": 0.98,
+      "modelKey": "104",
+      "status": "pass",
+      "reason": "The diagram clearly shows a triangular glass prism on a drawing board with four upright optical pins (two on the incident side and two on the emergent side), illustrating the path of a light ray and its angle of deviation.",
+      "durationMs": 5126
+    },
+    {
+      "number": 5,
+      "title": "Convex-lens focal length by parallax",
+      "expectedId": "105",
+      "recognizedId": "105",
+      "confidence": 1,
+      "modelKey": "105",
+      "status": "pass",
+      "reason": "The image shows a classic optical bench setup with a single convex lens positioned between two vertical needles, which is the standard apparatus for determining focal length using the parallax method.",
+      "durationMs": 6318
+    },
+    {
+      "number": 6,
+      "title": "Astronomical telescope",
+      "expectedId": "106",
+      "recognizedId": "106",
+      "confidence": 0.95,
+      "modelKey": "106",
+      "status": "pass",
+      "reason": "The diagram shows two convex lenses mounted on an optical bench with parallel rays entering the objective lens and converging at a common focal plane before passing through the eyepiece, which is the standard configuration for an astronomical telescope.",
+      "durationMs": 4114
+    },
+    {
+      "number": 7,
+      "title": "Compound microscope",
+      "expectedId": "107",
+      "recognizedId": "107",
+      "confidence": 0.95,
+      "modelKey": "107",
+      "status": "pass",
+      "reason": "The image shows a classic optical apparatus with an objective lens near the specimen stage and an eyepiece lens at the top, characteristic of a compound microscope setup for magnifying small specimens.",
+      "durationMs": 4145
+    },
+    {
+      "number": 8,
+      "title": "Ohm's law using a wire conductor",
+      "expectedId": "108",
+      "recognizedId": "108",
+      "confidence": 0.98,
+      "modelKey": "108",
+      "status": "pass",
+      "reason": "The image shows a standard experimental setup for verifying Ohm's Law, featuring a DC source, an ammeter in series, a voltmeter in parallel with a single resistor, and a rheostat to vary the current.",
+      "durationMs": 2952
+    },
+    {
+      "number": 9,
+      "title": "Resistors in series",
+      "expectedId": "109",
+      "recognizedId": "109",
+      "confidence": 0.95,
+      "modelKey": "109",
+      "status": "pass",
+      "reason": "The image displays a circuit containing two distinct beige cylindrical fixed resistors connected in series with each other, along with an ammeter, voltmeter, rheostat, and DC power source, which is the standard setup for verifying the series combination of resistors.",
+      "durationMs": 2698
+    },
+    {
+      "number": 10,
+      "title": "Resistors in parallel",
+      "expectedId": "110",
+      "recognizedId": "110",
+      "confidence": 1,
+      "modelKey": "110",
+      "status": "pass",
+      "reason": "The image shows two resistors connected in distinct parallel branches between common junctions, with an ammeter and voltmeter connected to measure the total current and voltage across the parallel combination.",
+      "durationMs": 1826
+    },
+    {
+      "number": 11,
+      "title": "Galvanometer resistance by half deflection",
+      "expectedId": "111",
+      "recognizedId": "111",
+      "confidence": 0.95,
+      "modelKey": "111",
+      "status": "pass",
+      "reason": "The apparatus includes a galvanometer, a resistance box, and two keys (one for the main circuit and one for the shunt), which are the standard components for the half-deflection method to determine galvanometer resistance.",
+      "durationMs": 2371
+    },
+    {
+      "number": 12,
+      "title": "Magnetic field of a bar magnet",
+      "expectedId": "112",
+      "recognizedId": "112",
+      "confidence": 1,
+      "modelKey": "112",
+      "status": "pass",
+      "reason": "The image clearly depicts a red and blue bar magnet labeled N and S, surrounded by curved magnetic field lines with directional arrows, and a small plotting compass, which is the standard setup for mapping magnetic field lines.",
+      "durationMs": 2527
+    }
+  ]
+}
