@@ -10,7 +10,7 @@ interface ChatBubbleProps {
   message: ChatMessage;
 }
 
-export const ChatBubble: React.FC<ChatBubbleProps> = ({ message }) => {
+export const ChatBubble: React.FC<ChatBubbleProps> = React.memo(function ChatBubble({ message }) {
   const isUser = message.sender === 'user';
 
   if (isUser) {
@@ -58,6 +58,6 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({ message }) => {
       </View>
     </View>
   );
-};
+});
 
 export default ChatBubble;

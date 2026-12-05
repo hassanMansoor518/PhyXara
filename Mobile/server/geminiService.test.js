@@ -110,6 +110,7 @@ function makeErrorResponse(status, body = '', retryAfter = null) {
 
 function resetMocks() {
   _testing.analysisCache.clear();
+  _testing.tutorCache._testing.entries.clear();
   fetchCallCount = 0;
   fetchMockResponses = [];
   fetchCallLog = [];
@@ -119,6 +120,8 @@ function resetMocks() {
 // Override env for tests to use fast retries
 process.env.GEMINI_PRIMARY_MODEL = 'gemini-3.8-flash';
 process.env.GEMINI_FALLBACK_MODELS = 'gemini-3.5-flash,gemini-2.5-flash';
+process.env.GEMINI_TUTOR_MODEL = 'gemini-3.8-flash';
+process.env.GEMINI_TUTOR_FALLBACK_MODELS = 'gemini-3.5-flash,gemini-2.5-flash';
 process.env.GEMINI_MAX_RETRIES = '1';
 process.env.GEMINI_RETRY_BASE_DELAY_MS = '10';    // Fast for tests
 process.env.GEMINI_RETRY_MAX_DELAY_MS = '50';
