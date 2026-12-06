@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><title>PhyXara Class 10 model review</title>
+<style>body{margin:0;background:#e8edf4;font:14px Arial;color:#14213d}header{padding:10px 18px;display:flex;gap:15px;align-items:center}main{display:flex;height:calc(100vh - 54px)}section{width:50%;padding:10px;box-sizing:border-box}h3{margin:2px 0 8px}.panel{width:100%;height:calc(100% - 30px);background:#f3f4f6;object-fit:contain}#viewer{display:block}</style>
+<script type="importmap">{"imports":{"three":"/Mobile/node_modules/three/build/three.module.js","three/addons/":"/Mobile/node_modules/three/examples/jsm/"}}</script>
+</head><body><header><strong>Class 10 model review</strong><label>Practical <select id="number"></select></label><span id="info"></span></header>
+<main><section><h3>Unity reference render</h3><img id="reference" class="panel" alt="Reference apparatus"></section><section><h3>Three.js model — drag to rotate</h3><canvas id="viewer" class="panel"></canvas></section></main>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const names=['Glass slab','Water mirror','Critical angle','Prism deviation','Lens parallax','Telescope','Microscope','Ohm law','Series resistors','Parallel resistors','Half deflection','Bar magnet'];
+const select=document.querySelector('#number');names.forEach((name,index)=>select.add(new Option(`${index+1}. ${name}`,String(index+1))));
+const canvas=document.querySelector('#viewer');const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor('#f3f4f6');
+const scene=new THREE.Scene();scene.add(new THREE.HemisphereLight('#ffffff','#8391aa',2));const light=new THREE.DirectionalLight('#ffffff',2);light.position.set(5,8,7);scene.add(light);
+const camera=new THREE.PerspectiveCamera(40,1,.1,100);camera.position.set(3,2.2,4.4);const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;
+let current=null,mixer=null;
+function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(canvas);
+async function load(number){const id=String(number).padStart(2,'0');document.querySelector('#reference').src=`/docs/class-10/models/experiment-${id}.png`;
+  if(current)scene.remove(current);mixer=null;
+  const gltf=await new GLTFLoader().loadAsync(`/Mobile/assets/class10/three/experiment-${id}.glb`);current=gltf.scene;scene.add(current);
+  const bounds=new THREE.Box3().setFromObject(current),center=bounds.getCenter(new THREE.Vector3());controls.target.copy(center);controls.update();
+  const size=bounds.getSize(new THREE.Vector3());camera.position.copy(center).add(new THREE.Vector3(size.x*1.5,size.x*1.5,Math.max(size.x,size.z)*1.8));camera.lookAt(center);
+  if(gltf.animations.length){mixer=new THREE.AnimationMixer(current);mixer.clipAction(gltf.animations[0]).play();}
+  document.querySelector('#info').textContent=`${gltf.animations.length} animation clip`;
+}
+select.value=new URLSearchParams(location.search).get('n')||'1';select.addEventListener('change',()=>load(Number(select.value)));await load(Number(select.value));
+let last=performance.now();function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;mixer?.update(dt);controls.update();renderer.render(scene,camera);requestAnimationFrame(frame);}requestAnimationFrame(frame);
+</script></body></html>

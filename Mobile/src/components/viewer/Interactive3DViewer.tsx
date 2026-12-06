@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { View, StyleSheet, Modal, StatusBar } from 'react-native';
 import { ThreeDViewer } from '../ThreeDViewer';
 import { VIEWER_TOKENS } from './tokens';
 
@@ -28,22 +28,43 @@ export const Interactive3DViewer: React.FC<Interactive3DViewerProps> = ({
   onScanAnother,
   style,
 }) => {
+  const [fullscreen, setFullscreen] = useState(false);
+  const renderViewer = (fullscreenView: boolean) => (
+    <ThreeDViewer
+      modelPath={modelPath}
+      diagramId={diagramId}
+      has3DModel={has3DModel}
+      autoRotate={autoRotate}
+      onToggleAutoRotate={onToggleAutoRotate}
+      showAnnotations={showAnnotations}
+      showControlsHint={false}
+      animationMode={animationMode || fullscreenView}
+      onAnimationModeExit={onAnimationModeExit}
+      onScanAnother={onScanAnother}
+      isFullscreen={fullscreenView}
+      onToggleFullscreen={() => setFullscreen(!fullscreenView)}
+      style={styles.innerViewer}
+    />
+  );
+
   return (
-    <View style={[styles.container, style]}>
-      <ThreeDViewer
-        modelPath={modelPath}
-        diagramId={diagramId}
-        has3DModel={has3DModel}
-        autoRotate={autoRotate}
-        onToggleAutoRotate={onToggleAutoRotate}
-        showAnnotations={showAnnotations}
-        showControlsHint={false}
-        animationMode={animationMode}
-        onAnimationModeExit={onAnimationModeExit}
-        onScanAnother={onScanAnother}
-        style={styles.innerViewer}
-      />
-    </View>
+    <>
+      <View style={[styles.container, style]}>
+        {!fullscreen && renderViewer(false)}
+      </View>
+      <Modal
+        visible={fullscreen}
+        animationType="fade"
+        presentationStyle="fullScreen"
+        hardwareAccelerated
+        onRequestClose={() => setFullscreen(false)}
+      >
+        <View style={styles.fullscreenContainer}>
+          <StatusBar hidden />
+          {fullscreen && renderViewer(true)}
+        </View>
+      </Modal>
+    </>
   );
 };
 
@@ -64,6 +85,10 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   innerViewer: {
+    flex: 1,
+    backgroundColor: '#031024',
+  },
+  fullscreenContainer: {
     flex: 1,
     backgroundColor: '#031024',
   },

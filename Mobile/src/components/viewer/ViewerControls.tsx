@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
-import { RotateCw, Plus, Minus } from 'lucide-react-native';
+import { RotateCw, Plus, Minus, Maximize2, Minimize2 } from 'lucide-react-native';
 import { VIEWER_TOKENS } from './tokens';
 
 interface ViewerControlsProps {
@@ -8,6 +8,8 @@ interface ViewerControlsProps {
   onToggleAutoRotate?: () => void;
   onZoomIn?: () => void;
   onZoomOut?: () => void;
+  isFullscreen?: boolean;
+  onToggleFullscreen?: () => void;
 }
 
 export const ViewerControls: React.FC<ViewerControlsProps> = ({
@@ -15,6 +17,8 @@ export const ViewerControls: React.FC<ViewerControlsProps> = ({
   onToggleAutoRotate,
   onZoomIn,
   onZoomOut,
+  isFullscreen = false,
+  onToggleFullscreen,
 }) => {
   return (
     <View style={styles.container} pointerEvents="box-none">
@@ -65,6 +69,20 @@ export const ViewerControls: React.FC<ViewerControlsProps> = ({
       >
         <Minus size={16} color={VIEWER_TOKENS.colors.cyanAccent} strokeWidth={2.5} />
       </Pressable>
+
+      {onToggleFullscreen && (
+        <Pressable
+          onPress={onToggleFullscreen}
+          style={({ pressed }) => [styles.controlBtn, pressed && styles.btnPressed]}
+          hitSlop={6}
+          accessibilityRole="button"
+          accessibilityLabel={isFullscreen ? 'Exit full screen' : 'Open full screen'}
+        >
+          {isFullscreen
+            ? <Minimize2 size={16} color={VIEWER_TOKENS.colors.cyanAccent} strokeWidth={2.2} />
+            : <Maximize2 size={16} color={VIEWER_TOKENS.colors.cyanAccent} strokeWidth={2.2} />}
+        </Pressable>
+      )}
     </View>
   );
 };

@@ -69,7 +69,16 @@ def sources(photos, labels, class10):
         for path in sorted(folder.glob("*_scaled.jpg")):
             target = path.stem.removesuffix("_scaled")
             if target in targets:
-                yield path, targets[target], "reference:" + target, "reference"
+                yield path, targets[target], "reference:" + target, "reference", None
+
+    # Crop the actual printed journal diagrams using the reviewed page bounds.
+    # These are training references only; one page cannot be an independent test set.
+    for item in class10:
+        page = ROOT / "docs/class-10" / f"book-page-{item['pdf_diagram_page']:02d}.jpg"
+        bounds = item.get("visible_diagram_bounds_render_px")
+        if page.exists() and bounds:
+            yield page, str(100 + item["number"]), (
+                f"reference:book-{item['number']}"), "textbook", bounds
 
     # photos/<existing-diagram-id>/<capture-session>/<image>.*
     # A session is one independent camera shoot, textbook or photographer.
@@ -80,7 +89,7 @@ def sources(photos, labels, class10):
             relative = path.relative_to(photos)
             if len(relative.parts) != 3 or relative.parts[0] not in known:
                 raise ValueError(f"Expected photos/<id>/<session>/<image>: {path}")
-            yield path, relative.parts[0], relative.parts[1], "photo"
+            yield path, relative.parts[0], relative.parts[1], "photo", None
 
 
 def split_rows(rows, seed):
@@ -109,7 +118,18 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     rows, invalid, duplicate, conflicts = [], [], [], []
     seen = {}
-    for path, label, session, source in sources(args.photos, labels, class10):
+    for path, label, session, source, crop_bounds in sources(args.photos, labels, class10):
+        if crop_bounds:
+            with Image.open(path) as page:
+                left, top, right, bottom = map(int, crop_bounds)
+                if not (0 <= left < right <= page.width and 0 <= top < bottom <= page.height):
+                    invalid.append(f"Invalid textbook crop bounds: {path}")
+                    continue
+                crop_dir = args.output / "textbook-crops"
+                crop_dir.mkdir(parents=True, exist_ok=True)
+                crop_path = crop_dir / f"{label}.png"
+                page.crop((left, top, right, bottom)).convert("RGB").save(crop_path)
+                path = crop_path
         info = image_info(path)
         if info is None:
             invalid.append(str(path))

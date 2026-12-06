@@ -1,0 +1,138 @@
+{
+  "source": "book",
+  "testedAt": "2026-12-05T20:27:18.128Z",
+  "results": [
+    {
+      "number": 1,
+      "title": "Refraction through a glass slab",
+      "expectedId": "101",
+      "recognizedId": "101",
+      "confidence": 1,
+      "modelKey": "101",
+      "status": "pass",
+      "reason": "The image explicitly shows a rectangular glass slab with incident, refracted, and emergent rays, along with four optical pins (P1, P2, P3, P4) used to trace the path of light, which is the standard setup for the refraction through a glass slab experiment.",
+      "durationMs": 5047
+    },
+    {
+      "number": 2,
+      "title": "Refractive index of water using a concave mirror",
+      "expectedId": "102",
+      "recognizedId": "102",
+      "confidence": 1,
+      "modelKey": "102",
+      "status": "pass",
+      "reason": "The image explicitly labels the experiment as 'TO FIND THE REFRACTIVE INDEX OF WATER BY USING CONCAVE MIRROR' and shows the standard apparatus including a concave mirror on a wooden box, a vertical stand, and a needle used for parallax measurement.",
+      "durationMs": 5370
+    },
+    {
+      "number": 3,
+      "title": "Critical angle and total internal reflection in glass",
+      "expectedId": "103",
+      "recognizedId": "103",
+      "confidence": 0.95,
+      "modelKey": "103",
+      "status": "pass",
+      "reason": "The diagram shows a light ray passing through a triangular prism with a specific focus on the critical angle (C) where the refracted ray emerges along the boundary of the prism, which is the standard setup for determining the critical angle of glass.",
+      "durationMs": 4528
+    },
+    {
+      "number": 4,
+      "title": "Ray path and angle of deviation through a prism",
+      "expectedId": "104",
+      "recognizedId": "104",
+      "confidence": 1,
+      "modelKey": "104",
+      "status": "pass",
+      "reason": "The diagram explicitly shows a triangular prism with four pins (P, Q, R, S) used to trace the path of a light ray, which is the standard setup for measuring the angle of deviation in a physics laboratory experiment.",
+      "durationMs": 4773
+    },
+    {
+      "number": 5,
+      "title": "Convex-lens focal length by parallax",
+      "expectedId": "105",
+      "recognizedId": "105",
+      "confidence": 1,
+      "modelKey": "105",
+      "status": "pass",
+      "reason": "The image explicitly labels the experiment as 'To find the focal length of a convex lens by parallax method' and provides a diagram showing a lens positioned between an object needle and an image needle on an optical bench, which matches the definition of experiment 105.",
+      "durationMs": 7556
+    },
+    {
+      "number": 6,
+      "title": "Astronomical telescope",
+      "expectedId": "106",
+      "recognizedId": "106",
+      "confidence": 1,
+      "modelKey": "106",
+      "status": "pass",
+      "reason": "The image explicitly labels the apparatus as an 'Astronomical Telescope' and provides a ray diagram showing an objective lens and an eyepiece lens with parallel rays from a distant object converging at a common focal point, which is the standard configuration for this experiment.",
+      "durationMs": 2561
+    },
+    {
+      "number": 7,
+      "title": "Compound microscope",
+      "expectedId": "107",
+      "recognizedId": "107",
+      "confidence": 1,
+      "modelKey": "107",
+      "status": "pass",
+      "reason": "The image explicitly labels the apparatus as a microscope and provides a ray diagram showing the objective lens forming an initial image, which is then further magnified by the eye lens to form a final image.",
+      "durationMs": 1929
+    },
+    {
+      "number": 8,
+      "title": "Ohm's law using a wire conductor",
+      "expectedId": "108",
+      "recognizedId": null,
+      "confidence": null,
+      "modelKey": null,
+      "status": "fail",
+      "reason": "The image explicitly labels the experiment as 'Verify Ohm's Law' and provides a circuit diagram showing a single wire conductor in series with an ammeter, rheostat, and battery, with a voltmeter connected in parallel across the wire.",
+      "durationMs": 2552
+    },
+    {
+      "number": 9,
+      "title": "Resistors in series",
+      "expectedId": "109",
+      "recognizedId": "109",
+      "confidence": 0.95,
+      "modelKey": "109",
+      "status": "pass",
+      "reason": "The diagram explicitly shows two resistors (R1 and R2) connected in series within a circuit containing a battery, rheostat, key, ammeter, and voltmeter, which is the standard setup for verifying the series combination of resistors.",
+      "durationMs": 2323
+    },
+    {
+      "number": 10,
+      "title": "Resistors in parallel",
+      "expectedId": "110",
+      "recognizedId": "110",
+      "confidence": 0.95,
+      "modelKey": "110",
+      "status": "pass",
+      "reason": "The diagram explicitly shows three resistors (R1, R2, R3) connected in parallel branches across a common voltage source, which is the standard configuration for studying parallel circuits.",
+      "durationMs": 2172
+    },
+    {
+      "number": 11,
+      "title": "Galvanometer resistance by half deflection",
+      "expectedId": "111",
+      "recognizedId": "111",
+      "confidence": 1,
+      "modelKey": "111",
+      "status": "pass",
+      "reason": "The image explicitly describes the 'Determining Resistance of a Galvanometer by Half Deflection Method' and provides a circuit diagram containing a galvanometer, a series resistance R, and a shunt resistance S with two keys, which matches the definition for experiment 111.",
+      "durationMs": 3354
+    },
+    {
+      "number": 12,
+      "title": "Magnetic field of a bar magnet",
+      "expectedId": "112",
+      "recognizedId": "112",
+      "confidence": 1,
+      "modelKey": "112",
+      "status": "pass",
+      "reason": "The image explicitly shows a bar magnet with N and S poles, surrounded by curved magnetic field lines traced by small compass needles, which is the standard setup for mapping the magnetic field of a bar magnet.",
+      "durationMs": 2810
+    }
+  ]
+}

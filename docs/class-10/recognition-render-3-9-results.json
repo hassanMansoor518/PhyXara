@@ -1,0 +1,28 @@
+{
+  "source": "render",
+  "testedAt": "2026-12-05T20:26:24.544Z",
+  "results": [
+    {
+      "number": 3,
+      "title": "Critical angle and total internal reflection in glass",
+      "expectedId": "103",
+      "recognizedId": "103",
+      "confidence": 0.95,
+      "modelKey": "103",
+      "status": "pass",
+      "reason": "The image shows a triangular prism on a board with a light source creating a single internal ray path and an angle arc/protractor, which is characteristic of the critical angle experiment (103). It lacks the four optical pins required for the prism deviation experiment (104).",
+      "durationMs": 6093
+    },
+    {
+      "number": 9,
+      "title": "Resistors in series",
+      "expectedId": "109",
+      "recognizedId": "109",
+      "confidence": 0.95,
+      "modelKey": "109",
+      "status": "pass",
+      "reason": "The image displays two distinct beige cylindrical fixed resistors connected end-to-end in a single series path, along with an ammeter, voltmeter, DC source, and rheostat, which is the standard setup for verifying series resistance laws.",
+      "durationMs": 4874
+    }
+  ]
+}

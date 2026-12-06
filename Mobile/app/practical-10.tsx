@@ -176,7 +176,9 @@ function Experiment({ lab }: { lab: Class10Lab }) {
         </>}
         {activeTab === 'ar' && <>
           <View className="rounded-2xl overflow-hidden bg-[#102448]">
-            <Image source={modelPreview} resizeMode="contain" style={{ width: '100%', height: 270 }} />
+            <Pressable accessibilityRole="button" accessibilityLabel="Open full-screen model image" onPress={() => setModelFull(true)}>
+              <Image source={modelPreview} resizeMode="contain" style={{ width: '100%', height: 270 }} />
+            </Pressable>
             <View pointerEvents="none" className="absolute inset-3">
               {[[0, 0], [0, 1], [1, 0], [1, 1]].map(([bottom, right]) => (
                 <View key={bottom + ':' + right} style={{ position: 'absolute', width: 21, height: 21, borderColor: '#48CDFF', borderRadius: 5,
@@ -192,11 +194,11 @@ function Experiment({ lab }: { lab: Class10Lab }) {
               <Text className="font-bold text-white">{arBusy ? 'Opening…' : 'Tap to Start AR'}</Text>
             </Pressable>
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Open full-screen model image" onPress={() => setModelFull(true)}
+          <Pressable accessibilityRole="button" accessibilityLabel="Open interactive 3D model" onPress={() => router.push({ pathname: '/diagram-detail', params: { topicId: String(id) } })}
             className="bg-[#E8F0FF] rounded-2xl p-4 border border-[#C9DAFA] flex-row items-center gap-3">
             <Sparkles size={25} color="#1859EB" />
             <View className="flex-1 gap-1"><Text className="font-extrabold text-[#1754E9]">Experience 3D</Text>
-              <Text className="text-xs leading-5 text-[#101B48]">Scan the matching diagram in Unity AR, or view the Class 10 apparatus image.</Text>
+              <Text className="text-xs leading-5 text-[#101B48]">Rotate the apparatus and play its physics animation.</Text>
             </View>
             <View className="w-9 h-9 rounded-full bg-[#1754E9] items-center justify-center"><ArrowRight size={19} color="white" /></View>
           </Pressable>

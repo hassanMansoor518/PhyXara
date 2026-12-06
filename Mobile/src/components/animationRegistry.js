@@ -679,7 +679,32 @@ const MICROMETER_STEPS = [
  * ANIMATION_REGISTRY
  * Keys match diagramId values from PHYSICS_DIAGRAM_CATALOG.
  */
+const CLASS10_DEMONSTRATIONS = [
+  ["Glass slab refraction", "Trace the incident ray to the slab.", "The ray bends toward the normal inside glass.", "The emergent ray is parallel to the incident ray and laterally displaced."],
+  ["Water refractive index", "Align the needle with its mirror image without water.", "Add water and adjust until parallax disappears again.", "Compare the two distances: n = OC / OA."],
+  ["Critical angle", "Send a ray into the glass near the curved face.", "Increase incidence until the refracted ray grazes the surface.", "Beyond the critical angle the ray reflects inside the glass."],
+  ["Prism deviation", "Direct an incident ray at the first prism face.", "The ray bends at both prism surfaces.", "Measure the angle between the original and emergent directions."],
+  ["Convex lens by parallax", "Position an object needle beside the lens.", "Adjust the image needle until parallax disappears.", "Measure object and image distances and use 1/f = 1/u + 1/v."],
+  ["Astronomical telescope", "Parallel rays enter the long focal length objective.", "The objective forms a real image near its focal plane.", "The short focal length eyepiece sends magnified rays to the eye."],
+  ["Compound microscope", "Place the specimen near the objective.", "The objective forms an enlarged real intermediate image.", "The eyepiece magnifies that image for observation."],
+  ["Ohm's law", "Close the switch and set a small current.", "Read the ammeter in series and voltmeter in parallel.", "Repeat at several settings; V/I remains constant at fixed temperature."],
+  ["Resistors in series", "Close the circuit with two resistors in series.", "The same current passes through both resistors.", "Measure total resistance: R = R1 + R2."],
+  ["Resistors in parallel", "Close the circuit with two parallel branches.", "Current divides at the junction and recombines.", "Measure total resistance: 1/R = 1/R1 + 1/R2."],
+  ["Galvanometer half deflection", "Set the initial galvanometer deflection.", "Connect and adjust the shunt until the deflection halves.", "Use the shunt and circuit resistance to estimate galvanometer resistance."],
+  ["Bar magnet field", "Place a compass near the north pole.", "The needle turns to follow the local magnetic field.", "Trace field lines from north pole to south pole outside the magnet."],
+];
+const CLASS10_ANIMATIONS = Object.fromEntries(CLASS10_DEMONSTRATIONS.map(([title, ...captions], index) => [
+  String(101 + index), {
+    title, available: true, totalMs: 9000,
+    steps: captions.map((caption, stepIndex) => ({
+      label: `Step ${stepIndex + 1}`, caption, durationMs: 3000, easing: 'ease-in-out',
+      yawTarget: -20, pitchTarget: 15, zoomTarget: 1,
+    })),
+  },
+]));
+
 export const ANIMATION_REGISTRY = {
+  ...CLASS10_ANIMATIONS,
   'vernier': {
     title: 'How a Vernier Caliper Works',
     available: true,
