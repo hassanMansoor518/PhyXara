@@ -10,14 +10,16 @@ import React, { useCallback, useRef, useState } from 'react';
 import { Alert, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { ScanOverlay } from '../components/ScanOverlay';
-import { scannerService } from '../services/scannerService';
+import { scannerService, type ImageAssetData } from '../services/scannerService';
 
 export const ScannerScreen: React.FC = () => {
   const [permission, requestPermission] = useCameraPermissions();
   const [flashMode, setFlashMode] = useState<'on' | 'off'>('off');
   const [cameraReady, setCameraReady] = useState(false);
   const [showTips, setShowTips] = useState(false);
-  const cameraRef = useRef<any>(null);
+  const cameraRef = useRef<CameraView>(null);
+  const captureInProgress = useRef(false);
+  const [capturing, setCapturing] = useState(false);
   const isFocused = useIsFocused();
 
   useFocusEffect(useCallback(() => {
@@ -27,49 +29,43 @@ export const ScannerScreen: React.FC = () => {
     };
   }, []));
 
-  const handleCapture = async () => {
-    scannerService.clearActiveImage();
-    try {
-      let imageUri = '';
-      if (cameraRef.current && cameraRef.current.takePictureAsync) {
-        const photo = await cameraRef.current.takePictureAsync({
-          quality: 0.8,
-          base64: true,
-        });
-        if (photo) {
-          imageUri = photo.uri || '';
-          scannerService.setActiveImage({
-            uri: photo.uri,
-            width: photo.width,
-            height: photo.height,
-            base64: photo.base64 || undefined,
-            mimeType: 'image/jpeg',
-          });
-        }
-      }
+  const startDetection = (image: ImageAssetData) => {
+    scannerService.setActiveImage(image);
+    router.push({
+      pathname: '/detection',
+      params: { imageUri: image.uri, scanId: `scan_${Date.now()}` },
+    });
+  };
 
-      const scanId = `scan_${Date.now()}`;
-      router.push({
-        pathname: '/detection',
-        params: {
-          imageUri,
-          scanId,
-        },
+  const handleCapture = async () => {
+    const camera = cameraRef.current;
+    if (!isFocused || !cameraReady || !camera || captureInProgress.current) return;
+    captureInProgress.current = true;
+    setCapturing(true);
+    try {
+      const photo = await camera.takePictureAsync({ quality: 0.75, base64: true });
+      if (cameraRef.current !== camera) return;
+      if (!photo?.uri) throw new Error('The camera returned no photo.');
+      startDetection({
+        uri: photo.uri,
+        width: photo.width,
+        height: photo.height,
+        base64: photo.base64,
+        mimeType: 'image/jpeg',
       });
     } catch (err) {
       console.warn('[ScannerScreen] Camera capture error:', err);
-      const scanId = `scan_${Date.now()}`;
-      router.push({
-        pathname: '/detection',
-        params: {
-          imageUri: '',
-          scanId,
-        },
-      });
+      if (cameraRef.current === camera) {
+        Alert.alert('Could not take photo', 'Try scanning again, or choose a photo from Gallery.');
+      }
+    } finally {
+      captureInProgress.current = false;
+      setCapturing(false);
     }
   };
 
   const handleGallery = async () => {
+    if (captureInProgress.current) return;
     try {
       const picked = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ['images'],
@@ -82,8 +78,7 @@ export const ScannerScreen: React.FC = () => {
       }
 
       const asset = picked.assets[0];
-      scannerService.clearActiveImage();
-      scannerService.setActiveImage({
+      startDetection({
         uri: asset.uri,
         width: asset.width,
         height: asset.height,
@@ -91,15 +86,6 @@ export const ScannerScreen: React.FC = () => {
         mimeType: asset.mimeType || 'image/jpeg',
       });
 
-      const imageUri = asset.uri;
-      const scanId = `scan_${Date.now()}`;
-      router.push({
-        pathname: '/detection',
-        params: {
-          imageUri,
-          scanId,
-        },
-      });
     } catch (err) {
       console.warn('[ScannerScreen] Gallery selection error:', err);
     }
@@ -165,6 +151,7 @@ export const ScannerScreen: React.FC = () => {
             onTips={() => setShowTips(true)}
             flashMode={flashMode}
             torchReady={cameraReady}
+            captureDisabled={!cameraReady || capturing}
             onToggleFlash={() => {
               if (cameraReady) setFlashMode((prev) => (prev === 'on' ? 'off' : 'on'));
             }}

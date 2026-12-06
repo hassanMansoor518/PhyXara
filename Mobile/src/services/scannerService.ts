@@ -1,3 +1,4 @@
+import { File } from 'expo-file-system';
 import { getDiagramMatchUrl } from '../unity/config';
 import { class10Labs, class10PracticalId } from '../data/class10Labs';
 import { hasRenderableDiagramModel } from '../data/diagramModelRegistry';
@@ -59,7 +60,7 @@ export const SCAN_MESSAGES = {
   NO_IMAGE: 'No diagram image was captured. Please point your camera at a textbook diagram and tap Scan.',
   UNSUPPORTED_FORMAT: 'Unsupported file format. Please upload a valid PNG, JPG, or JPEG image.',
   CORRUPTED_FILE: 'Corrupted image file. The selected file contains no readable data.',
-  NETWORK_ERROR: 'Could not reach the PhyXara recognition server. Check that your phone and computer are on the same Wi-Fi, then retry.',
+  NETWORK_ERROR: 'Could not reach the PhyXara recognition server. Check your internet connection, then retry.',
   API_ERROR: (status: number) => `Image recognition service returned an error (HTTP ${status}). Please try again shortly.`,
 };
 
@@ -889,17 +890,15 @@ async function resolveImageBase64(
     }
   }
 
-  // 3. Expo FileSystem for native file:// URIs
-  try {
-    const FileSystem = require('expo-file-system');
-    if (FileSystem && FileSystem.readAsStringAsync) {
-      const base64 = await FileSystem.readAsStringAsync(uri, {
-        encoding: FileSystem.EncodingType?.Base64 || 'base64',
-      });
-      return { base64, mimeType: 'image/jpeg' };
+  // 3. Read the bytes from a local camera file or gallery URI.
+  if (/^(file|content):\/\//.test(uri)) {
+    try {
+      const file = new File(uri);
+      const base64 = await file.base64();
+      if (base64) return { base64, mimeType: file.type || 'image/jpeg' };
+    } catch {
+      return null;
     }
-  } catch (fsErr) {
-    // Native FileSystem not available
   }
 
   return null;
@@ -1005,14 +1004,12 @@ export const scannerService = {
           return { success: false, error: SCAN_MESSAGES.CORRUPTED_FILE, canRetry: true, scanId, imageUri: effectiveUri };
         }
 
-        const payload: Record<string, any> = {
-          imageUri: effectiveUri,
-          mimeType: resolvedMime,
-        };
-
-        if (resolvedBase64) {
-          payload.imageBase64 = resolvedBase64;
-        }
+        // The picker can return JPEG bytes even when the original file was PNG.
+        if (resolvedBase64.startsWith('/9j/')) resolvedMime = 'image/jpeg';
+        else if (resolvedBase64.startsWith('iVBORw0KGgo')) resolvedMime = 'image/png';
+        const payload = resolvedBase64
+          ? { imageBase64: resolvedBase64, mimeType: resolvedMime }
+          : { imageUri: effectiveUri, mimeType: resolvedMime };
 
         const response = await fetch(backendUrl, {
           method: 'POST',
