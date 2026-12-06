@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, Modal, StatusBar } from 'react-native';
+import { View, StyleSheet, Modal, StatusBar, Platform, useWindowDimensions } from 'react-native';
 import { ThreeDViewer } from '../ThreeDViewer';
 import { VIEWER_TOKENS } from './tokens';
 
@@ -29,6 +29,8 @@ export const Interactive3DViewer: React.FC<Interactive3DViewerProps> = ({
   style,
 }) => {
   const [fullscreen, setFullscreen] = useState(false);
+  const { width } = useWindowDimensions();
+  const desktopWeb = Platform.OS === 'web' && width >= 768;
   const renderViewer = (fullscreenView: boolean) => (
     <ThreeDViewer
       modelPath={modelPath}
@@ -49,7 +51,7 @@ export const Interactive3DViewer: React.FC<Interactive3DViewerProps> = ({
 
   return (
     <>
-      <View style={[styles.container, style]}>
+      <View style={[styles.container, desktopWeb && styles.desktopContainer, style]}>
         {!fullscreen && renderViewer(false)}
       </View>
       <Modal
@@ -83,6 +85,9 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 10,
     elevation: 5,
+  },
+  desktopContainer: {
+    height: 480,
   },
   innerViewer: {
     flex: 1,

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ArrowRight, Box, Eye, GraduationCap, ScanLine, Zap } from 'lucide-react-native';
+import { ArrowLeft, ArrowRight, Box, Eye, GraduationCap, ScanLine, Zap } from 'lucide-react-native';
 import React, { useCallback, useRef, useState } from 'react';
 import {
   FlatList,
@@ -37,7 +37,7 @@ const SLIDES: SlideData[] = [
     title: 'Scan Diagrams',
     highlight: 'Instantly in AR',
     description:
-      'Point your camera at any Sindh Board textbook physics diagram to bring it to life instantly.',
+      'Scan a Sindh Board physics diagram, then open AR View to see supported models in Unity.',
     featureTitle: 'Fast AR Recognition',
     featureDesc: 'Advanced AI detects and prepares interactive 3D simulations.',
     featureIconKey: 'zap',
@@ -145,29 +145,27 @@ const BOTTOMNAV_H = 92;
 export const OnboardingScreen: React.FC = () => {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const slideWidth = width - insets.left - insets.right;
-  const getStartedWidth = Math.min(220, Math.max(0, slideWidth - 48));
+  const slideWidth = Math.min(520, Math.max(1, width - insets.left - insets.right));
+  const getStartedWidth = Math.min(320, Math.max(0, slideWidth - 48));
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [finishing, setFinishing] = useState(false);
   const flatListRef = useRef<FlatList<SlideData>>(null);
 
   const slideHeight = Math.max(0, height - insets.top - insets.bottom - TOPBAR_H - BOTTOMNAV_H);
   const illustrationH = Math.round(Math.min(slideHeight * 0.43, width < 390 ? 260 : 300));
 
-  const handleSkip = useCallback(() => {
-    void authService.setOnboardingDone();
+  const finish = useCallback(async () => {
+    if (finishing) return;
+    setFinishing(true);
+    await authService.setOnboardingDone();
     router.replace('/login');
-  }, []);
+  }, [finishing]);
 
-  const handleNext = useCallback(() => {
-    if (currentIndex < SLIDES.length - 1) {
-      const next = currentIndex + 1;
-      setCurrentIndex(next);
-      flatListRef.current?.scrollToOffset({ offset: next * slideWidth, animated: true });
-    } else {
-      void authService.setOnboardingDone();
-      router.replace('/login');
-    }
-  }, [currentIndex, slideWidth]);
+  const goToSlide = (index: number) => {
+    setCurrentIndex(index);
+    flatListRef.current?.scrollToOffset({ offset: index * slideWidth, animated: false });
+  };
+  const lastSlide = currentIndex === SLIDES.length - 1;
 
   const onMomentumScrollEnd = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -180,6 +178,7 @@ export const OnboardingScreen: React.FC = () => {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar style="dark" />
+      <View style={{ flex: 1, width: slideWidth, alignSelf: 'center' }}>
       {/* Top Bar */}
       <View style={[styles.topBar, { height: TOPBAR_H }]}>
         {/* Pagination Dots */}
@@ -196,7 +195,7 @@ export const OnboardingScreen: React.FC = () => {
         </View>
 
         {/* Skip Button */}
-        <Pressable onPress={handleSkip} hitSlop={12} style={styles.skipBtn}>
+        <Pressable accessibilityRole="button" disabled={finishing} onPress={() => void finish()} hitSlop={12} style={styles.skipBtn}>
           <Text style={styles.skipText}>Skip</Text>
         </Pressable>
       </View>
@@ -210,10 +209,8 @@ export const OnboardingScreen: React.FC = () => {
         horizontal
         pagingEnabled
         decelerationRate="fast"
-        removeClippedSubviews
-        initialNumToRender={1}
-        maxToRenderPerBatch={1}
-        windowSize={1}
+        initialNumToRender={SLIDES.length}
+        scrollEnabled={!finishing}
         snapToInterval={slideWidth}
         snapToAlignment="start"
         showsHorizontalScrollIndicator={false}
@@ -234,30 +231,25 @@ export const OnboardingScreen: React.FC = () => {
 
       {/* Bottom Navigation Button */}
       <View style={[styles.bottomNav, { height: BOTTOMNAV_H }]}>
-        {currentIndex < SLIDES.length - 1 ? (
+        {currentIndex > 0 && (
           <Pressable
-            onPress={handleNext}
+            onPress={() => goToSlide(currentIndex - 1)}
             accessibilityRole="button"
-            accessibilityLabel="Next onboarding slide"
-            hitSlop={8}
-            style={({ pressed }) => [
-              styles.arrowBtn,
-              pressed && styles.arrowBtnPressed,
-            ]}
+            disabled={finishing}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 14, paddingHorizontal: 10 }}
           >
-            <LinearGradient colors={['#702EFF', '#2563EB']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.arrowBtnFill}>
-              <ArrowRight size={22} color="#FFFFFF" />
-            </LinearGradient>
+            <ArrowLeft size={17} color="#2563EB" />
+            <Text style={styles.skipText}>Back</Text>
           </Pressable>
-        ) : (
+        )}
           <Pressable
-            onPress={handleNext}
+            onPress={() => lastSlide ? void finish() : goToSlide(currentIndex + 1)}
             accessibilityRole="button"
-            accessibilityLabel="Finish onboarding and continue to login"
-            hitSlop={8}
+            accessibilityState={{ busy: finishing }}
+            disabled={finishing}
             style={({ pressed }) => [
               styles.getStartedBtn,
-              { width: getStartedWidth },
+              { flex: 1, maxWidth: getStartedWidth },
               pressed && styles.getStartedBtnPressed,
             ]}
           >
@@ -268,10 +260,10 @@ export const OnboardingScreen: React.FC = () => {
               end={{ x: 1, y: 1 }}
               style={styles.getStartedFill}
             />
-            <Text style={styles.getStartedText}>Get Started</Text>
+            <Text numberOfLines={1} style={styles.getStartedText}>{finishing ? 'Opening…' : lastSlide ? 'Get started' : 'Continue'}</Text>
             <ArrowRight size={18} color="#FFFFFF" />
           </Pressable>
-        )}
+      </View>
       </View>
     </SafeAreaView>
   );
@@ -423,29 +415,11 @@ const styles = StyleSheet.create({
   bottomNav: {
     alignSelf: 'stretch',
     paddingHorizontal: 24,
+    flexDirection: 'row',
+    gap: 10,
     justifyContent: 'center',
-    alignItems: 'flex-end',
+    alignItems: 'center',
     backgroundColor: '#F8FAFF',
-  },
-  arrowBtn: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    alignItems: 'center',
-    justifyContent: 'center',
-    boxShadow: '0 8px 16px rgba(112, 46, 255, 0.28)',
-    elevation: 7,
-  },
-  arrowBtnFill: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  arrowBtnPressed: {
-    transform: [{ scale: 0.94 }],
-    opacity: 0.9,
   },
   getStartedBtn: {
     height: 56,
@@ -453,7 +427,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 24,
+    paddingHorizontal: 16,
     gap: 8,
     boxShadow: '0 8px 16px rgba(112, 46, 255, 0.28)',
     elevation: 7,
@@ -471,6 +445,7 @@ const styles = StyleSheet.create({
     opacity: 0.92,
   },
   getStartedText: {
+    flexShrink: 1,
     fontFamily: 'AuthPoppins-SemiBold',
     fontSize: 16,
     color: '#FFFFFF',

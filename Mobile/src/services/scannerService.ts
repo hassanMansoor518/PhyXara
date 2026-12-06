@@ -1,6 +1,6 @@
 import { getDiagramMatchUrl } from '../unity/config';
 import { class10Labs, class10PracticalId } from '../data/class10Labs';
-import { getDiagramModelSource } from '../data/diagramModelRegistry';
+import { hasRenderableDiagramModel } from '../data/diagramModelRegistry';
 
 export interface ImageAssetData {
   uri: string;
@@ -581,7 +581,7 @@ for (const lab of class10Labs) {
 }
 
 for (const entry of Object.values(PHYSICS_DIAGRAM_CATALOG)) {
-  entry.has3DModel = Boolean(getDiagramModelSource(entry.diagramId));
+  entry.has3DModel = hasRenderableDiagramModel(entry.diagramId);
 }
 
 // Aliases for matching IDs and backend outputs
@@ -1044,6 +1044,11 @@ export const scannerService = {
 
           if (result.diagramId) {
             const canonicalId = DIAGRAM_ALIASES[String(result.diagramId)] || String(result.diagramId);
+            // A generic circuit label cannot distinguish the Class 10 series and
+            // parallel practicals. Require a verified practical ID from recognition.
+            if (canonicalId === 'circuit') {
+              return { success: false, error: 'Circuit diagram is ambiguous. Scan the complete practical diagram again.', canRetry: true, scanId, imageUri: effectiveUri };
+            }
             const catalogData = PHYSICS_DIAGRAM_CATALOG[canonicalId];
             const confidence = Number(result.confidence);
 
@@ -1053,8 +1058,7 @@ export const scannerService = {
             }
 
             if (catalogData) {
-              const modelSource = getDiagramModelSource(canonicalId);
-              const hasVerified3D = Boolean(modelSource);
+              const hasVerified3D = hasRenderableDiagramModel(canonicalId);
               const isClass10 = Number(canonicalId) >= 101 && Number(canonicalId) <= 112;
               diagnostic('resolved', { source: result.recognitionSource || 'Gemini', topLabel: canonicalId, confidence,
                 secondLabel: result.secondChoice ?? null, secondConfidence: result.secondChoiceConfidence ?? null,

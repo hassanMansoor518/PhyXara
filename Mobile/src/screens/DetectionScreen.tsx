@@ -95,7 +95,6 @@ function DetectionSession({ params }: { params: ScanParams }) {
       params: {
         topicId: detectedData.diagramId,
         diagramId: detectedData.diagramId,
-        has3DModel: String(detectedData.has3DModel),
         imageUri: params.imageUri || '',
         scanId: activeScanRef.current,
       },

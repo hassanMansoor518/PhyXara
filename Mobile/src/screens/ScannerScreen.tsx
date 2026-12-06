@@ -1,13 +1,13 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
-import { router, useIsFocused } from 'expo-router';
+import { router, useFocusEffect, useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import {
   Camera,
   Sparkles,
 } from 'lucide-react-native';
-import React, { useRef, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useRef, useState } from 'react';
+import { Alert, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { ScanOverlay } from '../components/ScanOverlay';
 import { scannerService } from '../services/scannerService';
@@ -15,9 +15,17 @@ import { scannerService } from '../services/scannerService';
 export const ScannerScreen: React.FC = () => {
   const [permission, requestPermission] = useCameraPermissions();
   const [flashMode, setFlashMode] = useState<'on' | 'off'>('off');
+  const [cameraReady, setCameraReady] = useState(false);
   const [showTips, setShowTips] = useState(false);
   const cameraRef = useRef<any>(null);
   const isFocused = useIsFocused();
+
+  useFocusEffect(useCallback(() => {
+    return () => {
+      setFlashMode('off');
+      setCameraReady(false);
+    };
+  }, []));
 
   const handleCapture = async () => {
     scannerService.clearActiveImage();
@@ -135,8 +143,16 @@ export const ScannerScreen: React.FC = () => {
           style={StyleSheet.absoluteFill}
           enableTorch={flashMode === 'on'}
           facing="back"
-        >
-          <ScanOverlay
+          onCameraReady={() => setCameraReady(true)}
+          onMountError={(event) => {
+            setCameraReady(false);
+            setFlashMode('off');
+            Alert.alert('Camera unavailable', event.message || 'The camera could not start on this device.');
+          }}
+        />
+      )}
+      {isFocused && (
+        <ScanOverlay
             onBack={() => {
               if (router.canGoBack()) {
                 router.back();
@@ -148,9 +164,11 @@ export const ScannerScreen: React.FC = () => {
             onGallery={handleGallery}
             onTips={() => setShowTips(true)}
             flashMode={flashMode}
-            onToggleFlash={() => setFlashMode((prev) => (prev === 'on' ? 'off' : 'on'))}
-          />
-        </CameraView>
+            torchReady={cameraReady}
+            onToggleFlash={() => {
+              if (cameraReady) setFlashMode((prev) => (prev === 'on' ? 'off' : 'on'));
+            }}
+        />
       )}
 
       {/* Light Theme Tips Modal */}

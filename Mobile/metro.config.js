@@ -9,6 +9,27 @@ const arModelsDir = path.resolve(workspaceRoot, "AR_MODE", "Assets", "Model");
 
 const config = getDefaultConfig(projectRoot);
 
+// Gradle replaces these directories during builds, including while Metro is running.
+const generatedNativeDirs = [
+  "android/app/build",
+  "android/app/.cxx",
+  "android/build",
+  "android/.gradle",
+  ".native-build",
+  "unity/builds",
+].map((dir) => {
+  const absolutePath = path.resolve(projectRoot, dir);
+  const pattern = absolutePath.split(path.sep)
+    .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+    .join("[\\\\/]");
+  // Expo combines these with its flagless defaults into one regular expression.
+  return new RegExp("^" + pattern + "(?:[\\\\/]|$)");
+});
+config.resolver.blockList = [
+  ...[config.resolver.blockList || []].flat(),
+  ...generatedNativeDirs,
+];
+
 if (process.platform === "win32") {
   // Metro traverses the graph concurrently, even when transform workers are limited.
   // Bound its cache I/O so a warm bundle cannot exhaust Windows file handles.
