@@ -34,7 +34,7 @@ import {
 import { UnityBridge } from '../unity/UnityBridge';
 import { scannerService } from '../services/scannerService';
 import { class10Labs, class10PracticalId } from '../data/class10Labs';
-import { getDiagramModelSource } from '../data/diagramModelRegistry';
+import { getDiagramModelSource, hasRenderableDiagramModel } from '../data/diagramModelRegistry';
 
 const CLASS9_EXPERIMENT_TARGETS = {
   'micrometer': 'exp3_micrometer',
@@ -42,9 +42,7 @@ const CLASS9_EXPERIMENT_TARGETS = {
   'inclined-plane': 'referencematerial_3',
   'free-fall': 'referencematerial_4',
   'limiting-friction': 'referencematerial_5',
-  'rolling-friction': 'referencematerial_6',
   'principle-of-moments': 'referencematerial_7',
-  'force-table': 'referencematerial_7',
   'simple-pendulum': 'referencematerial_8',
   'helical-spring': 'referencematerial_9',
   'archimedes-principle': 'referencematerial_10',
@@ -111,7 +109,7 @@ export const DiagramDetailScreen = ({ navigation = null, route = null } = {}) =>
     return {
       ...diagramData,
       id,
-      has3DModel: Boolean(modelSource),
+      has3DModel: hasRenderableDiagramModel(id),
       description: diagramData.principle || diagramData.description || '',
       experimentId: CLASS9_EXPERIMENT_TARGETS[id] || id,
       modelSource,
@@ -123,8 +121,9 @@ export const DiagramDetailScreen = ({ navigation = null, route = null } = {}) =>
       diagramId: diagram.id,
       classNumber: class10Lab ? 10 : 9,
       practicalId: class10Lab ? diagram.id : null,
-      modelKey: diagram.modelSource ? diagram.id : null,
-      reason: diagram.modelSource ? 'bundled model matched' : 'no exact bundled model',
+      modelKey: diagram.has3DModel ? diagram.id : null,
+      reason: diagram.modelSource ? 'bundled model matched'
+        : diagram.has3DModel ? 'procedural apparatus matched' : 'no verified model',
     });
   }, [diagram, class10Lab]);
 

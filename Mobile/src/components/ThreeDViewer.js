@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { Asset } from 'expo-asset';
 import React, { Suspense, useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import {
   View,
@@ -6,6 +7,7 @@ import {
   ActivityIndicator,
   StyleSheet,
   Image,
+  Platform,
   Pressable,
   Dimensions,
   ScrollView,
@@ -38,9 +40,11 @@ import { CircuitViewerSvg } from './illustrations/CircuitViewerSvg';
 import { MechanicalGearViewerSvg } from './illustrations/MechanicalGearViewerSvg';
 import { Class9ApparatusSvg } from './illustrations/Class9ApparatusSvg';
 import { class10ModelPreviews } from '../data/class10Images';
-import { Canvas, useFrame, OrbitControls, useGLTF, Center } from './threeRenderer';
+import { class9ProceduralModelIds, isProceduralDiagramModel } from '../data/diagramModelRegistry';
+import { Canvas, useFrame, useThree, OrbitControls, useGLTF } from './threeRenderer';
+import { changeOrbitCameraDistance, fitPerspectiveCameraToBounds } from './viewer/modelFraming';
 
-const isFiberSupported = Boolean(Canvas && OrbitControls && useGLTF);
+const isFiberSupported = Boolean(Canvas && OrbitControls && useGLTF && useThree);
 
 class ModelCanvasErrorBoundary extends React.Component {
   state = { failed: false };
@@ -107,25 +111,31 @@ function ModelMesh({
   autoRotate = false,
   autoRotateSpeed = 0.4,
   onLoaded,
+  controlsRef,
   animationState, // { playing: bool, clipIndex: number } ref
   controlledAnimation = false,
 } = {}) {
   const gltf = useGLTF ? useGLTF(uri) : null;
+  const { camera, size } = useThree();
+  const modelBounds = useMemo(() => gltf?.scene ? new THREE.Box3().setFromObject(gltf.scene) : null, [gltf]);
+  const modelCenter = useMemo(() => modelBounds?.getCenter(new THREE.Vector3()) || new THREE.Vector3(), [modelBounds]);
   const groupRef = useRef(null);
   const mixerRef = useRef(null);
   const actionsRef = useRef([]);
+  const appliedAnimationTimeRef = useRef(null);
   const onLoadedRef = useRef(onLoaded);
+  const loadedRef = useRef(false);
   useEffect(() => { onLoadedRef.current = onLoaded; }, [onLoaded]);
 
   useEffect(() => {
     if (!gltf) return;
-    onLoadedRef.current?.();
 
     // Set up AnimationMixer if model has animation clips
     if (gltf.animations && gltf.animations.length > 0 && gltf.scene) {
       try {
         const mixer = new THREE.AnimationMixer(gltf.scene);
         mixerRef.current = mixer;
+        appliedAnimationTimeRef.current = null;
         actionsRef.current = gltf.animations.map(clip => mixer.clipAction(clip));
         // Auto-play first clip
         if (actionsRef.current[0]) {
@@ -140,16 +150,25 @@ function ModelMesh({
         mixerRef.current = null;
       }
       actionsRef.current = [];
-      if (controlledAnimation) {
-        gltf.scene?.traverse((node) => {
-          node.geometry?.dispose?.();
-          if (Array.isArray(node.material)) node.material.forEach((mat) => mat.dispose?.());
-          else node.material?.dispose?.();
-        });
-        useGLTF?.clear?.(uri);
-      }
     };
-  }, [gltf, controlledAnimation, uri]);
+  }, [gltf]);
+
+  useEffect(() => {
+    if (!modelBounds || !camera || !size?.width || !size?.height) return;
+    const fitted = fitPerspectiveCameraToBounds(camera, controlsRef?.current, modelBounds, {
+      width: size.width,
+      height: size.height,
+      scale,
+      position,
+      rotation,
+    });
+    if (fitted !== null && !loadedRef.current) {
+      loadedRef.current = true;
+      onLoadedRef.current?.();
+    }
+  }, [modelBounds, camera, size?.width, size?.height, scale,
+    position?.[0], position?.[1], position?.[2],
+    rotation?.[0], rotation?.[1], rotation?.[2]]);
 
   useFrame((_, delta) => {
     if (autoRotate && groupRef.current) {
@@ -158,7 +177,11 @@ function ModelMesh({
     // Advance animation mixer
     if (mixerRef.current) {
       if (controlledAnimation) {
-        mixerRef.current.setTime((animationState?.current?.progress || 0) * (animationState?.current?.duration || 3));
+        const time = (animationState?.current?.progress || 0) * (animationState?.current?.duration || 3);
+        if (time !== appliedAnimationTimeRef.current) {
+          mixerRef.current.setTime(time);
+          appliedAnimationTimeRef.current = time;
+        }
       } else if (animationState?.current?.playing !== false) {
         mixerRef.current.update(delta);
       }
@@ -169,13 +192,9 @@ function ModelMesh({
 
   return (
     <group ref={groupRef} position={position} rotation={rotation}>
-      {Center ? (
-        <Center>
-          <primitive object={gltf.scene} scale={scale} dispose={null} />
-        </Center>
-      ) : (
+      <group position={[-modelCenter.x * scale, -modelCenter.y * scale, -modelCenter.z * scale]}>
         <primitive object={gltf.scene} scale={scale} dispose={null} />
-      )}
+      </group>
     </group>
   );
 }
@@ -231,10 +250,12 @@ export const ThreeDViewer = ({
   });
 
   // WebGL loading state with strict safety timeout
-  const [loadingWebGL, setLoadingWebGL] = useState(isFiberSupported);
-  const [webGLFailed, setWebGLFailed] = useState(!isFiberSupported);
+  const isProceduralModel = isProceduralDiagramModel(diagramId);
+  const [loadingWebGL, setLoadingWebGL] = useState(isFiberSupported && !isProceduralModel);
+  const [webGLFailed, setWebGLFailed] = useState(!isFiberSupported || isProceduralModel);
   const orbitRef = useRef(null);
   const webGLReadyRef = useRef(false);
+  const modelLoadedRef = useRef(false);
   const animationStateRef = useRef({ playing: true, clipIndex: 0 });
   const class10Model = /^10[1-9]$|^11[0-2]$/.test(String(diagramId));
   const windowSize = Dimensions.get('window');
@@ -375,15 +396,6 @@ export const ThreeDViewer = ({
   }, []);
 
   // ─── WebGL safety timeout ───
-  useEffect(() => {
-    const safetyTimer = setTimeout(() => {
-      if (class10Model && webGLReadyRef.current) return;
-      setLoadingWebGL(false);
-      setWebGLFailed(true);
-    }, class10Model ? 2500 : 400);
-    return () => clearTimeout(safetyTimer);
-  }, [class10Model]);
-
   // Rotation speed normalized to viewport width so it feels consistent across devices
   const rotationFactor = 360 / SCREEN_WIDTH;
 
@@ -503,6 +515,7 @@ export const ThreeDViewer = ({
   const prevYawRef = useRef(0);
   const prevPitchRef = useRef(0);
   useEffect(() => {
+    if (!webGLFailed) return;
     let alive = true;
     const sync = () => {
       if (!alive) return;
@@ -522,7 +535,7 @@ export const ThreeDViewer = ({
       alive = false;
       if (svgSyncRef.current) cancelAnimationFrame(svgSyncRef.current);
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [webGLFailed]); // eslint-disable-line react-hooks/exhaustive-deps
 
 
   // ─── Animation system ───────────────────────────────────────────────────
@@ -746,9 +759,7 @@ export const ThreeDViewer = ({
   // ─── Zoom buttons ───
   const handleZoomIn = () => {
     if (!enableZoom) return;
-    if (isFiberSupported && !webGLFailed && orbitRef.current?.dollyOut) {
-      orbitRef.current.dollyOut(1.25);
-      orbitRef.current.update();
+    if (isFiberSupported && !webGLFailed && changeOrbitCameraDistance(orbitRef.current, 1 / 1.25)) {
     } else {
       zoomScale.value = withSpring(Math.min(zoomScale.value + 0.25, maxZoom));
       savedScale.value = zoomScale.value;
@@ -757,9 +768,7 @@ export const ThreeDViewer = ({
 
   const handleZoomOut = () => {
     if (!enableZoom) return;
-    if (isFiberSupported && !webGLFailed && orbitRef.current?.dollyIn) {
-      orbitRef.current.dollyIn(1.25);
-      orbitRef.current.update();
+    if (isFiberSupported && !webGLFailed && changeOrbitCameraDistance(orbitRef.current, 1.25)) {
     } else {
       zoomScale.value = withSpring(Math.max(zoomScale.value - 0.25, minZoom));
       savedScale.value = zoomScale.value;
@@ -779,53 +788,54 @@ export const ThreeDViewer = ({
   };
 
   // Resolve Asset URI
-  const resolvedUri = useMemo(() => {
-    if (!modelPath) return null;
-    try {
-      if (typeof modelPath === 'string') return modelPath;
-      if (typeof modelPath === 'number') {
-        const resolved = Image.resolveAssetSource(modelPath);
-        return resolved?.uri || null;
+  const [resolvedUri, setResolvedUri] = useState(null);
+  useEffect(() => {
+    let active = true;
+    modelLoadedRef.current = false;
+    if (!modelPath) return () => { active = false; };
+    const resolveModel = async () => {
+      try {
+        if (typeof modelPath === 'number' && Platform.OS !== 'web') {
+          // Android packages GLBs as raw resources. GLTFLoader needs an actual
+          // readable file URI, which Expo Asset copies from the APK locally.
+          const asset = await Asset.fromModule(modelPath).downloadAsync();
+          if (!asset.localUri) throw new Error('Bundled 3D model has no local file URI');
+          if (active) setResolvedUri(asset.localUri);
+        } else if (typeof modelPath === 'number') {
+          if (active) setResolvedUri(Image.resolveAssetSource(modelPath)?.uri || null);
+        } else if (active) {
+          setResolvedUri(typeof modelPath === 'string' ? modelPath : modelPath?.uri || null);
+        }
+      } catch (error) {
+        console.warn('[ThreeDViewer] Bundled model could not be opened:', error?.message || error);
+        if (active) {
+          setLoadingWebGL(false);
+          setWebGLFailed(true);
+          onError?.(error);
+        }
       }
-      if (typeof modelPath === 'object' && modelPath.uri) return modelPath.uri;
-    } catch {
-      return null;
-    }
-    return null;
-  }, [modelPath]);
+    };
+    void resolveModel();
+    return () => { active = false; };
+  }, [modelPath, onError]);
 
-  const CLASS9_PRACTICAL_KEYS = [
-    'inclined-plane',
-    'free-fall',
-    'limiting-friction',
-    'rolling-friction',
-    'principle-of-moments',
-    'force-table',
-    'simple-pendulum',
-    'helical-spring',
-    'archimedes-principle',
-    'syringe-density',
-    'calorimeter',
-    'heating-curve',
-  ];
+  useEffect(() => {
+    if (!resolvedUri || webGLFailed) return;
+    const safetyTimer = setTimeout(() => {
+      if (modelLoadedRef.current) return;
+      setLoadingWebGL(false);
+      setWebGLFailed(true);
+    }, class10Model ? 12000 : 4000);
+    return () => clearTimeout(safetyTimer);
+  }, [class10Model, resolvedUri, webGLFailed]);
 
   // Model Verification: Check if a 3D model is supported for this diagram
   const key = (diagramId || '').toLowerCase();
-  const matchedClass9Key = CLASS9_PRACTICAL_KEYS.find((item) => key.includes(item));
-  const isModelMatched =
-    has3DModel &&
-    (class10Model || key.includes('motor') ||
-      key.includes('micrometer') ||
-      key.includes('screw') ||
-      key.includes('transformer') ||
-      key.includes('generator') ||
-      key.includes('vernier') ||
-      key.includes('circuit') ||
-      key.includes('gear') ||
-      Boolean(matchedClass9Key));
+  const matchedClass9Key = class9ProceduralModelIds.includes(key) && key !== 'vernier' ? key : null;
+  const isModelMatched = has3DModel && (Boolean(modelPath) || isProceduralModel);
 
   // 1. If NO MATCHING 3D MODEL is available for this recognized diagram
-  if (!isModelMatched || !modelPath) {
+  if (!isModelMatched) {
     return (
       <View style={[styles.container, styles.noModelContainer, style]}>
         <View style={styles.noModelCard}>
@@ -863,7 +873,14 @@ export const ThreeDViewer = ({
     if (class10Model) {
       return (
         <View style={{ alignItems: 'center', gap: 8 }}>
-          <Image source={class10ModelPreviews[Number(diagramId) - 100]} resizeMode="contain" style={{ width: 290, height: 200 }} />
+          <Image
+            source={class10ModelPreviews[Number(diagramId) - 100]}
+            resizeMode="contain"
+            style={{
+              width: Math.max(160, Math.min(viewportLayout.width - 48, 640)),
+              height: Math.max(140, Math.min(viewportLayout.height * 0.76, 360)),
+            }}
+          />
           <Text style={{ color: '#CBD5E1', textAlign: 'center' }}>3D rendering is unavailable on this device.</Text>
         </View>
       );
@@ -907,7 +924,8 @@ export const ThreeDViewer = ({
       // yaw/pitch always come from the gesture shared values (svgYaw/svgPitch).
       return (
         <VernierViewerSvg
-          width={290} height={230}
+          width={Math.max(160, Math.min(viewportLayout.width - 48, 850))}
+          height={Math.max(160, Math.min(viewportLayout.height * 0.82, 360))}
           yaw={svgYaw}
           pitch={svgPitch}
           slide={animationMode ? animPose.slide : 0}
@@ -936,8 +954,8 @@ export const ThreeDViewer = ({
       return (
         <Class9ApparatusSvg
           model={matchedClass9Key}
-          width={290}
-          height={230}
+          width={Math.max(160, Math.min(viewportLayout.width - 48, 520))}
+          height={Math.max(160, Math.min(viewportLayout.height * 0.82, 360))}
           yaw={svgYaw}
           pitch={svgPitch}
         />
@@ -962,7 +980,9 @@ export const ThreeDViewer = ({
         onLayout={(e) => {
           const { width, height } = e.nativeEvent.layout;
           if (width > 0 && height > 0) {
-            setViewportLayout({ width, height });
+            setViewportLayout((previous) => previous.width === width && previous.height === height
+              ? previous
+              : { width, height });
           }
         }}
       >
@@ -1021,6 +1041,7 @@ export const ThreeDViewer = ({
               {resolvedUri ? (
                 <ModelMesh
                   uri={resolvedUri}
+                  controlsRef={orbitRef}
                   scale={initialScale}
                   position={position}
                   rotation={rotation}
@@ -1030,6 +1051,7 @@ export const ThreeDViewer = ({
                   controlledAnimation={class10Model}
                   onLoaded={() => {
                     webGLReadyRef.current = true;
+                    modelLoadedRef.current = true;
                     setLoadingWebGL(false);
                     if (onLoad) onLoad();
                   }}

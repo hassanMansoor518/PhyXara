@@ -32,13 +32,15 @@ function InitialLayout() {
   const segments = useSegments();
   const router = useRouter();
   const navigationState = useRootNavigationState();
+  const segment: string = segments[0] ?? '';
+  const isEntry = segment === '' || segment === 'index' || segment === 'splash';
 
   useEffect(() => {
-    if (!navigationState?.key) return;
-    // The navigator has mounted its first screen. Hide on its next paint.
+    if (!navigationState?.key || isEntry) return;
+    // Keep the native launch artwork until the entry route has picked a destination.
     const frame = requestAnimationFrame(() => NativeSplashScreen.hide());
     return () => cancelAnimationFrame(frame);
-  }, [navigationState?.key]);
+  }, [isEntry, navigationState?.key]);
 
   useEffect(() => {
     if (!isLoaded) return;
@@ -65,7 +67,7 @@ function InitialLayout() {
     ];
 
     const isProtectedRoute = protectedRoutes.includes(currentSegment);
-    const isAuthRoute = ['', 'index', 'splash', 'login', 'register', 'forgot-password', 'onboarding'].includes(currentSegment);
+    const isAuthRoute = ['login', 'register', 'forgot-password', 'onboarding'].includes(currentSegment);
 
     if (!isSignedIn && isProtectedRoute) {
       router.replace('/login');
@@ -76,8 +78,8 @@ function InitialLayout() {
 
   return (
     <Stack screenOptions={{ headerShown: false, animation: 'fade_from_bottom' }}>
-      <Stack.Screen name="index" options={{ headerShown: false }} />
-      <Stack.Screen name="splash" options={{ headerShown: false }} />
+      <Stack.Screen name="index" options={{ headerShown: false, animation: 'none' }} />
+      <Stack.Screen name="splash" options={{ headerShown: false, animation: 'none' }} />
       <Stack.Screen name="onboarding" options={{ headerShown: false, animation: 'none' }} />
       <Stack.Screen name="login" options={{ headerShown: false, animation: 'none' }} />
       <Stack.Screen name="register" options={{ headerShown: false, animation: 'none' }} />

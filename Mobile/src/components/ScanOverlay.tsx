@@ -18,6 +18,8 @@ interface ScanOverlayProps {
   onGallery: () => void;
   onTips: () => void;
   flashMode: 'on' | 'off';
+  torchReady: boolean;
+  captureDisabled?: boolean;
   onToggleFlash: () => void;
   status?: ScannerStatus;
 }
@@ -28,6 +30,8 @@ export const ScanOverlay: React.FC<ScanOverlayProps> = ({
   onGallery,
   onTips,
   flashMode,
+  torchReady,
+  captureDisabled = false,
   onToggleFlash,
   status = 'READY',
 }) => {
@@ -73,6 +77,10 @@ export const ScanOverlay: React.FC<ScanOverlayProps> = ({
         <View className="flex-row items-center gap-2">
           <Pressable
             onPress={onToggleFlash}
+            disabled={!torchReady}
+            accessibilityRole="button"
+            accessibilityLabel={flashMode === 'on' ? 'Turn flashlight off' : 'Turn flashlight on'}
+            accessibilityState={{ disabled: !torchReady, selected: flashMode === 'on' }}
             className="w-11 h-11 rounded-full bg-white items-center justify-center shadow-md active:bg-gray-100 border border-[#E2E8F0]"
             hitSlop={8}
           >
@@ -138,6 +146,10 @@ export const ScanOverlay: React.FC<ScanOverlayProps> = ({
           {/* Shutter Capture Button */}
           <Pressable
             onPress={onCapture}
+            disabled={captureDisabled}
+            accessibilityRole="button"
+            accessibilityLabel="Scan diagram"
+            style={captureDisabled ? { opacity: 0.5 } : undefined}
             className="w-18 h-18 rounded-full bg-[#EFF6FF] items-center justify-center border-4 border-[#2563EB] active:scale-95 shadow-lg p-1"
           >
             <View className="w-14 h-14 rounded-full bg-[#2563EB] items-center justify-center shadow-md">
