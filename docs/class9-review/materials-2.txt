@@ -1,0 +1,9 @@
+Anvil	2 2 2 steel	Assets/Experiments/Models/Imported Finishes/2 2 2 steel.mat	Universal Render Pipeline/Lit	RGBA(0.880, 0.890, 0.910, 1.000)	M0.00 S0.86	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Frame	2 2 2 glTF-Default-Material	Assets/Experiments/Models/Imported Finishes/2 2 2 glTF-Default-Material.mat	Universal Render Pipeline/Lit	RGBA(0.800, 0.810, 0.830, 1.000)	M0.00 S0.62	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+FrameLabel	2 2 2 label	Assets/Experiments/Models/Imported Finishes/2 2 2 label.mat	Universal Render Pipeline/Lit	RGBA(0.860, 0.870, 0.890, 1.000)	M0.00 S0.55	Assets/model/micrometer_screw_gauge_v2.glb
+Hub	2 2 2 steel	Assets/Experiments/Models/Imported Finishes/2 2 2 steel.mat	Universal Render Pipeline/Lit	RGBA(0.880, 0.890, 0.910, 1.000)	M0.00 S0.86	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Sleeve	2 2 2 sleeve	Assets/Experiments/Models/Imported Finishes/2 2 2 sleeve.mat	Universal Render Pipeline/Lit	RGBA(0.860, 0.870, 0.890, 1.000)	M0.00 S0.55	Assets/model/micrometer_screw_gauge_v2.glb
+Ratchet	2 2 2 ratchet	Assets/Experiments/Models/Imported Finishes/2 2 2 ratchet.mat	Universal Render Pipeline/Lit	RGBA(0.720, 0.740, 0.770, 1.000)	M0.00 S0.60	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Spindle	2 2 2 steel	Assets/Experiments/Models/Imported Finishes/2 2 2 steel.mat	Universal Render Pipeline/Lit	RGBA(0.880, 0.890, 0.910, 1.000)	M0.00 S0.86	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+ThimbleBarrel	2 2 2 barrel	Assets/Experiments/Models/Imported Finishes/2 2 2 barrel.mat	Universal Render Pipeline/Lit	RGBA(0.620, 0.640, 0.680, 1.000)	M0.00 S0.62	Assets/model/micrometer_screw_gauge_v2.glb
+ThimbleScale	2 2 2 scale	Assets/Experiments/Models/Imported Finishes/2 2 2 scale.mat	Universal Render Pipeline/Lit	RGBA(0.860, 0.870, 0.890, 1.000)	M0.00 S0.55	Assets/model/micrometer_screw_gauge_v2.glb
