@@ -1,0 +1,1 @@
+Syringe water	enabled=True	active=True	shown=True	bounds=(-0.1122, 0.0722, 0.5100)/(0.0434, 0.0434, 0.0158)	lossy=(0.0158, 0.0228, 0.0158)	verts=88	tris=80

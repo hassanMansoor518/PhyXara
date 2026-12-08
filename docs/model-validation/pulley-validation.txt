@@ -1,0 +1,1 @@
+PASS: two saved pulley boards have wooden bases and bars, two pulleys, diagram labels and height anchors, tap colliders, valid clip bindings, attached B threads, and a verified 12-second release timeline.

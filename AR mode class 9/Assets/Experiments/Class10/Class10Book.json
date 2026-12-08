@@ -25,7 +25,7 @@
             "Title": "Refractive index of water with a concave mirror",
             "PdfPage": 11,
             "PrintedPage": 4,
-            "WidthMeters": 0.18000000715255737,
+            "WidthMeters": 0.18000000715255738,
             "Steps": [
                 "Place the concave mirror horizontally",
                 "Adjust the needle until its image has no parallax",
@@ -53,7 +53,7 @@
             "Title": "Deviation of light through a prism",
             "PdfPage": 15,
             "PrintedPage": 8,
-            "WidthMeters": 0.18000000715255737,
+            "WidthMeters": 0.18000000715255738,
             "Steps": [
                 "Trace the triangular prism and an incident ray",
                 "Align pins with the emergent ray",
@@ -67,7 +67,7 @@
             "Title": "Focal length of a convex lens by parallax",
             "PdfPage": 17,
             "PrintedPage": 10,
-            "WidthMeters": 0.18000000715255737,
+            "WidthMeters": 0.18000000715255738,
             "Steps": [
                 "Place the lens and object pin on a scale",
                 "Move the search pin to the image position",
@@ -81,7 +81,7 @@
             "Title": "Astronomical telescope",
             "PdfPage": 19,
             "PrintedPage": 12,
-            "WidthMeters": 0.18000000715255737,
+            "WidthMeters": 0.18000000715255738,
             "Steps": [
                 "Choose a long-focus objective and short-focus eyepiece",
                 "Align both lenses on a common axis",
@@ -95,7 +95,7 @@
             "Title": "Compound microscope",
             "PdfPage": 21,
             "PrintedPage": 14,
-            "WidthMeters": 0.18000000715255737,
+            "WidthMeters": 0.18000000715255738,
             "Steps": [
                 "Place a small object on the microscope stage",
                 "Focus the short-focus objective near the object",
@@ -109,7 +109,7 @@
             "Title": "Verify Ohm's law",
             "PdfPage": 23,
             "PrintedPage": 16,
-            "WidthMeters": 0.18000000715255737,
+            "WidthMeters": 0.18000000715255738,
             "Steps": [
                 "Connect the ammeter in series with the resistance",
                 "Connect the voltmeter across the resistance",
@@ -123,7 +123,7 @@
             "Title": "Resistors in series",
             "PdfPage": 26,
             "PrintedPage": 19,
-            "WidthMeters": 0.18000000715255737,
+            "WidthMeters": 0.18000000715255738,
             "Steps": [
                 "Connect the two resistors in one series path",
                 "Place the ammeter in series and voltmeter across both",
@@ -137,7 +137,7 @@
             "Title": "Resistors in parallel",
             "PdfPage": 28,
             "PrintedPage": 21,
-            "WidthMeters": 0.15000000596046448,
+            "WidthMeters": 0.15000000596046449,
             "Steps": [
                 "Connect the resistors across the same two nodes",
                 "Apply the same voltage to all branches",
@@ -151,7 +151,7 @@
             "Title": "Galvanometer resistance by half deflection",
             "PdfPage": 30,
             "PrintedPage": 23,
-            "WidthMeters": 0.18000000715255737,
+            "WidthMeters": 0.18000000715255738,
             "Steps": [
                 "Connect a high series resistance and galvanometer",
                 "Close the main key and note the deflection",
@@ -165,7 +165,7 @@
             "Title": "Magnetic field of a bar magnet",
             "PdfPage": 33,
             "PrintedPage": 26,
-            "WidthMeters": 0.18000000715255737,
+            "WidthMeters": 0.18000000715255738,
             "Steps": [
                 "Place a bar magnet on a sheet of paper",
                 "Place the plotting compass near its north pole",

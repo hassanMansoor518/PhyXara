@@ -75,6 +75,8 @@ public static class MobileARSetup
                 throw new InvalidOperationException("The experiment registry is missing.");
 
             session.SetRunning(false);
+            SceneManager.SetActiveScene(scene); // lighting settings belong to the active scene
+            ApparatusMaterials.ClassroomLighting();
             if (!EditorSceneManager.SaveScene(scene))
                 throw new IOException("Could not save " + ScenePath);
             Debug.Log("Prepared the mobile Unity bridge and " + targets.Length + " Vuforia targets in " + ScenePath);

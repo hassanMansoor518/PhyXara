@@ -15,7 +15,6 @@ public static class Class10Setup
 {
     const string Folder = "Assets/Experiments/Class10";
     const string SourceScene = "Assets/Scenes/SampleScene.unity";
-    static readonly Dictionary<Color32, Material> materials = new Dictionary<Color32, Material>();
 
     [Serializable]
     sealed class BookManifest
@@ -46,7 +45,8 @@ public static class Class10Setup
             normal.textureType = TextureImporterType.NormalMap;
             normal.SaveAndReimport();
         }
-        materials.Clear();
+        materialFactory = null;
+        ApparatusMeshes.ClearCache();
         var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
         if (!font) throw new InvalidOperationException("The existing label font is missing.");
 
@@ -109,6 +109,7 @@ public static class Class10Setup
                     var model = new GameObject(book.Title);
                     model.transform.SetParent(target.transform, false);
                     model.transform.localScale = Vector3.one * .001f;
+                    ApparatusMeshes.ClearCache();
                     var apparatus = new Class10ExperimentModel(model.transform, MaterialFor);
                     var pose = apparatus.Build(book.Number);
                     pose(0);
@@ -161,6 +162,7 @@ public static class Class10Setup
                     foreach (var target in allTargets) target.gameObject.SetActive(false);
                 }
                 AssetDatabase.SaveAssets();
+                ApparatusMaterials.ClassroomLighting();
                 if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save " + path);
             }
             File.WriteAllText(Folder + "/Class10Book.json", JsonUtility.ToJson(new BookManifest(), true));
@@ -170,78 +172,19 @@ public static class Class10Setup
         Debug.Log("CLASS10_BUILD_OK: twelve book experiments added alongside all thirteen Class 9 experiments in both scenes.");
     }
 
-    static Material MaterialFor(Color32 color)
-    {
-        if (materials.TryGetValue(color, out var cached)) return cached;
-        string path = Folder + "/" + ColorUtility.ToHtmlStringRGBA(color) + ".mat";
-        var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-        if (!material)
-        {
-            material = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = color };
-            if (color.a < 255)
-            {
-                material.SetFloat("_Surface", 1);
-                material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-                material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-                material.SetFloat("_ZWrite", 0);
-                material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-                material.SetOverrideTag("RenderType", "Transparent");
-                material.renderQueue = (int)RenderQueue.Transparent;
-            }
-            AssetDatabase.CreateAsset(material, path);
-        }
-        bool metal = color.Equals(Class10ExperimentModel.Steel) || color.Equals(Class10ExperimentModel.Brass);
-        bool wood = color.Equals(Class10ExperimentModel.Wood);
-        bool cast = color.Equals(Class10ExperimentModel.Dark) || color.Equals(Class10ExperimentModel.Enamel);
-        bool paper = color.Equals(Class10ExperimentModel.White);
-        material.SetFloat("_Metallic", metal ? .62f : 0);
-        material.SetFloat("_Smoothness", color.a < 255 ? .82f : metal ? .61f : wood || paper ? .24f : .38f);
-        if (wood)
-        {
-            material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Experiments/Models/WoodGrain.png"));
-            material.color = Color.white;
-        }
-        else if (metal || cast || paper)
-        {
-            string finish = metal ? "Brushed alloy" : cast ? "Cast instrument finish" : "Paper fibre";
-            material.SetTexture("_BaseMap", SurfaceMap(finish));
-        }
-        if (cast)
-        {
-            material.SetTexture("_BumpMap", SurfaceMap("Cast instrument normal"));
-            material.SetFloat("_BumpScale", .35f);
-            material.EnableKeyword("_NORMALMAP");
-        }
-        EditorUtility.SetDirty(material);
-        materials.Add(color, material);
-        return material;
-    }
+    static Func<Color32, Material> materialFactory;
 
-    static Texture2D SurfaceMap(string finish)
-    {
-        var texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Folder}/Surface Textures/{finish}.png");
-        if (!texture) throw new InvalidOperationException("Missing Class 10 surface texture: " + finish);
-        return texture;
-    }
+    static Material MaterialFor(Color32 color) =>
+        (materialFactory ??= ApparatusMaterials.Factory(Folder))(color);
 
     static void SaveMeshes(Transform model, int number)
     {
-        int index = 0;
-        foreach (var filter in model.GetComponentsInChildren<MeshFilter>())
-        {
-            if (filter.GetComponent<TMP_Text>()) continue;
-            var mesh = filter.sharedMesh;
-            if (!mesh || !string.IsNullOrEmpty(AssetDatabase.GetAssetPath(mesh))) continue;
-            string path = Folder + "/Class 10 " + number.ToString("00") + " Mesh " + index++ + ".asset";
-            var saved = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-            if (saved)
-            {
-                EditorUtility.CopySerialized(mesh, saved);
-                filter.sharedMesh = saved;
-                UnityEngine.Object.DestroyImmediate(mesh);
-            }
-            else AssetDatabase.CreateAsset(mesh, path);
-        }
+        // Older builds saved one file per mesh; the rounded geometry now lives in one container per experiment.
+        foreach (var old in AssetDatabase.FindAssets("t:Mesh", new[] { Folder })
+            .Select(AssetDatabase.GUIDToAssetPath)
+            .Where(p => Path.GetFileName(p).StartsWith("Class 10 " + number.ToString("00") + " Mesh ")).ToArray())
+            AssetDatabase.DeleteAsset(old);
+        ApparatusMaterials.SaveMeshes(model, Folder + "/Class 10 " + number.ToString("00") + " Meshes.asset");
     }
 
     static Bounds ModelBounds(Transform model, AnimationClip clip)
@@ -281,7 +224,9 @@ public static class Class10Setup
         tap.labelledParts = apparatus.LabelledParts.ToArray();
         tap.leaderLines = new LineRenderer[tap.labelledParts.Length];
         tap.labels = new TextMeshPro[tap.labelledParts.Length + 2];
-        tap.labels[0] = Label("Class 10 - " + title, new Vector3(bounds.center.x, bounds.max.y + height * 2, bounds.min.z), size * 1.7f, height * 1.25f);
+        // Above the back edge: from the front and side views the billboarded title then projects above the apparatus
+        // instead of across the meters and parts at the front of the board.
+        tap.labels[0] = Label("Class 10 - " + title, new Vector3(bounds.center.x, bounds.max.y + height * 2, bounds.max.z), size * 1.4f, height);
         tap.labels[1] = Label("Tap the model to start", new Vector3(bounds.center.x, bounds.min.y - height * 2.5f, bounds.min.z), size * 1.9f, height);
         tap.procedureLabel = tap.labels[1];
         for (int i = 0; i < tap.labelledParts.Length; i++)

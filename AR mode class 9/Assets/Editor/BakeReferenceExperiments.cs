@@ -19,6 +19,16 @@ public static class BakeReferenceExperiments
         RebuildModels(false);
     }
 
+    /// Rebuilds every procedural Class 9 and Class 10 apparatus with the detailed geometry and realistic finishes.
+    [MenuItem("PhyXara/Rebuild All Realistic Models")]
+    public static void RebuildAllRealistic()
+    {
+        RebuildModels(false, true);
+        ExperimentProcedureSetup.Install();
+        Class10Setup.Build();
+        Debug.Log("REALISTIC_MODELS_OK: Rebuilt all procedural Class 9 and Class 10 apparatus.");
+    }
+
     [MenuItem("PhyXara/Rebuild Realistic Syringe")]
     public static void RebuildSyringe() => RebuildModels(true);
 
@@ -48,7 +58,8 @@ public static class BakeReferenceExperiments
         var shader = Shader.Find("Universal Render Pipeline/Unlit");
         var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
         if (!shader || !font) throw new InvalidOperationException("Missing model shader or font.");
-        var palette = new Dictionary<Color32, Material>();
+        // Lit, physically based finishes replace the old flat unlit colours.
+        var realisticMaterial = ApparatusMaterials.Factory(Folder, "PBR ");
         const string backup = "Library/ReferenceModelBackups";
         Directory.CreateDirectory(backup);
         foreach (var path in new[] { ScenePath, MobileARSetup.ScenePath })
@@ -73,21 +84,10 @@ public static class BakeReferenceExperiments
                 model.transform.localPosition = old.transform.localPosition;
                 model.transform.localRotation = old.transform.localRotation;
                 model.transform.localScale = old.transform.localScale;
+                ApparatusMeshes.ClearCache();
                 var pose = new ReferenceExperimentModel(model.transform, ColorMaterial).Build(number);
-                foreach (var filter in model.GetComponentsInChildren<MeshFilter>())
-                {
-                    var mesh = filter.sharedMesh;
-                    if (!mesh || !mesh.name.StartsWith("Syringe ") || AssetDatabase.Contains(mesh)) continue;
-                    string meshPath = $"{Folder}/{mesh.name}.asset";
-                    var saved = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
-                    if (saved)
-                    {
-                        EditorUtility.CopySerialized(mesh, saved);
-                        filter.sharedMesh = saved;
-                        UnityEngine.Object.DestroyImmediate(mesh);
-                    }
-                    else AssetDatabase.CreateAsset(mesh, meshPath);
-                }
+                // All rounded and turned geometry for this experiment is stored in one mesh container.
+                ApparatusMaterials.SaveMeshes(model.transform, $"{Folder}/Reference {number:00} Meshes.asset");
                 Validate(model.transform, pose);
                 MakeNamesUnique(model.transform);
                 AddLabel(model.transform, target.name.Replace(" Image Target", ""), font);
@@ -124,36 +124,7 @@ public static class BakeReferenceExperiments
             string destination = Path.Combine(backup, Path.GetFileName(path));
             if (!File.Exists(destination)) File.Copy(path, destination);
         }
-        Material ColorMaterial(Color32 color)
-        {
-            if (palette.TryGetValue(color, out var cached)) return cached;
-            bool realistic = color.a < 255 || color.Equals(new Color32(244, 246, 242, 255)) || color.Equals(new Color32(33, 35, 39, 255));
-            bool water = color.Equals(new Color32(42, 149, 205, 80));
-            string name = realistic ? "Syringe " + ColorUtility.ToHtmlStringRGBA(color) : ColorUtility.ToHtmlStringRGB(color);
-            var material = AssetDatabase.LoadAssetAtPath<Material>($"{Folder}/{name}.mat");
-            if (!material)
-            {
-                material = new Material(realistic || onlyReference == 4 ? Shader.Find("Universal Render Pipeline/Lit") : shader) { name = name, color = color };
-                if (realistic)
-                {
-                    material.SetFloat("_Smoothness", water ? .25f : color.a < 255 ? .92f : .48f);
-                    if (color.a < 255)
-                    {
-                        material.SetFloat("_Surface", 1);
-                        material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
-                        material.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-                        material.SetFloat("_ZWrite", 0);
-                        material.SetFloat("_Cull", (float)(water ? UnityEngine.Rendering.CullMode.Back : UnityEngine.Rendering.CullMode.Off));
-                        material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-                        material.SetOverrideTag("RenderType", "Transparent");
-                        material.renderQueue = 3000;
-                    }
-                }
-                AssetDatabase.CreateAsset(material, $"{Folder}/{name}.mat");
-            }
-            palette.Add(color, material);
-            return material;
-        }
+        Material ColorMaterial(Color32 color) => realisticMaterial(color);
     }
 
     static void Validate(Transform model, Action<float> pose)

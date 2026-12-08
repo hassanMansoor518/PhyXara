@@ -30,7 +30,7 @@ public static class ExperimentProcedureSetup
     };
     static readonly string[][] PartNames =
     {
-        new[] { "FixedUpperJaw", "LockScrew", "InchScale", "MmScale", "DepthRod", "FixedLowerJaw" },
+        new[] { "FixedUpperJaw", "LockScrew", "InchScale", "MmScale", "DepthBlade", "FixedLowerJaw" },
         new[] { "Frame", "Anvil", "Sleeve", "Spindle", "Rotor", "ThimbleScale", "Ratchet" },
         new[] { "Iron_Ball", "Ramp", "Measurement_Scale_0-300mm", "Initial_Position_Marker", "End_Stop", "Higher_Support", "Lower_Support" },
         new[] { "Vertical board", "Pulley P1", "Pulley P2", "Thread", "Falling bob", "Bar end B", "Tension thread", "@fallN", "@fallM", "@fallh", "Pulley support" },
@@ -41,8 +41,8 @@ public static class ExperimentProcedureSetup
         new[] { "Spring coil", "Hanging masses", "Ruler", "Pointer", "Clamp", "Stand rod" },
         new[] { "Weight in air", "Weight in air/Suspended mass", "Apparent weight", "Apparent weight/Suspended mass", "Displaced water" },
         new[] { "Syringe nozzle", "Syringe barrel", "Syringe rubber piston", "Plunger rib", "Finger flange", "Thumb pad", "Graduation" },
-        new[] { "Thermometer backing", "Hypsometer stopper", "Heated solid", "Vessel base", "Wooden screen", "Thermometer backing 2", "Stirrer", "Lid rear", "Vessel base 3" },
-        new[] { "Solid ice", "Melting ice", "Vessel wall 33", "Thermometer backing 5", "Burner flame", "Steam", "Vessel base 3" }
+        new[] { "Thermometer B", "Thermometer A", "Heated solid", "Stirrer", "Hypsometer", "Lid", "Wooden screen", "Calorimeter", "Boiler", "Outer jacket", "Burner", "Insulating supports" },
+        new[] { "Solid ice", "Melting ice", "Beaker water 3", "Thermometer 5", "Burner flame", "Steam", "Vessel base 3" }
     };
     static readonly string[][] PartLabels =
     {
@@ -57,7 +57,7 @@ public static class ExperimentProcedureSetup
         new[] { "Spring", "Weights", "Vertical scale", "Pointer", "Clamp", "Stand" },
         new[] { "Weight = 50 N", "Mass = 5 kg", "Apparent weight = 30 N", "Scale reading: 3 kg equivalent", "Displaced water: 2 kg" },
         new[] { "Nozzle", "5 mL barrel", "Rubber piston", "Plunger rod", "Finger flange", "Thumb pad", "Volume scale" },
-        new[] { "Thermometer B", "Hypsometer", "Solid", "Boiler", "Wooden screen", "Thermometer A", "Stirrer", "Lid", "Calorimeter" },
+        new[] { "Thermometer B", "Thermometer A", "Solid pieces in copper tube", "Stirrer", "Hypsometer (steam jacket)", "Lid", "Wooden screen", "Calorimeter (copper)", "Boiler", "Outer jacket", "Bunsen burner", "Insulating supports" },
         new[] { "Ice", "Melting ice", "Water", "Thermometer", "Heat source", "Steam", "Beaker" }
     };
 
@@ -141,6 +141,7 @@ public static class ExperimentProcedureSetup
                 AddLabels(model, target.name.Replace(" Image Target", ""), tap);
                 EditorUtility.SetDirty(tap);
             }
+            ApparatusMaterials.StudioReflections();
             if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Failed to save " + path);
         }
         if (!string.IsNullOrEmpty(original)) EditorSceneManager.OpenScene(original);

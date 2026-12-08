@@ -1,0 +1,16 @@
+Boss head	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Boss screw	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Boss screw knob	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Bob	PBR EEB045FF	Assets/Experiments/Models/PBR EEB045FF.mat	Universal Render Pipeline/Lit	RGBA(0.910, 0.722, 0.361, 1.000)	M0.00 S0.80	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Bob hook	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Pendulum thread	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Thread clamp	PBR EEB045FF	Assets/Experiments/Models/PBR EEB045FF.mat	Universal Render Pipeline/Lit	RGBA(0.910, 0.722, 0.361, 1.000)	M0.00 S0.80	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Rod end cap	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Rod socket	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Stand base	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Stand foot	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Stand foot 2	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Stand foot 3	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Stand foot 4	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Stand rod	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Support arm	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png

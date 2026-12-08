@@ -56,19 +56,20 @@ public sealed partial class Class10ExperimentModel
         OpticsRing(root, "Mirror retaining bezel", new Vector3(0, 12.6f, 0), 25.5f, 1.2f, Brass).localRotation = Quaternion.Euler(0, 0, 90);
         var ruler = Mark(Group(root, "Measurement Scale", new Vector3(40, 0, 0)), "Measuring rod (mm)");
         Box(ruler, "Measuring rod face", new Vector3(0, 60, 0), new Vector3(12, 108, 3), White);
-        for (int mm = 0; mm <= 100; mm += 5)
-        {
-            bool major = mm % 20 == 0;
-            Box(ruler, "Rod graduation", new Vector3(major ? -3.5f : -4.35f, 9 + mm, -1.6f), new Vector3(major ? 3.8f : 2.1f, .3f, .2f), Dark);
-            if (major) EText(ruler, mm.ToString(), new Vector3(1.65f, 9 + mm, -1.75f), 16);
-        }
+        // Every millimetre is engraved; ticks grow at 5 mm and 10 mm and every centimetre is numbered.
+        Part(ruler, "Rod graduations", new Vector3(-5.6f, 9, -1.6f),
+                ApparatusMeshes.Graduations(100, 1, new Vector3(1.5f, 2.5f, 3.8f), .16f, .2f), Dark)
+            .localRotation = Quaternion.LookRotation(Vector3.right, Vector3.forward);
+        Box(ruler, "Rod datum line", new Vector3(-5.6f, 59, -1.6f), new Vector3(.2f, 100, .2f), Dark);
+        for (int mm = 0; mm <= 100; mm += 10)
+            EText(ruler, mm.ToString(), new Vector3(1.65f, 9 + mm, -1.75f), mm % 20 == 0 ? 15 : 12);
         EText(ruler, "mm", new Vector3(1.65f, 112, -1.75f), 12);
         var needle = Mark(Group(root, "Adjustable parallax needle", new Vector3(-36, 87, 0)), "Parallax needle");
         Box(needle, "Sliding clamp", new Vector3(0, 0, 8), new Vector3(10, 6, 14), Red);
         Cylinder(needle, "Clamp thumb screw", new Vector3(-5, 0, 8), 6, 4, Brass).localRotation = Quaternion.Euler(0, 0, 90);
         Rod(needle, "Horizontal needle", Vector3.zero, new Vector3(36, 0, 0), 1, Steel);
         var dry = Mark(OpticsDashes(root, "Dry centre reference", new Vector3(-7, 87, -2), new Vector3(10, 87, -2), Dark), "Dry centre C: OC");
-        var water = Mark(Cylinder(root, "Thin water film", new Vector3(0, 12, 0), 44, 1.5f, Glass), "Water film");
+        var water = Mark(Cylinder(root, "Thin water film", new Vector3(0, 12, 0), 44, 1.5f, Water, true), "Water film");
         var apparent = Mark(Sphere(root, "Apparent centre A", new Vector3(0, 67.5f, 0), Vector3.one * 2.5f, Green), "Apparent centre A: OA");
         var measurement = Mark(Rod(root, "Apparent radius measurement", new Vector3(17, 9, -5), new Vector3(17, 67.5f, -5), .7f, Blue), "Water index = OC / OA");
         Rod(root, "Dry radius measurement", new Vector3(10, 9, -5), new Vector3(10, 87, -5), .6f, Dark);
@@ -386,19 +387,42 @@ public sealed partial class Class10ExperimentModel
     {
         var scale = Group(parent, "Protractor Scale", center);
         float sign = Mathf.Sign(sweep);
-        for (int degrees = 0; degrees <= Mathf.Abs(sweep); degrees += 5)
+        // One-degree graduations (longer at 5° and 15°) in a single mesh, turned so 0° lies along zeroDirection.
+        Part(scale, "Angle graduations", Vector3.zero,
+                ApparatusMeshes.ArcGraduations(radius, sweep, 1, new Vector3(1, 1.6f, 2.4f), .11f, .2f), Dark)
+            .localRotation = Quaternion.LookRotation(zeroDirection, Vector3.up) * Quaternion.Euler(0, -90, 0);
+        Part(scale, "Angle arc", Vector3.zero, ArcLine(radius, sweep), Dark)
+            .localRotation = Quaternion.LookRotation(zeroDirection, Vector3.up) * Quaternion.Euler(0, -90, 0);
+        for (int degrees = 0; degrees <= Mathf.Abs(sweep); degrees += 15)
         {
             var radial = Quaternion.AngleAxis(degrees * sign, Vector3.up) * zeroDirection;
-            bool major = degrees % 15 == 0;
-            Rod(scale, "Angle tick", radial * (radius - (major ? 2.2f : 1.1f)), radial * radius, .26f, Dark);
-            if (major) PlateText(scale, degrees + "°", radial * (radius + 3.5f) + Vector3.up * .12f, 13);
+            PlateText(scale, degrees + "°", radial * (radius + 3.5f) + Vector3.up * .12f, 13);
+        }
+
+        // Thin outer reference arc that the graduations hang from, with 0° along +X like ArcGraduations.
+        static Mesh ArcLine(float radius, int sweep)
+        {
+            var points = new List<Vector3>();
+            int steps = Mathf.Max(2, Mathf.Abs(sweep) / 2);
+            for (int i = 0; i <= steps; i++)
+                points.Add(Quaternion.AngleAxis(sweep * i / (float)steps, Vector3.up) * Vector3.right * radius);
+            return ApparatusMeshes.Tube("Angle arc", points, .09f, 6);
         }
     }
 
     Transform OpticsLens(string name, Vector3 position, float diameter)
     {
         var lens = Group(root, name, position);
-        Sphere(lens, "Convex glass", Vector3.zero, new Vector3(3.5f, diameter, diameter), Glass);
+        // Biconvex glass: spherical faces meeting at a thin ground edge.
+        float r = diameter / 2, centre = 2.4f, edge = .45f;
+        var profile = new Vector2[14];
+        for (int i = 0; i <= 6; i++)
+        {
+            float x = r * i / 6, sag = edge + (centre - edge) * (1 - x * x / (r * r));
+            profile[i] = new Vector2(x, -sag);
+            profile[13 - i] = new Vector2(x, sag);
+        }
+        Lathe(lens, "Convex glass", Vector3.zero, profile, Glass).localRotation = Quaternion.Euler(0, 0, 90);
         OpticsRing(lens, "Lens mount", Vector3.zero, diameter / 2 + 1, 2.2f, Dark);
         foreach (int side in new[] { -1, 1 })
             OpticsRing(lens, "Brass retaining ring", Vector3.right * (side * 1.9f), diameter / 2 + .4f, .55f, Brass);

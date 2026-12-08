@@ -1,0 +1,64 @@
+Bar rest position	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Bar rest position 2	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Bar rest position 3	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Bar rest position 4	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Bar rest position 5	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Bar rest position 6	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Bar rest position 7	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Bar rest position 8	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Bar rest position 9	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Bar rest position 10	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Bar rest position 11	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Bar rest position 12	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Bar rest position 13	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Bar rest position 14	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Bar rest position 15	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Bar rest position 16	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Bar rest position 17	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Bar rest position 18	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Bar rest position 19	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Bar rest position 20	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Bar rest position 21	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Bar rest position 22	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Bar rest position 23	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Bar rest position 24	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Bob thread	PBR 201C17FF	Assets/Experiments/Models/PBR 201C17FF.mat	Universal Render Pipeline/Lit	RGBA(0.125, 0.110, 0.090, 1.000)	M0.00 S0.14	-
+Fall height	PBR 201C17FF	Assets/Experiments/Models/PBR 201C17FF.mat	Universal Render Pipeline/Lit	RGBA(0.125, 0.110, 0.090, 1.000)	M0.00 S0.14	-
+Falling bob	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Foot	PBR 895A35FF	Assets/Experiments/Models/PBR 895A35FF.mat	Universal Render Pipeline/Lit	RGBA(0.740, 0.680, 0.620, 1.000)	M0.00 S0.42	Assets/Experiments/Models/WoodGrain.png
+Height mark	PBR 201C17FF	Assets/Experiments/Models/PBR 201C17FF.mat	Universal Render Pipeline/Lit	RGBA(0.125, 0.110, 0.090, 1.000)	M0.00 S0.14	-
+Height mark 2	PBR 201C17FF	Assets/Experiments/Models/PBR 201C17FF.mat	Universal Render Pipeline/Lit	RGBA(0.125, 0.110, 0.090, 1.000)	M0.00 S0.14	-
+Lower support	PBR 895A35FF	Assets/Experiments/Models/PBR 895A35FF.mat	Universal Render Pipeline/Lit	RGBA(0.740, 0.680, 0.620, 1.000)	M0.00 S0.42	Assets/Experiments/Models/WoodGrain.png
+P1 groove thread	PBR 201C17FF	Assets/Experiments/Models/PBR 201C17FF.mat	Universal Render Pipeline/Lit	RGBA(0.125, 0.110, 0.090, 1.000)	M0.00 S0.14	-
+P1 groove thread 2	PBR 201C17FF	Assets/Experiments/Models/PBR 201C17FF.mat	Universal Render Pipeline/Lit	RGBA(0.125, 0.110, 0.090, 1.000)	M0.00 S0.14	-
+P1 groove thread 3	PBR 201C17FF	Assets/Experiments/Models/PBR 201C17FF.mat	Universal Render Pipeline/Lit	RGBA(0.125, 0.110, 0.090, 1.000)	M0.00 S0.14	-
+P1 groove thread 4	PBR 201C17FF	Assets/Experiments/Models/PBR 201C17FF.mat	Universal Render Pipeline/Lit	RGBA(0.125, 0.110, 0.090, 1.000)	M0.00 S0.14	-
+P1 groove thread 5	PBR 201C17FF	Assets/Experiments/Models/PBR 201C17FF.mat	Universal Render Pipeline/Lit	RGBA(0.125, 0.110, 0.090, 1.000)	M0.00 S0.14	-
+P1 groove thread 6	PBR 201C17FF	Assets/Experiments/Models/PBR 201C17FF.mat	Universal Render Pipeline/Lit	RGBA(0.125, 0.110, 0.090, 1.000)	M0.00 S0.14	-
+P1 groove thread 7	PBR 201C17FF	Assets/Experiments/Models/PBR 201C17FF.mat	Universal Render Pipeline/Lit	RGBA(0.125, 0.110, 0.090, 1.000)	M0.00 S0.14	-
+P1 groove thread 8	PBR 201C17FF	Assets/Experiments/Models/PBR 201C17FF.mat	Universal Render Pipeline/Lit	RGBA(0.125, 0.110, 0.090, 1.000)	M0.00 S0.14	-
+P2 groove thread	PBR 201C17FF	Assets/Experiments/Models/PBR 201C17FF.mat	Universal Render Pipeline/Lit	RGBA(0.125, 0.110, 0.090, 1.000)	M0.00 S0.14	-
+P2 groove thread 2	PBR 201C17FF	Assets/Experiments/Models/PBR 201C17FF.mat	Universal Render Pipeline/Lit	RGBA(0.125, 0.110, 0.090, 1.000)	M0.00 S0.14	-
+P2 groove thread 3	PBR 201C17FF	Assets/Experiments/Models/PBR 201C17FF.mat	Universal Render Pipeline/Lit	RGBA(0.125, 0.110, 0.090, 1.000)	M0.00 S0.14	-
+P2 groove thread 4	PBR 201C17FF	Assets/Experiments/Models/PBR 201C17FF.mat	Universal Render Pipeline/Lit	RGBA(0.125, 0.110, 0.090, 1.000)	M0.00 S0.14	-
+P2 groove thread 5	PBR 201C17FF	Assets/Experiments/Models/PBR 201C17FF.mat	Universal Render Pipeline/Lit	RGBA(0.125, 0.110, 0.090, 1.000)	M0.00 S0.14	-
+P2 groove thread 6	PBR 201C17FF	Assets/Experiments/Models/PBR 201C17FF.mat	Universal Render Pipeline/Lit	RGBA(0.125, 0.110, 0.090, 1.000)	M0.00 S0.14	-
+P2 groove thread 7	PBR 201C17FF	Assets/Experiments/Models/PBR 201C17FF.mat	Universal Render Pipeline/Lit	RGBA(0.125, 0.110, 0.090, 1.000)	M0.00 S0.14	-
+P2 groove thread 8	PBR 201C17FF	Assets/Experiments/Models/PBR 201C17FF.mat	Universal Render Pipeline/Lit	RGBA(0.125, 0.110, 0.090, 1.000)	M0.00 S0.14	-
+Bar	PBR 895A35FF	Assets/Experiments/Models/PBR 895A35FF.mat	Universal Render Pipeline/Lit	RGBA(0.740, 0.680, 0.620, 1.000)	M0.00 S0.42	Assets/Experiments/Models/WoodGrain.png
+Bar edge	PBR 201C17FF	Assets/Experiments/Models/PBR 201C17FF.mat	Universal Render Pipeline/Lit	RGBA(0.125, 0.110, 0.090, 1.000)	M0.00 S0.14	-
+Bar end B	PBR 201C17FF	Assets/Experiments/Models/PBR 201C17FF.mat	Universal Render Pipeline/Lit	RGBA(0.125, 0.110, 0.090, 1.000)	M0.00 S0.14	-
+Axle	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Spoke	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Wheel	PBR DB9E78FF	Assets/Experiments/Models/PBR DB9E78FF.mat	Universal Render Pipeline/Lit	RGBA(0.859, 0.620, 0.471, 1.000)	M0.00 S0.72	-
+Wheel back	PBR DB9E78FF	Assets/Experiments/Models/PBR DB9E78FF.mat	Universal Render Pipeline/Lit	RGBA(0.859, 0.620, 0.471, 1.000)	M0.00 S0.72	-
+Axle 1	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Spoke 1	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Wheel 1	PBR DB9E78FF	Assets/Experiments/Models/PBR DB9E78FF.mat	Universal Render Pipeline/Lit	RGBA(0.859, 0.620, 0.471, 1.000)	M0.00 S0.72	-
+Wheel back 1	PBR DB9E78FF	Assets/Experiments/Models/PBR DB9E78FF.mat	Universal Render Pipeline/Lit	RGBA(0.859, 0.620, 0.471, 1.000)	M0.00 S0.72	-
+Pulley support	PBR 895A35FF	Assets/Experiments/Models/PBR 895A35FF.mat	Universal Render Pipeline/Lit	RGBA(0.740, 0.680, 0.620, 1.000)	M0.00 S0.42	Assets/Experiments/Models/WoodGrain.png
+Rubber foot	PBR 201C17FF	Assets/Experiments/Models/PBR 201C17FF.mat	Universal Render Pipeline/Lit	RGBA(0.125, 0.110, 0.090, 1.000)	M0.00 S0.14	-
+Rubber foot 2	PBR 201C17FF	Assets/Experiments/Models/PBR 201C17FF.mat	Universal Render Pipeline/Lit	RGBA(0.125, 0.110, 0.090, 1.000)	M0.00 S0.14	-
+Tension thread	PBR 201C17FF	Assets/Experiments/Models/PBR 201C17FF.mat	Universal Render Pipeline/Lit	RGBA(0.125, 0.110, 0.090, 1.000)	M0.00 S0.14	-
+Thread	PBR 201C17FF	Assets/Experiments/Models/PBR 201C17FF.mat	Universal Render Pipeline/Lit	RGBA(0.125, 0.110, 0.090, 1.000)	M0.00 S0.14	-
+Vertical board	PBR 895A35FF	Assets/Experiments/Models/PBR 895A35FF.mat	Universal Render Pipeline/Lit	RGBA(0.740, 0.680, 0.620, 1.000)	M0.00 S0.42	Assets/Experiments/Models/WoodGrain.png

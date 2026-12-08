@@ -98,6 +98,8 @@ public class MicrometerController : MonoBehaviour, IExperimentController
     void SetState(string s) { StateChanged?.Invoke(s); }
 
     public void PlayAnimation() { animating = true; SetState("animation_playing"); }
+    /// AR demonstration replay: back to the authored opening turn without touching practical state.
+    public void ResetDemo() { turns = 0f; Apply(); }
     public void StopAnimation() { animating = false; SetState("animation_stopped"); }
     public void StartPractical() { practical = true; animating = false; turns = 0f; Apply(); SetState("practical_started"); }
     public void ResetPractical() { practical = false; animating = false; turns = 0f; Apply(); SetState("practical_reset"); }

@@ -1,0 +1,108 @@
+Boiler	PBR B8734CFF	Assets/Experiments/Models/PBR B8734CFF.mat	Universal Render Pipeline/Lit	RGBA(0.965, 0.675, 0.510, 1.000)	M0.00 S0.82	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Boiler water	PBR 2A95CD50	Assets/Experiments/Models/PBR 2A95CD50.mat	Universal Render Pipeline/Lit	RGBA(0.165, 0.584, 0.804, 0.706)	M0.00 S0.90	-
+Boss head	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Boss screw knob	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Air regulator	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Burner base	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Burner tube	PBR EEB045FF	Assets/Experiments/Models/PBR EEB045FF.mat	Universal Render Pipeline/Lit	RGBA(0.910, 0.722, 0.361, 1.000)	M0.00 S0.80	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Gas inlet	PBR EEB045FF	Assets/Experiments/Models/PBR EEB045FF.mat	Universal Render Pipeline/Lit	RGBA(0.910, 0.722, 0.361, 1.000)	M0.00 S0.80	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Gas tap	PBR EEB045FF	Assets/Experiments/Models/PBR EEB045FF.mat	Universal Render Pipeline/Lit	RGBA(0.910, 0.722, 0.361, 1.000)	M0.00 S0.80	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Gas tap lever	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Hose barb	PBR EEB045FF	Assets/Experiments/Models/PBR EEB045FF.mat	Universal Render Pipeline/Lit	RGBA(0.910, 0.722, 0.361, 1.000)	M0.00 S0.80	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Inner cone	PBR FFE18CAA	Assets/Experiments/Models/PBR FFE18CAA.mat	Universal Render Pipeline/Lit	RGBA(1.000, 0.882, 0.549, 0.550)	M0.00 S0.20	-
+Outer flame	PBR FF963C78	Assets/Experiments/Models/PBR FF963C78.mat	Universal Render Pipeline/Lit	RGBA(1.000, 0.588, 0.235, 0.550)	M0.00 S0.20	-
+Calorimeter	PBR B8734CFF	Assets/Experiments/Models/PBR B8734CFF.mat	Universal Render Pipeline/Lit	RGBA(0.965, 0.675, 0.510, 1.000)	M0.00 S0.82	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Calorimeter water	PBR 2A95CD50	Assets/Experiments/Models/PBR 2A95CD50.mat	Universal Render Pipeline/Lit	RGBA(0.165, 0.584, 0.804, 0.706)	M0.00 S0.90	-
+Ceramic centre	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Clamp arm	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Hinge pin	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Inner tube	PBR B8734CFF	Assets/Experiments/Models/PBR B8734CFF.mat	Universal Render Pipeline/Lit	RGBA(0.965, 0.675, 0.510, 1.000)	M0.00 S0.82	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Bulb liquid 1	PBR EE4C36FF	Assets/Experiments/Models/PBR EE4C36FF.mat	Universal Render Pipeline/Lit	RGBA(0.933, 0.298, 0.212, 1.000)	M0.00 S0.72	-
+Capillary 1	PBR BAC4CCFF	Assets/Experiments/Models/PBR BAC4CCFF.mat	Universal Render Pipeline/Lit	RGBA(0.729, 0.769, 0.800, 1.000)	M0.00 S0.72	-
+Enamel strip 1	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Thermometer column 1	PBR EE4C36FF	Assets/Experiments/Models/PBR EE4C36FF.mat	Universal Render Pipeline/Lit	RGBA(0.933, 0.298, 0.212, 1.000)	M0.00 S0.72	-
+Thermometer glass 1	PBR 8DD9E65A	Assets/Experiments/Models/PBR 8DD9E65A.mat	Universal Render Pipeline/Lit	RGBA(0.553, 0.851, 0.902, 0.353)	M0.00 S0.96	-
+Thermometer graduation 1	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Thermometer ring 1	PBR 8DD9E65A	Assets/Experiments/Models/PBR 8DD9E65A.mat	Universal Render Pipeline/Lit	RGBA(0.553, 0.851, 0.902, 0.353)	M0.00 S0.96	-
+Trap door	PBR B8734CFF	Assets/Experiments/Models/PBR B8734CFF.mat	Universal Render Pipeline/Lit	RGBA(0.965, 0.675, 0.510, 1.000)	M0.00 S0.82	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Tube collar	PBR B8734CFF	Assets/Experiments/Models/PBR B8734CFF.mat	Universal Render Pipeline/Lit	RGBA(0.965, 0.675, 0.510, 1.000)	M0.00 S0.82	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Tube cork	PBR BE8C60FF	Assets/Experiments/Models/PBR BE8C60FF.mat	Universal Render Pipeline/Lit	RGBA(0.745, 0.549, 0.376, 1.000)	M0.00 S0.14	-
+Vapour	PBR F0F5FA5A	Assets/Experiments/Models/PBR F0F5FA5A.mat	Universal Render Pipeline/Lit	RGBA(0.941, 0.961, 0.980, 0.353)	M0.00 S0.96	-
+Vapour 2	PBR F0F5FA5A	Assets/Experiments/Models/PBR F0F5FA5A.mat	Universal Render Pipeline/Lit	RGBA(0.941, 0.961, 0.980, 0.353)	M0.00 S0.96	-
+Vapour 3	PBR F0F5FA5A	Assets/Experiments/Models/PBR F0F5FA5A.mat	Universal Render Pipeline/Lit	RGBA(0.941, 0.961, 0.980, 0.353)	M0.00 S0.96	-
+Solid piece	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 2	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 3	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 4	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 5	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 6	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 7	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 8	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 9	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 10	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 11	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 12	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 13	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 14	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 15	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 16	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 17	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 18	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 19	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 20	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 21	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 22	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 23	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 24	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 25	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 26	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 27	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 28	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 29	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 30	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 31	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 32	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 33	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 34	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Solid piece 35	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Hypsometer	PBR B8734CFF	Assets/Experiments/Models/PBR B8734CFF.mat	Universal Render Pipeline/Lit	RGBA(0.965, 0.675, 0.510, 1.000)	M0.00 S0.82	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Hypsometer stopper	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Cork cone	PBR BE8C60FF	Assets/Experiments/Models/PBR BE8C60FF.mat	Universal Render Pipeline/Lit	RGBA(0.745, 0.549, 0.376, 1.000)	M0.00 S0.14	-
+Cork cone 2	PBR BE8C60FF	Assets/Experiments/Models/PBR BE8C60FF.mat	Universal Render Pipeline/Lit	RGBA(0.745, 0.549, 0.376, 1.000)	M0.00 S0.14	-
+Cork cone 3	PBR BE8C60FF	Assets/Experiments/Models/PBR BE8C60FF.mat	Universal Render Pipeline/Lit	RGBA(0.745, 0.549, 0.376, 1.000)	M0.00 S0.14	-
+Cork wedge	PBR BE8C60FF	Assets/Experiments/Models/PBR BE8C60FF.mat	Universal Render Pipeline/Lit	RGBA(0.745, 0.549, 0.376, 1.000)	M0.00 S0.14	-
+Cork wedge 2	PBR BE8C60FF	Assets/Experiments/Models/PBR BE8C60FF.mat	Universal Render Pipeline/Lit	RGBA(0.745, 0.549, 0.376, 1.000)	M0.00 S0.14	-
+Cork wedge 3	PBR BE8C60FF	Assets/Experiments/Models/PBR BE8C60FF.mat	Universal Render Pipeline/Lit	RGBA(0.745, 0.549, 0.376, 1.000)	M0.00 S0.14	-
+Cork wedge 4	PBR BE8C60FF	Assets/Experiments/Models/PBR BE8C60FF.mat	Universal Render Pipeline/Lit	RGBA(0.745, 0.549, 0.376, 1.000)	M0.00 S0.14	-
+Cork wedge 5	PBR BE8C60FF	Assets/Experiments/Models/PBR BE8C60FF.mat	Universal Render Pipeline/Lit	RGBA(0.745, 0.549, 0.376, 1.000)	M0.00 S0.14	-
+Cork wedge 6	PBR BE8C60FF	Assets/Experiments/Models/PBR BE8C60FF.mat	Universal Render Pipeline/Lit	RGBA(0.745, 0.549, 0.376, 1.000)	M0.00 S0.14	-
+Cork wedge 7	PBR BE8C60FF	Assets/Experiments/Models/PBR BE8C60FF.mat	Universal Render Pipeline/Lit	RGBA(0.745, 0.549, 0.376, 1.000)	M0.00 S0.14	-
+Cork wedge 8	PBR BE8C60FF	Assets/Experiments/Models/PBR BE8C60FF.mat	Universal Render Pipeline/Lit	RGBA(0.745, 0.549, 0.376, 1.000)	M0.00 S0.14	-
+Lid	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Outer jacket	PBR 969CA0FF	Assets/Experiments/Models/PBR 969CA0FF.mat	Universal Render Pipeline/Lit	RGBA(0.588, 0.612, 0.627, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Rod end cap	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Screen foot	PBR AC683EFF	Assets/Experiments/Models/PBR AC683EFF.mat	Universal Render Pipeline/Lit	RGBA(1.000, 1.000, 1.000, 1.000)	M0.00 S0.42	Assets/Experiments/Models/WoodGrain.png
+Stand base	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Stand rod	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Stand top	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Steam outlet	PBR B8734CFF	Assets/Experiments/Models/PBR B8734CFF.mat	Universal Render Pipeline/Lit	RGBA(0.965, 0.675, 0.510, 1.000)	M0.00 S0.82	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Stirrer ring	PBR B8734CFF	Assets/Experiments/Models/PBR B8734CFF.mat	Universal Render Pipeline/Lit	RGBA(0.965, 0.675, 0.510, 1.000)	M0.00 S0.82	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Stirrer rod	PBR B8734CFF	Assets/Experiments/Models/PBR B8734CFF.mat	Universal Render Pipeline/Lit	RGBA(0.965, 0.675, 0.510, 1.000)	M0.00 S0.82	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Bulb liquid	PBR EE4C36FF	Assets/Experiments/Models/PBR EE4C36FF.mat	Universal Render Pipeline/Lit	RGBA(0.933, 0.298, 0.212, 1.000)	M0.00 S0.72	-
+Capillary	PBR BAC4CCFF	Assets/Experiments/Models/PBR BAC4CCFF.mat	Universal Render Pipeline/Lit	RGBA(0.729, 0.769, 0.800, 1.000)	M0.00 S0.72	-
+Enamel strip	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Thermometer column	PBR EE4C36FF	Assets/Experiments/Models/PBR EE4C36FF.mat	Universal Render Pipeline/Lit	RGBA(0.933, 0.298, 0.212, 1.000)	M0.00 S0.72	-
+Thermometer glass	PBR 8DD9E65A	Assets/Experiments/Models/PBR 8DD9E65A.mat	Universal Render Pipeline/Lit	RGBA(0.553, 0.851, 0.902, 0.353)	M0.00 S0.96	-
+Thermometer graduation	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Thermometer ring	PBR 8DD9E65A	Assets/Experiments/Models/PBR 8DD9E65A.mat	Universal Render Pipeline/Lit	RGBA(0.553, 0.851, 0.902, 0.353)	M0.00 S0.96	-
+Clamp bridge	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Clamp jaw	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Clamp jaw 2	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Clamp wing screw	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Cork pad	PBR BE8C60FF	Assets/Experiments/Models/PBR BE8C60FF.mat	Universal Render Pipeline/Lit	RGBA(0.745, 0.549, 0.376, 1.000)	M0.00 S0.14	-
+Cork pad 2	PBR BE8C60FF	Assets/Experiments/Models/PBR BE8C60FF.mat	Universal Render Pipeline/Lit	RGBA(0.745, 0.549, 0.376, 1.000)	M0.00 S0.14	-
+Tripod leg	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Tripod leg 2	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Tripod leg 3	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Wire gauze	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Wooden screen	PBR AC683EFF	Assets/Experiments/Models/PBR AC683EFF.mat	Universal Render Pipeline/Lit	RGBA(1.000, 1.000, 1.000, 1.000)	M0.00 S0.42	Assets/Experiments/Models/WoodGrain.png

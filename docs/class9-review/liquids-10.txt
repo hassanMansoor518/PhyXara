@@ -1,0 +1,5 @@
+Beaker water	enabled=True	active=True	shown=True	bounds=(-0.3620, 0.0169, 0.5100)/(0.0416, 0.0288, 0.0416)	lossy=(0.0010, 0.0010, 0.0010)	verts=388	tris=288
+Beaker water 2	enabled=True	active=True	shown=True	bounds=(-0.2720, 0.0169, 0.5100)/(0.0416, 0.0288, 0.0416)	lossy=(0.0010, 0.0010, 0.0010)	verts=388	tris=288
+Displaced water	enabled=True	active=True	shown=True	bounds=(-0.2350, 0.0069, 0.5100)/(0.0190, 0.0077, 0.0190)	lossy=(0.0190, 0.0039, 0.0190)	verts=88	tris=80
+Displaced water: 2 kg	enabled=False	active=True	shown=False	bounds=(-0.4351, 0.0069, 0.4780)/(0.0541, 0.0045, 0.0031)	lossy=(0.0010, 0.0010, 0.0010)	verts=76	tris=38
+Leader Displaced water	enabled=False	active=True	shown=False	bounds=(-0.3214, 0.0054, 0.4941)/(1.1728, 1.0038, 1.0317)	lossy=(0.0010, 0.0010, 0.0010)	verts=-1	tris=-1

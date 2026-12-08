@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
@@ -44,6 +46,7 @@ namespace PhyXara.Bridge
         ExperimentEntry entry;
         bool tracked;
         float lastReadoutTime;
+        GameObject arPage; // live AR page currently tracked (Vuforia session)
 
         void Awake()
         {
@@ -75,14 +78,26 @@ namespace PhyXara.Bridge
             switch (msg.type)
             {
                 case Msg.Open: HandleOpen(msg.mode, msg.experimentId); break;
-                case Msg.PlayAnimation: controller?.PlayAnimation(); break;
-                case Msg.StopAnimation: controller?.StopAnimation(); break;
+                case Msg.PlayAnimation: if (!RouteToARModel(true)) controller?.PlayAnimation(); break;
+                case Msg.StopAnimation: if (!RouteToARModel(false)) controller?.StopAnimation(); break;
                 case Msg.StartPractical: controller?.StartPractical(); break;
                 case Msg.ResetPractical: controller?.ResetPractical(); break;
                 case Msg.SetLanguage: controller?.SetLanguage(msg.lang); break;
                 case Msg.Stop: HandleStop(); break;
                 default: SendError("unknown_type", msg.type); break;
             }
+        }
+
+        // Live AR goes through the model's own run (captions, narration, Stop/Replay) exactly like a tap.
+        // Preview and practical keep driving the controller directly.
+        bool RouteToARModel(bool play)
+        {
+            if (CurrentMode != Mode.AR || vuforiaSession == null || !arPage) return false;
+            var model = arPage.GetComponentInChildren<ExperimentTapAnimation>(true);
+            if (!model) return false;
+            if (!play) model.StopAnimation();
+            else if (model.IsReady) model.PlayAnimation();
+            return true;
         }
 
         void HandleOpen(string mode, string experimentId)
@@ -120,6 +135,22 @@ namespace PhyXara.Bridge
             SetRigs(m);
 
             if (m == Mode.AR) EnterAR(); else EnterPreview();
+        }
+
+        // ---------------------------------------------------------------- View in 3D from live AR (scan help)
+
+        /// Registered experiments that have a preview model (today the Vernier caliper and the micrometer).
+        public IEnumerable<ExperimentEntry> Previews =>
+            registry == null ? Enumerable.Empty<ExperimentEntry>() : registry.entries.Where(e => e != null && e.modelPrefab != null);
+
+        public bool HasPreview(string experimentId) => registry != null && registry.Find(experimentId)?.modelPrefab != null;
+
+        /// Switches from live AR to the 3D preview through the same path as RN's open message, then tells RN with
+        /// state "preview_opened" (the host only shows Unity full screen; its back button still sends stop).
+        public void OpenPreview(string experimentId)
+        {
+            HandleOpen("preview", experimentId);
+            if (CurrentMode == Mode.Preview) Send(new StateMessage { name = "preview_opened" });
         }
 
         void HandleStop()
@@ -201,6 +232,8 @@ namespace PhyXara.Bridge
 
         void Teardown()
         {
+            NarrationPlayer.StopAll(); // nothing from the AR run may speak after exit
+            arPage = null;
             if (vuforiaSession != null)
                 vuforiaSession.SetRunning(false);
             if (trackedImageManager != null) trackedImageManager.trackablesChanged.RemoveListener(OnTrackablesChanged);
@@ -226,6 +259,7 @@ namespace PhyXara.Bridge
                 controller.ReadoutChanged -= OnControllerReadout;
                 controller = null;
             }
+            arPage = found ? target : null;
             if (found)
             {
                 CurrentExperimentId = experimentId;
