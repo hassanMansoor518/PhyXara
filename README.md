@@ -1,388 +1,121 @@
-# PhyXara 📱
+# PhyXara
 
-**PhyXara** is a React Native mobile application built with **Expo**.
+PhyXara is a physics learning app for Class 9 and Class 10 students studying the Sindh Textbook Board curriculum. It connects textbook diagrams and practical exercises with interactive 3D apparatus, camera-based augmented reality (AR), and guided practice.
 
-This README explains how to set up the project on a new system and run it locally for development.
+## What students can do
 
----
+- **Scan a textbook diagram** with the camera or select a saved image. A recognized diagram opens its detail page, where students can read the explanation and explore a model where one is available.
+- **Explore practicals** in a library covering 16 Class 9 and 12 Class 10 experiments. Practical pages bring together apparatus, procedures, formulas, observations, and practice questions.
+- **Inspect and animate 3D models.** The Class 10 models cover topics such as light refraction, telescopes, and resistors in parallel. Android uses lower-detail geometry for those models to reduce rendering work on phones.
+- **Open AR View** from a supported diagram on Android. The camera opens in Unity and Vuforia places the apparatus over the matching printed reference image.
+- **Get study help** with the AI tutor and track progress, bookmarks, and quiz attempts under a Clerk account. Some learning activity is queued locally when the server is unavailable.
 
-## 📋 Prerequisites
+## How the project fits together
 
-Before starting, make sure the following are installed:
-
-* **Node.js** — LTS version recommended
-* **npm** — Comes with Node.js
-* **Git**
-* **Expo Go** — If you want to run the app on a physical Android/iOS device
-
-### Check installations
-
-Open a terminal and run:
-
-```bash
-node -v
-npm -v
-git --version
+```mermaid
+flowchart LR
+    A[Expo app] -->|Camera or gallery image| B[Node.js recognition API]
+    B -->|Diagram ID| C[Diagram detail and 3D viewer]
+    C -->|AR View on Android| D[Unity and Vuforia]
+    A -->|Sign-in| E[Clerk]
+    A -->|Tutor and learning activity| F[Node.js learning API]
+    B --> G[Gemini]
+    F -->|Tutor responses| G
+    F -->|Learning data| H[SQLite or PostgreSQL]
 ```
 
-If these commands return version numbers, the required tools are installed.
+The scanner uses the recognition service to identify a photo and choose the detail page. Unity runs a separate live tracking session after the student taps **AR View**. The student points the camera at the same diagram again so Vuforia can lock onto the trained image target.
 
----
+| Location | What lives there |
+| --- | --- |
+| [`Mobile/app/`](Mobile/app/) | Expo Router screens and navigation |
+| [`Mobile/src/`](Mobile/src/) | Scanner, viewer, learning features, and the React Native bridge to Unity |
+| [`Mobile/assets/`](Mobile/assets/) | App artwork, textbook references, and bundled 3D assets |
+| [`Mobile/server/`](Mobile/server/) | Diagram recognition, AI tutor, and learning APIs |
+| [`AR mode class 9/`](AR%20mode%20class%209/) | Unity project for both classes, including Vuforia targets and AR scenes |
+| [`docs/`](docs/) | Architecture, curriculum mappings, and validation notes |
 
-# 🚀 Getting Started
+## Run locally on web
 
-## 1. Clone the Repository
+Prerequisites: **Node.js 24 or later**, npm, Git, and a Clerk publishable key. The app uses Expo SDK 57 with React Native and Expo Router.
 
-Clone the PhyXara repository:
-
-```bash
+```powershell
 git clone https://github.com/hassanMansoor518/PhyXara.git
+cd PhyXara\Mobile
+npm ci
+Copy-Item .env.example .env
 ```
 
-Move into the project directory:
+Edit `Mobile/.env` and set the following values. Keep server credentials local and use only client-safe configuration in variables prefixed with `EXPO_PUBLIC_`.
 
-```bash
-cd PhyXara
+| Variable | Purpose |
+| --- | --- |
+| `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk publishable key for app sign-in. |
+| `EXPO_PUBLIC_DIAGRAM_MATCH_URL` | Full recognition URL, for example `http://localhost:5001/api/recognize-diagram`. |
+| `EXPO_PUBLIC_LEARNING_API_URL` | Learning API origin, for example `http://localhost:5001`. Omit `/api/v1` because the app appends it. |
+| `GEMINI_API_KEY` | Server-only key for live diagram recognition and AI tutoring. |
+| `CLERK_ISSUER` | Optional server setting. Use the issuer of the same Clerk instance as the app when configuring it explicitly. |
+| `DATABASE_URL` | Optional PostgreSQL connection string. The local server uses SQLite when this is unset. |
+
+From `Mobile`, run these commands in separate terminals:
+
+```powershell
+npm run server
 ```
 
----
-
-## 2. Go to the Mobile Project
-
-The React Native application is inside the `Mobile` folder:
-
-```bash
-cd Mobile
+```powershell
+npm run web
 ```
 
-Your directory should now look similar to:
+Open [the web app](http://localhost:8081). The API runs on port `5001` by default. Check [recognition health](http://localhost:5001/api/health) and [learning storage health](http://localhost:5001/api/v1/health). For a physical phone, use a backend address reachable from the phone. For a distributed APK, configure the hosted HTTPS API before building.
 
-```text
-PhyXara/
-└── Mobile/
-    ├── app/
-    ├── assets/
-    ├── components/
-    ├── package.json
-    └── ...
+## Build an Android APK with Unity AR
+
+The Android build targets **ARM64** and **Android 10 (API 29) or later**. Install Android Studio and the Android toolchain, including JDK 17, Android SDK platform 36, and NDK r27c (`27.2.12479018`). Use Unity **6000.0.84f1** with Android Build Support and Vuforia Engine **11.4.4**.
+
+1. Before opening Unity, place `com.ptc.vuforia.engine-11.4.4.tgz` in `AR mode class 9/Packages/`. Configure your own Vuforia license locally. See the [Unity setup](AR%20mode%20class%209/README.md) for the SDK download and webcam testing steps.
+2. In Unity, run **PhyXara → Export Android (release)**. The export goes to `AR mode class 9/Builds/android/`.
+3. From `Mobile`, sync the Unity export and generate the Android project if `android/` does not exist.
+
+   ```powershell
+   npm run unity:sync
+   npx expo prebuild --platform android --no-install
+   ```
+
+4. From `Mobile`, build the standalone APK.
+
+   ```powershell
+   cd android
+   $env:NODE_ENV = 'production'
+   .\gradlew.bat :app:assembleRelease -PreactNativeArchitectures=arm64-v8a
+   ```
+
+The APK is written to `Mobile/android/app/build/outputs/apk/release/app-release.apk`. It bundles the app code and can launch without Metro. Use the Unity-enabled build on a physical phone to test the camera and tracking. Expo Go cannot load the embedded Unity player. The browser supports the learning UI and 3D viewer, while Vuforia AR runs in the Android build.
+
+The repository also has an [EAS `preview` profile](Mobile/eas.json) that targets APK output. Before queuing a cloud build, inspect the EAS upload archive and confirm it includes the synced `unityLibrary`, `shared` directory, and required ARM64 Unity binaries. A local Unity export is generated separately from the app source.
+
+## Verify changes
+
+From `Mobile`:
+
+```powershell
+npm run lint
+npx tsc --noEmit
+node --test server/learning.test.js server/localStore.test.js server/geminiService.test.js
+node scripts/validate-class10-models.mjs
+node scripts/verify-diagram-mapping.mjs
 ```
 
----
+For a phone smoke test, sign in, scan a supported reference image such as the **Vernier caliper**, and open its detail page. Check **3D Model**, then tap **AR View** and show the same diagram to the Unity camera. Also scan **Resistors in parallel** to check Class 10 model rotation and animation. Build checks and model validation complement this physical device test.
 
-## 3. Install Dependencies
+## Contributing
 
-Run:
+Work on a feature branch in the root repository. Run the checks relevant to your change, then push the branch and open a pull request for review. Keep `node_modules`, `.env`, Unity license keys, SDK archives, and generated builds out of commits.
 
-```bash
-npm install
-```
+## Further reading
 
-This installs all dependencies required by the project.
-
-> You do not need to manually install every package. `npm install` reads the project's `package.json` and installs the required dependencies.
-
----
-
-# ▶️ Run the Application
-
-Start the Expo development server:
-
-```bash
-npx expo start
-```
-
-After running this command, Expo will show a QR code in the terminal/browser.
-
----
-
-# 📱 Run on a Physical Device
-
-## Android
-
-1. Install **Expo Go** on your Android phone.
-2. Make sure your phone and computer are connected to the **same Wi-Fi network**.
-3. Run:
-
-```bash
-npx expo start
-```
-
-4. Scan the QR code using Expo Go.
-
-The application should open on your phone.
-
----
-
-# 💻 Run on Android Emulator
-
-If Android Studio and an Android Emulator are configured:
-
-```bash
-npx expo start
-```
-
-Then press:
-
-```text
-a
-```
-
-in the Expo terminal.
-
-Expo will attempt to launch the application in the Android emulator.
-
----
-
-# 🍎 Run on iOS
-
-If you are using macOS with Xcode installed:
-
-```bash
-npx expo start
-```
-
-Then press:
-
-```text
-i
-```
-
-This opens the project in the iOS Simulator.
-
-> iOS Simulator requires macOS and Xcode.
-
----
-
-# 🌐 Expo Web
-
-If web support is configured for the project, you can run:
-
-```bash
-npx expo start --web
-```
-
----
-
-# 📦 Install a New Package
-
-If you need to add a package, use:
-
-```bash
-npm install package-name
-```
-
-For Expo-compatible packages, prefer:
-
-```bash
-npx expo install package-name
-```
-
-Example:
-
-```bash
-npx expo install expo-camera
-```
-
----
-
-# 🔄 After Pulling New Changes
-
-Whenever a teammate pushes new changes, first pull them:
-
-```bash
-git pull origin main
-```
-
-Then install any newly added dependencies:
-
-```bash
-npm install
-```
-
-Finally start the project:
-
-```bash
-npx expo start
-```
-
----
-
-# 🧹 If You Face Dependency/Cache Issues
-
-First try:
-
-```bash
-npx expo start -c
-```
-
-If the problem is related to dependencies, remove `node_modules` and reinstall.
-
-### Windows
-
-```bash
-rmdir /s /q node_modules
-npm install
-```
-
-Then:
-
-```bash
-npx expo start -c
-```
-
----
-
-# 🔐 Environment Variables
-
-If the project uses environment variables, create a local environment file as required by the project.
-
-Example:
-
-```text
-.env
-```
-
-Never commit private API keys, passwords, tokens, or secrets to GitHub.
-
-If environment variables are required, ask the project maintainer for the required values.
-
----
-
-# 📁 Project Structure
-
-```text
-PhyXara/
-│
-├── Mobile/
-│   ├── app/              # Application screens/routes
-│   ├── assets/           # Images, icons and other assets
-│   ├── components/       # Reusable UI components
-│   ├── package.json      # Project dependencies and scripts
-│   ├── app.json         # Expo configuration
-│   └── ...
-│
-└── README.md
-```
-
-> The exact structure may change as the project develops.
-
----
-
-# 👥 Team Development
-
-Before starting development:
-
-```bash
-git pull origin main
-```
-
-Create a separate branch for your work:
-
-```bash
-git checkout -b feature/your-feature-name
-```
-
-Example:
-
-```bash
-git checkout -b feature/login-screen
-```
-
-After completing your changes:
-
-```bash
-git add .
-git commit -m "Add login screen"
-git push -u origin feature/login-screen
-```
-
-Then create a Pull Request on GitHub.
-
----
-
-# ⚠️ Important Git Rules
-
-### Do NOT commit `node_modules`
-
-`node_modules` should be included in `.gitignore`.
-
-Each developer should run:
-
-```bash
-npm install
-```
-
-after cloning the project.
-
-### Do NOT run `git init` inside `Mobile`
-
-The main Git repository is:
-
-```text
-PhyXara/
-```
-
-Do **not** create another Git repository inside:
-
-```text
-PhyXara/Mobile/
-```
-
-This prevents Git submodule/embedded repository problems.
-
----
-
-# 🛠️ Common Commands
-
-| Command                   | Purpose                    |
-| ------------------------- | -------------------------- |
-| `npm install`             | Install dependencies       |
-| `npx expo start`          | Start Expo                 |
-| `npx expo start -c`       | Start Expo and clear cache |
-| `npx expo start --web`    | Run on web                 |
-| `git pull origin main`    | Get latest changes         |
-| `git status`              | Check Git status           |
-| `git add .`               | Stage changes              |
-| `git commit -m "message"` | Commit changes             |
-| `git push`                | Push changes               |
-
----
-
-# ✅ Quick Setup
-
-For an experienced teammate, the basic setup is:
-
-```bash
-git clone https://github.com/hassanMansoor518/PhyXara.git
-cd PhyXara/Mobile
-npm install
-npx expo start
-```
-
-Then scan the QR code with **Expo Go**.
-
----
-
-# 🤝 Contributing
-
-1. Pull the latest changes.
-2. Create a feature branch.
-3. Make your changes.
-4. Test the application.
-5. Commit your changes.
-6. Push your branch.
-7. Open a Pull Request.
-
-Please keep the code clean, reusable, and consistent with the existing project structure.
-
----
-
-# 📄 License
-
-This project is currently developed for the PhyXara team.
-
----
-
-## 💙 PhyXara
-
-Built with **React Native + Expo**.
+- [Architecture and design](docs/ARCHITECTURE.md)
+- [Class 10 textbook and target mapping](docs/class-10/README.md)
+- [Diagram and model coverage audit](docs/phyxara-coverage-2026-12-06.md)
+- [Recognition and learning backend](Mobile/server/README.md)
+- [Unity bridge and Android export](Mobile/src/unity/README.md)

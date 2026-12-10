@@ -37,7 +37,7 @@ function InitialLayout() {
 
   useEffect(() => {
     if (!navigationState?.key || isEntry) return;
-    // Keep the native launch artwork until the entry route has picked a destination.
+    // The splash route handles its own handoff. Deep links reveal their first screen here.
     const frame = requestAnimationFrame(() => NativeSplashScreen.hide());
     return () => cancelAnimationFrame(frame);
   }, [isEntry, navigationState?.key]);
