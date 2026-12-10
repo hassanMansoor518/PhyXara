@@ -3,6 +3,7 @@ import React, { useEffect } from 'react';
 import { StyleSheet, Text, View, Pressable, ActivityIndicator } from 'react-native';
 import Animated, {
   cancelAnimation,
+  Easing,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
@@ -37,6 +38,13 @@ export const DetectionLoader: React.FC<DetectionLoaderProps> = ({
   const badgeScale = useSharedValue(0.7);
   const badgeOpacity = useSharedValue(0);
   const pulseScale = useSharedValue(1);
+  const barWidth = useSharedValue(Math.max(progress, 15));
+
+  // Glide between progress updates instead of jumping.
+  useEffect(() => {
+    barWidth.value = withTiming(Math.max(progress, 15), { duration: 400, easing: Easing.out(Easing.quad) });
+  }, [progress, barWidth]);
+  const barStyle = useAnimatedStyle(() => ({ width: `${barWidth.value}%` }));
 
   // Entrance animation for badges
   useEffect(() => {
@@ -110,9 +118,9 @@ export const DetectionLoader: React.FC<DetectionLoaderProps> = ({
 
             {/* Animated Progress Track */}
             <View className="h-2.5 bg-[#EFF6FF] rounded-full overflow-hidden border border-[#E2E8F0]">
-              <View
+              <Animated.View
                 className="h-full bg-[#2563EB] rounded-full"
-                style={{ width: `${Math.max(progress, 15)}%` }}
+                style={barStyle}
               />
             </View>
           </View>

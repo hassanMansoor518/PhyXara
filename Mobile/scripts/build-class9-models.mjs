@@ -1,0 +1,98 @@
+// Bakes the Unity Class 9 apparatus FBX files into compact triangle data for the in-app viewer (LabApparatus).
+// Run from Mobile: node scripts/build-class9-models.mjs
+// Each part gets the colour Unity shows: the material's _BaseColor times its texture's average colour.
+import * as THREE from 'three';
+import { SimplifyModifier } from 'three/addons/modifiers/SimplifyModifier.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { loadFbx, unityColor, unityProject, unmatchedMaterials } from './unityMaterials.mjs';
+
+const fbxFolder = path.join(unityProject, 'Assets/Experiments/Models/Class 9 FBX');
+const output = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/data/class9ApparatusMeshes.ts');
+// The "NN NN NN NN" copies are the ones the Unity AR scenes use.
+const sources = {
+  caliper: '01 01 01 01 VernierCaliper',
+  micrometer: '02 02 02 02 micrometer_screw_gauge_v2',
+  ramp: '03 03 03 03 inclined_plane_rebuilt 1',
+  drop: '04 04 04 04 Pulley Board Model',
+  block: '05 05 05 05 Friction Pulley Model',
+  roller: '06 06 06 06 Roller and Pulley Model',
+  lever: '07 07 07 07 PrincipleOfMoments_binary_embedded',
+  pendulum: '08 08 08 08 Simple Pendulum Model',
+  spring: '09 09 09 09 Hooke’s Law Model',
+  buoyancy: '10 10 10 10 Buoyancy Model',
+  syringe: '11 11 11 11 Syringe Model',
+  calorimeter: '12 12 12 12 Calorimeter Model',
+  heating: '13 13 13 13 Heating Model',
+};
+// The viewer redraws every triangle as an SVG polygon on each drag frame, so keep each model small.
+const TRIANGLE_BUDGET = 1800;
+
+async function bake(file) {
+  const root = loadFbx(file);
+  // Gather world-space triangles grouped by material colour so each colour simplifies as one surface.
+  const groups = new Map();
+  root.traverse(mesh => {
+    if (!mesh.isMesh || !mesh.visible) return;
+    const geometry = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
+    const position = geometry.attributes.position;
+    const materials = [].concat(mesh.material);
+    const ranges = geometry.groups.length ? geometry.groups : [{ start: 0, count: position.count, materialIndex: 0 }];
+    for (const { start, count, materialIndex } of ranges) {
+      const material = materials[materialIndex] ?? materials[0];
+      const color = unityColor(material);
+      const key = color.join(',');
+      if (!groups.has(key)) groups.set(key, { color, points: [] });
+      const points = groups.get(key).points;
+      for (let i = start; i < Math.min(start + count, position.count); i++)
+        points.push(...new THREE.Vector3().fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld).toArray());
+    }
+  });
+  const total = [...groups.values()].reduce((sum, group) => sum + group.points.length / 9, 0);
+  const ratio = Math.min(1, TRIANGLE_BUDGET / total);
+  const parts = [];
+  for (const { color, points } of groups.values()) {
+    let geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+    geometry = mergeVertices(geometry, 1e-4 * Math.cbrt(points.length));
+    const triangles = geometry.index.count / 3;
+    // Small parts (screws, ticks, pointers) are what make the apparatus readable; leave them whole.
+    if (ratio < 1 && triangles > 60) {
+      const remove = Math.floor(geometry.attributes.position.count * (1 - ratio));
+      geometry = await new SimplifyModifier().modify(geometry, remove);
+    }
+    const flat = geometry.index ? geometry.toNonIndexed() : geometry;
+    parts.push({ color, positions: flat.attributes.position.array });
+  }
+  return { parts, sourceTriangles: Math.round(total) };
+}
+
+const entries = [];
+for (const [model, name] of Object.entries(sources)) {
+  const { parts, sourceTriangles } = await bake(path.join(fbxFolder, name + '.fbx'));
+  const bounds = new THREE.Box3();
+  for (const { positions } of parts) for (let i = 0; i < positions.length; i += 3)
+    bounds.expandByPoint(new THREE.Vector3(positions[i], positions[i + 1], positions[i + 2]));
+  const center = bounds.getCenter(new THREE.Vector3());
+  const radius = bounds.getSize(new THREE.Vector3()).length() / 2;
+  // Each triangle: 9 coordinates in [-1, 1] stored as int16, then its colour index.
+  const values = [];
+  parts.forEach(({ positions }, colorIndex) => {
+    for (let i = 0; i < positions.length; i += 9) {
+      for (let j = 0; j < 9; j++) values.push(Math.round((positions[i + j] - center.getComponent(j % 3)) / radius * 32767));
+      values.push(colorIndex);
+    }
+  });
+  const data = Buffer.from(new Int16Array(values).buffer).toString('base64');
+  entries.push(`  ${JSON.stringify(model)}: { colors: ${JSON.stringify(parts.map(part => part.color))}, data: '${data}' },`);
+  console.log(model.padEnd(12), sourceTriangles, '->', values.length / 10, 'triangles,', Math.round(data.length / 1024) + 'KB');
+}
+writeFileSync(output, `// Generated by scripts/build-class9-models.mjs from the Unity Class 9 FBX models. Do not edit.
+// data: base64 int16 triangles, 9 coordinates in [-32767, 32767] then a colour index; colors: [r, g, b, alpha].
+export const class9ApparatusMeshes: Record<string, { colors: number[][]; data: string }> = {
+${entries.join('\n')}
+};
+`);
+console.log('wrote', output);
+if (unmatchedMaterials.size) console.log('no Unity material found (kept FBX colour):', [...unmatchedMaterials].join(', '));

@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
 const { test } = require('node:test');
-const { summarize } = require('./learning');
+const { summarize, validActivity } = require('./learning');
 const { server } = require('./index');
 
 test('new learners start with empty progress and locked achievements', () => {
@@ -238,4 +238,13 @@ test('AI tutor endpoint validates input and reports missing API key cleanly', as
     if (savedKey !== undefined) process.env.GEMINI_API_KEY = savedKey;
     await new Promise(resolve => server.close(resolve));
   }
+});
+
+test('scans of diagrams without a 3D model are valid activity; unknown targets are not', () => {
+  for (const id of ['vernier', 'circuit', 'electric-motor', 'inclined-plane', 'micrometer', '101']) {
+    assert.equal(validActivity('scan', id), true, id);
+  }
+  assert.equal(validActivity('scan', 'not-a-diagram'), false);
+  assert.equal(validActivity('scan', 'toString'), false);
+  assert.equal(validActivity('topic_open', 'not-a-topic'), false);
 });

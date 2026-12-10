@@ -37,13 +37,10 @@ function DetectionSession({ params }: { params: ScanParams }) {
     if (tickerRef.current !== null) clearInterval(tickerRef.current);
     const scanId = `scan_${Date.now()}`;
     activeScanRef.current = scanId;
-    // Smooth visual progress ticker while scanning is in progress
+    // Ease toward 90% while the AI works: always moving, slowing down, never claiming to be done.
     const ticker = setInterval(() => {
-      setProgress((prev) => {
-        if (prev < 80) return prev + 15;
-        return prev;
-      });
-    }, 200);
+      setProgress((prev) => prev + (90 - prev) * 0.08);
+    }, 300);
     tickerRef.current = ticker;
 
     return scannerService.scanDiagram(params.imageUri, {
@@ -61,7 +58,10 @@ function DetectionSession({ params }: { params: ScanParams }) {
       if (result.success) {
         setProgress(100);
         setDetectedData(result.data);
-        setStatus('success');
+        // Let the bar visibly fill before switching to the result.
+        setTimeout(() => {
+          if (requestVersionRef.current === requestVersion) setStatus('success');
+        }, 450);
       } else {
         setStatus('error');
         setErrorMessage(result.error);

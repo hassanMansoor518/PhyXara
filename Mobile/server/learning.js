@@ -4,12 +4,18 @@ const path = require('node:path');
 const { authenticate } = require('./session');
 const { practicalRoute } = require('./practicals');
 const { getNotifications, markNotificationRead, dismissNotification } = require('./notifications');
-const { VERIFIED_3D_MODELS } = require('./geminiService');
+const { PHYSICS_CATALOG } = require('./geminiService');
 const { SINDH_PHYSICS_CHAPTERS } = require('../src/data/physicsTopics.ts');
 const { PHYSICS_QUIZZES } = require('../src/data/quizzes.ts');
 
 const defaults = { classLevel: 'Class 9', timeZone: 'Asia/Karachi', reminders: false };
 const classes = ['Class 9', 'Class 10', 'Class 11', 'Class 12'];
+
+// Any diagram the scanner can recognise counts as a scan, not only those with a 3D model (most have none).
+function validActivity(kind, target) {
+  return (kind === 'topic_open' || kind === 'topic_complete') && SINDH_PHYSICS_CHAPTERS.some(topic => topic.id === target) ||
+    kind === 'scan' && typeof target === 'string' && Object.hasOwn(PHYSICS_CATALOG, target);
+}
 let database;
 
 async function getDatabase() {
@@ -252,10 +258,7 @@ async function handleLearning(req, res, url) {
         target = 'general-physics';
         total = PHYSICS_QUIZZES.length;
         correct = PHYSICS_QUIZZES.filter((question, index) => question.correctOptionKey === answers[index]).length;
-      } else if (!(
-        (kind === 'topic_open' || kind === 'topic_complete') && SINDH_PHYSICS_CHAPTERS.some(topic => topic.id === target) ||
-        kind === 'scan' && typeof target === 'string' && Object.hasOwn(VERIFIED_3D_MODELS, target)
-      )) {
+      } else if (!validActivity(kind, target)) {
         return send(res, 400, { error: 'Invalid activity' });
       }
       if (db.kind === 'local') return send(res, 200, db.saveLearningEvent(user,
@@ -289,4 +292,4 @@ async function handleLearning(req, res, url) {
   }
 }
 
-module.exports = { handleLearning, summarize };
+module.exports = { handleLearning, summarize, validActivity };

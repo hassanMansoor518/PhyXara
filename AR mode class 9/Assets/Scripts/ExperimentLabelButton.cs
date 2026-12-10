@@ -876,13 +876,24 @@ public sealed class ExperimentLabelButton : MonoBehaviour
         if (hierarchy != null) hierarchy.RefreshNodeFrames();
     }
 
+    /// Unity embedded in the host app can report a safe area that is empty or does not fit its view, which squeezes every
+    /// panel into a sliver (one letter per line). Clip it to the view and fall back to the full view when under half of it is left.
+    public static Rect UsableSafeArea(Rect safe, Vector2 size)
+    {
+        var clipped = Rect.MinMaxRect(Mathf.Max(0, safe.xMin), Mathf.Max(0, safe.yMin), Mathf.Min(size.x, safe.xMax), Mathf.Min(size.y, safe.yMax));
+        return clipped.width >= size.x * .5f && clipped.height >= size.y * .5f ? clipped : new Rect(Vector2.zero, size);
+    }
+
     void ApplySafeArea()
     {
         lastSafeArea = Screen.safeArea;
         lastScreenSize = new Vector2Int(Screen.width, Screen.height);
         var size = new Vector2(Mathf.Max(1, Screen.width), Mathf.Max(1, Screen.height));
-        safeAreaRoot.anchorMin = lastSafeArea.min / size;
-        safeAreaRoot.anchorMax = lastSafeArea.max / size;
+        var safe = UsableSafeArea(lastSafeArea, size);
+        if (safe != lastSafeArea)
+            Debug.LogWarning($"[ExperimentLabelButton] Ignoring unusable safe area {lastSafeArea} for screen {size}; using the full view.");
+        safeAreaRoot.anchorMin = safe.min / size;
+        safeAreaRoot.anchorMax = safe.max / size;
         safeAreaRoot.offsetMin = safeAreaRoot.offsetMax = Vector2.zero;
         layoutDirty = true;
     }
