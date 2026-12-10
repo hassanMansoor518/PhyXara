@@ -56,6 +56,13 @@ export const UnityHostScreen: React.FC = () => {
     beginStartTimer();
     const unsubscribe = UnityBridge.subscribe((message) => {
       if (message.type === 'state') {
+        if (message.name === 'preview_opened') {
+          clearTimers();
+          setTracking(false);
+          setNoTarget(false);
+          setError(null);
+          setStatus('');
+        }
         if (message.name === 'initializing') setStatus('Starting camera and Vuforia…');
         if (message.name === 'scanning') {
           if (startTimer.current) {
@@ -128,7 +135,7 @@ export const UnityHostScreen: React.FC = () => {
           <ArrowLeft size={20} color="#0F172A" />
         </Pressable>
       </View>
-      {!tracking && !error && <View style={styles.status}><Text style={styles.statusText}>{status}</Text>
+      {!tracking && !error && status !== '' && <View style={styles.status}><Text style={styles.statusText}>{status}</Text>
         {noTarget && <Pressable style={styles.retryCamera} onPress={handleRetry}><Text style={styles.actionText}>Retry camera</Text></Pressable>}
       </View>}
       {error && <View style={styles.errorPanel}>
