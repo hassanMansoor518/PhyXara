@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using PhyXara.Bridge;
+using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -22,8 +23,9 @@ public static class VernierCaliperBuilder
     const float BeamLength = 0.205f, BeamTop = 0.0155f, BeamHalfDepth = 0.0019f;
     const float JawTipY = -0.0374f;
     const float JawHalfDepth = 0.0034f;
-    const float ScaleZ = -0.00193f;          // just in front of the beam face
-    const float VernierZ = -0.00348f;        // just in front of the slider plate
+    // Graduations are printed 0.08 mm proud of the faces they sit on, so they never z-fight with the steel.
+    const float ScaleZ = -0.00198f;          // in front of the beam face (z = -0.0019)
+    const float VernierZ = -0.00378f;        // in front of the slider plate and top block (z = -0.0037)
 
     // slider (origin = measuring face of the sliding lower jaw)
     const float SliderLength = 0.0545f;
@@ -31,12 +33,17 @@ public static class VernierCaliperBuilder
     const float BlockBottom = 0.0133f, BlockTop = 0.0201f;
 
     static Material steel, plate, ink, dark, knurl;
+    static TMP_FontAsset font;
+    static readonly Dictionary<Mesh, Mesh> savedMeshes = new Dictionary<Mesh, Mesh>();
 
     [MenuItem("PhyXara/Build Vernier Caliper")]
     public static void Build()
     {
         Directory.CreateDirectory(Dir);
         MakeMaterials();
+        savedMeshes.Clear();
+        ApparatusMeshes.ClearCache();
+        font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
 
         var root = new GameObject("VernierCaliper");
         // pivot near the middle of the beam so rotating in preview looks natural
@@ -89,30 +96,33 @@ public static class VernierCaliperBuilder
             new Vector2(-0.0066f, 0.0324f), new Vector2(-0.0070f, 0.0215f), new Vector2(-0.0133f, 0.0190f)
         }, JawHalfDepth * 2f, steel);
 
-        // main scale: mm along the bottom (ticks point up), inches along the top (ticks hang down)
+        // main scale: a line every millimetre along the bottom (ticks rise from the edge), longer at 5 mm and 10 mm,
+        // numbered every 10 mm; inches along the top in sixteenths (ticks hang down), numbered every inch.
         var mm = new List<Tick>();
         for (var j = 0; j <= 150; j++)
         {
-            var len = j % 10 == 0 ? 0.0027f : j % 5 == 0 ? 0.0021f : 0.0015f;
-            mm.Add(new Tick(j * 0.001f, 0.0019f, len));
+            var len = j % 10 == 0 ? 0.0030f : j % 5 == 0 ? 0.0023f : 0.0016f;
+            mm.Add(new Tick(j * 0.001f, 0.0019f, len, j % 10 == 0 ? 0.00022f : TickWidth));
         }
         TickObject("MmScale", fixedPart, mm, ScaleZ, Dir + "/MmScale.mesh.asset");
         for (var j = 0; j <= 150; j += 10)
-            Label(fixedPart, j.ToString(), new Vector3(j * 0.001f, 0.0052f, ScaleZ - 0.0001f), 0.0021f, TextAnchor.LowerCenter);
-        Label(fixedPart, "mm", new Vector3(0.1590f, 0.0049f, ScaleZ - 0.0001f), 0.0023f, TextAnchor.LowerLeft);
+            Label(fixedPart, j.ToString(), new Vector3(j * 0.001f, 0.0053f, ScaleZ - 0.00005f), 0.0019f, TextAlignmentOptions.Bottom);
+        Label(fixedPart, "mm", new Vector3(0.1555f, 0.0053f, ScaleZ - 0.00005f), 0.0017f, TextAlignmentOptions.BottomLeft);
 
         var inch = new List<Tick>();
         const float sixteenth = 0.0254f / 16f;
-        const float inchLine = 0.0137f;
+        const float inchLine = 0.0139f;
         for (var k = 0; k <= 96; k++)
         {
-            var len = k % 16 == 0 ? 0.0024f : k % 8 == 0 ? 0.0020f : k % 4 == 0 ? 0.0016f : k % 2 == 0 ? 0.0012f : 0.0009f;
-            inch.Add(new Tick(k * sixteenth, inchLine - len, len));
+            var len = k % 16 == 0 ? 0.0026f : k % 8 == 0 ? 0.0021f : k % 4 == 0 ? 0.0017f : k % 2 == 0 ? 0.0013f : 0.0010f;
+            inch.Add(new Tick(k * sixteenth, inchLine - len, len, k % 16 == 0 ? 0.00022f : TickWidth));
         }
         TickObject("InchScale", fixedPart, inch, ScaleZ, Dir + "/InchScale.mesh.asset");
         for (var i = 0; i <= 6; i++)
-            Label(fixedPart, i.ToString(), new Vector3(i * 0.0254f, 0.0085f, ScaleZ - 0.0001f), 0.0021f, TextAnchor.LowerCenter);
-        Label(fixedPart, "INCH", new Vector3(0.1610f, 0.0108f, ScaleZ - 0.0001f), 0.0021f, TextAnchor.LowerLeft);
+            Label(fixedPart, i.ToString(), new Vector3(i * 0.0254f, 0.0110f, ScaleZ - 0.00005f), 0.0019f, TextAlignmentOptions.Top);
+        Label(fixedPart, "INCH", new Vector3(0.1555f, 0.0110f, ScaleZ - 0.00005f), 0.0015f, TextAlignmentOptions.TopLeft);
+        Label(fixedPart, "1/16", new Vector3(0.1555f, 0.0092f, ScaleZ - 0.00005f), 0.0012f, TextAlignmentOptions.TopLeft);
+        Label(fixedPart, "HARDENED STAINLESS", new Vector3(0.1700f, 0.0068f, ScaleZ - 0.00005f), 0.0011f, TextAlignmentOptions.BottomLeft);
     }
 
     // ------------------------------------------------------------------ slider
@@ -156,20 +166,40 @@ public static class VernierCaliperBuilder
         }
         Cylinder("ThumbRoller", slider, new Vector3(0.0472f, -0.0058f, -0.0004f), Quaternion.Euler(90f, 0f, 0f), 0.0098f, 0.0016f, steel);
 
-        // depth rod: hidden inside the beam, slides out of the far end by exactly the opening
-        Box("DepthRod", slider, new Vector3(BeamLength * 0.5f, 0.0082f, 0f), new Vector3(BeamLength, 0.0027f, 0.0016f), steel);
+        // depth rod: runs inside the beam and slides out further as the jaws open; as in the book, its stepped blade
+        // tip always shows past the end cap (5 mm) so students can find it
+        const float rodEnd = BeamLength + 0.0110f;
+        Box("DepthRod", slider, new Vector3(rodEnd * 0.5f, 0.0082f, 0f), new Vector3(rodEnd, 0.0027f, 0.0016f), steel);
+        Box("DepthBlade", slider, new Vector3(rodEnd + 0.0025f, 0.0076f, 0f), new Vector3(0.0050f, 0.0015f, 0.0016f), steel);
 
-        // vernier scale: 50 divisions over 49 mm (least count 0.02 mm), ticks hang down from the top edge of the plate
+        // metric vernier: 50 divisions over 49 mm (least count 0.02 mm), ticks hang from the top edge of the plate,
+        // long ticks every 5 divisions numbered 0..10 (hundredths of a millimetre x 10).
         var vernier = new List<Tick>();
         for (var i = 0; i <= 50; i++)
         {
             var len = i % 5 == 0 ? 0.0030f : 0.0019f;
-            vernier.Add(new Tick(i * 0.00098f, PlateTop - len, len));
+            vernier.Add(new Tick(i * 0.00098f, PlateTop - len, len, i % 5 == 0 ? 0.0002f : TickWidth));
         }
         TickObject("VernierScale", slider, vernier, VernierZ, Dir + "/VernierScale.mesh.asset");
         for (var i = 0; i <= 50; i += 5)
-            Label(slider, (i / 5).ToString(), new Vector3(i * 0.00098f, PlateTop - 0.0034f, VernierZ - 0.0001f), 0.0021f, TextAnchor.UpperCenter);
-        Label(slider, "0.02mm", new Vector3(0.0040f, BlockBottom + 0.0012f, -0.00385f), 0.0019f, TextAnchor.LowerLeft);
+            Label(slider, (i / 5).ToString(), new Vector3(i * 0.00098f, PlateTop - 0.0034f, VernierZ - 0.00005f), 0.0017f, TextAlignmentOptions.Top);
+        Label(slider, "0.02mm", new Vector3(0.0016f, PlateBottom + 0.0004f, VernierZ - 0.00005f), 0.0012f, TextAlignmentOptions.BottomLeft);
+
+        // inch vernier on the lower edge of the top block: 8 divisions over 7/16 in (least count 1/128 in)
+        var inchVernier = new List<Tick>();
+        const float inchDivision = 7f / 16f * 0.0254f / 8f;
+        for (var i = 0; i <= 8; i++)
+        {
+            var len = i % 4 == 0 ? 0.0022f : 0.0015f;
+            inchVernier.Add(new Tick(i * inchDivision, BlockBottom, len, i % 4 == 0 ? 0.0002f : TickWidth));
+        }
+        TickObject("InchVernierScale", slider, inchVernier, VernierZ, Dir + "/InchVernierScale.mesh.asset");
+        for (var i = 0; i <= 8; i += 4)
+            Label(slider, i.ToString(), new Vector3(i * inchDivision, BlockBottom + 0.0025f, VernierZ - 0.00005f), 0.0015f, TextAlignmentOptions.Bottom);
+        Label(slider, "1/128in", new Vector3(0.0150f, BlockBottom + 0.0025f, VernierZ - 0.00005f), 0.0013f, TextAlignmentOptions.BottomLeft);
+        // engraved window edges framing the two vernier scales
+        Box("VernierWindowLine", slider, new Vector3(cx + 0.0006f, PlateTop - 0.00005f, VernierZ + 0.00002f), new Vector3(SliderLength - 0.0016f, 0.00012f, 0.00004f), ink);
+        Box("InchWindowLine", slider, new Vector3(cx, BlockBottom + 0.00005f, VernierZ + 0.00002f), new Vector3(SliderLength - 0.0010f, 0.00012f, 0.00004f), ink);
 
         // pick collider for dragging in practical mode
         var col = slider.gameObject.AddComponent<BoxCollider>();
@@ -190,18 +220,18 @@ public static class VernierCaliperBuilder
         mesh.transform.SetParent(wp, false);
         mesh.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
         mesh.transform.localScale = new Vector3(1f, 0.5f, 1f);
-        mesh.GetComponent<MeshRenderer>().sharedMaterial = MakeMat("Workpiece", new Color(0.78f, 0.52f, 0.30f), 0.8f, 0.45f);
+        mesh.GetComponent<MeshRenderer>().sharedMaterial = MakeMat("Workpiece", new Color(0.93f, 0.72f, 0.42f), 1f, 0.72f, true);
     }
 
     // ------------------------------------------------------------------ geometry helpers
 
     struct Tick
     {
-        public float x, y, length;
-        public Tick(float x, float y, float length) { this.x = x; this.y = y; this.length = length; }
+        public float x, y, length, width;
+        public Tick(float x, float y, float length, float width = TickWidth) { this.x = x; this.y = y; this.length = length; this.width = width; }
     }
 
-    const float TickWidth = 0.00016f;
+    const float TickWidth = 0.00014f;
 
     static void TickObject(string name, Transform parent, List<Tick> ticks, float z, string meshPath)
     {
@@ -211,8 +241,8 @@ public static class VernierCaliperBuilder
         foreach (var t in ticks)
         {
             var i = verts.Count;
-            var x0 = t.x - TickWidth * 0.5f;
-            var x1 = t.x + TickWidth * 0.5f;
+            var x0 = t.x - t.width * 0.5f;
+            var x1 = t.x + t.width * 0.5f;
             var y0 = t.y;
             var y1 = t.y + t.length;
             verts.Add(new Vector3(x0, y0, 0f));
@@ -281,10 +311,20 @@ public static class VernierCaliperBuilder
             AddTri(new Vector3(p.x, p.y, -h), new Vector3(q.x, q.y, h), new Vector3(p.x, p.y, h), n);
         }
 
+        // Planar UVs (one texture tile per 100 mm) so the brushed finish and its normal map apply to the jaws.
+        var uvs = new List<Vector2>();
+        for (var i = 0; i < verts.Count; i++)
+        {
+            var n = norms[i];
+            var v = verts[i];
+            uvs.Add(Mathf.Abs(n.z) > 0.5f ? new Vector2(v.x, v.y) * 10f : new Vector2(v.x + v.y, v.z) * 10f);
+        }
         var mesh = new Mesh { name = name };
         mesh.SetVertices(verts);
         mesh.SetNormals(norms);
+        mesh.SetUVs(0, uvs);
         mesh.SetTriangles(idx, 0);
+        mesh.RecalculateTangents();
         mesh.RecalculateBounds();
         SaveMesh(mesh, Dir + "/" + name + ".mesh.asset");
 
@@ -354,61 +394,97 @@ public static class VernierCaliperBuilder
         return !(neg && pos);
     }
 
-    static void Label(Transform parent, string text, Vector3 pos, float height, TextAnchor anchor)
+    /// Crisp TextMeshPro engraving. <paramref name="height"/> is the cap height in metres; the alignment says which
+    /// edge of the text sits on <paramref name="pos"/>.
+    static void Label(Transform parent, string text, Vector3 pos, float height, TextAlignmentOptions alignment)
     {
         var go = new GameObject("Label_" + text);
         go.transform.SetParent(parent, false);
         go.transform.localPosition = pos;
-        var tm = go.AddComponent<TextMesh>();
-        var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        tm.font = font;
+        var tm = go.AddComponent<TextMeshPro>();
+        if (font) tm.font = font;
         tm.text = text;
-        tm.anchor = anchor;
-        tm.alignment = TextAlignment.Center;
-        tm.fontSize = 50;
-        tm.characterSize = height / (50f * 0.1f);   // glyph height ~ fontSize * characterSize * 0.1 world units
-        tm.color = new Color(0.04f, 0.04f, 0.04f);
-        var r = go.GetComponent<MeshRenderer>();
-        r.sharedMaterial = font.material;
-        r.shadowCastingMode = ShadowCastingMode.Off;
+        tm.fontSize = height * 14f;            // TMP world text: cap height is about 0.07 x fontSize
+        tm.color = new Color(0.03f, 0.03f, 0.035f);
+        tm.alignment = alignment;
+        tm.textWrappingMode = TextWrappingModes.NoWrap;
+        tm.overflowMode = TextOverflowModes.Overflow;
+        var rect = tm.rectTransform;
+        string a = alignment.ToString();
+        float px = a.EndsWith("Left") ? 0f : a.EndsWith("Right") ? 1f : 0.5f;
+        float py = a.StartsWith("Top") ? 1f : a.StartsWith("Bottom") ? 0f : 0.5f;
+        rect.pivot = new Vector2(px, py);
+        rect.sizeDelta = new Vector2(height * 20f, height * 1.4f);
+        tm.ForceMeshUpdate();
+        go.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
     }
 
+    /// Box with softly rounded machined edges. Sizes are metres; the mesh is built in millimetres and scaled down.
     static GameObject Box(string name, Transform parent, Vector3 center, Vector3 size, Material mat)
     {
-        var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        go.name = name;
-        Object.DestroyImmediate(go.GetComponent<Collider>());
-        go.transform.SetParent(parent, false);
-        go.transform.localPosition = center;
-        go.transform.localScale = size;
-        go.GetComponent<MeshRenderer>().sharedMaterial = mat;
+        var mmSize = size * 1000f;
+        float smallest = Mathf.Min(mmSize.x, mmSize.y, mmSize.z);
+        var mesh = smallest < 0.3f
+            ? Resources.GetBuiltinResource<Mesh>("Cube.fbx")
+            : ApparatusMeshes.RoundedBox(mmSize, Mathf.Min(smallest * 0.2f, 0.4f), 2);
+        bool builtin = smallest < 0.3f;
+        var go = MeshPart(name, parent, center, Quaternion.identity, builtin ? mesh : Persist(mesh, name), mat);
+        go.transform.localScale = builtin ? size : Vector3.one * 0.001f;
         return go;
     }
 
     // axis of the cylinder is local Y before the rotation; diameter and length are in metres
     static GameObject Cylinder(string name, Transform parent, Vector3 center, Quaternion rot, float diameter, float length, Material mat)
     {
-        var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        go.name = name;
-        Object.DestroyImmediate(go.GetComponent<Collider>());
+        var mesh = Persist(ApparatusMeshes.Cylinder(diameter * 1000f, length * 1000f), name);
+        var go = MeshPart(name, parent, center, rot, mesh, mat);
+        go.transform.localScale = Vector3.one * 0.001f;
+        return go;
+    }
+
+    static GameObject MeshPart(string name, Transform parent, Vector3 center, Quaternion rot, Mesh mesh, Material mat)
+    {
+        var go = new GameObject(name);
         go.transform.SetParent(parent, false);
         go.transform.localPosition = center;
         go.transform.localRotation = rot;
-        go.transform.localScale = new Vector3(diameter, length * 0.5f, diameter);
-        go.GetComponent<MeshRenderer>().sharedMaterial = mat;
+        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+        go.AddComponent<MeshRenderer>().sharedMaterial = mat;
         return go;
+    }
+
+    /// Generated meshes must be assets for the prefab to keep them; identical parts share one saved copy.
+    static Mesh Persist(Mesh source, string name)
+    {
+        if (savedMeshes.TryGetValue(source, out var saved) && saved) return saved;
+        var copy = Object.Instantiate(source);
+        copy.name = name;
+        SaveMesh(copy, Dir + "/Part " + name + ".mesh.asset");
+        savedMeshes[source] = copy;
+        return copy;
+    }
+
+    /// Re-applies the finishes to the existing caliper materials. The scene's FBX caliper uses these same material
+    /// assets, so this updates it without rebuilding or re-exporting the model.
+    [MenuItem("PhyXara/Refresh Vernier Materials")]
+    public static void RefreshMaterials()
+    {
+        MakeMaterials();
+        AssetDatabase.SaveAssets();
     }
 
     static void MakeMaterials()
     {
-        steel = MakeMat("VernierSteel", new Color(0.62f, 0.64f, 0.67f), 0.55f, 0.40f);
-        plate = MakeMat("VernierPlate", new Color(0.76f, 0.78f, 0.80f), 0.45f, 0.50f);
-        dark = MakeMat("VernierDark", new Color(0.16f, 0.17f, 0.19f), 0.6f, 0.40f);
-        knurl = MakeMat("VernierKnurl", new Color(0.30f, 0.31f, 0.33f), 0.7f, 0.35f);
-        ink = MakeMat("VernierInk", new Color(0.03f, 0.03f, 0.03f), 0f, 0.1f);
+        // Polished stainless jaws and beam, a satin-chrome scale band so the black graduations stay readable,
+        // blackened screws and a darker knurled lock knob. All metals use the brushed finish from ApparatusMaterials.
+        steel = MakeMat("VernierSteel", new Color(0.88f, 0.89f, 0.91f), 1f, 0.74f, true); // satin: one broad highlight
+        plate = MakeMat("VernierPlate", new Color(0.86f, 0.87f, 0.89f), 0.95f, 0.58f, true);
+        dark = MakeMat("VernierDark", new Color(0.20f, 0.21f, 0.23f), 0.9f, 0.55f, true);
+        knurl = MakeMat("VernierKnurl", new Color(0.55f, 0.56f, 0.58f), 1f, 0.6f, true);
+        ink = MakeMat("VernierInk", new Color(0.02f, 0.02f, 0.025f), 0f, 0.25f);
     }
 
-    static Material MakeMat(string name, Color color, float metallic, float smoothness)
+    static Material MakeMat(string name, Color color, float metallic, float smoothness, bool brushed = false)
     {
         var path = Dir + "/" + name + ".mat";
         var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -417,9 +493,14 @@ public static class VernierCaliperBuilder
             mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
             AssetDatabase.CreateAsset(mat, path);
         }
-        mat.SetColor("_BaseColor", color);
-        mat.SetFloat("_Metallic", metallic);
-        mat.SetFloat("_Smoothness", smoothness);
+        if (brushed) ApparatusMaterials.BrushedMetal(mat, color, metallic, smoothness);
+        else
+        {
+            mat.SetTexture("_BaseMap", null);
+            mat.SetColor("_BaseColor", color);
+            mat.SetFloat("_Metallic", metallic);
+            mat.SetFloat("_Smoothness", smoothness);
+        }
         EditorUtility.SetDirty(mat);
         return mat;
     }

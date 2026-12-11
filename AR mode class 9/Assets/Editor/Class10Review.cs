@@ -55,6 +55,7 @@ public static class Class10Review
                         Check(filter.sharedMesh && !string.IsNullOrEmpty(AssetDatabase.GetAssetPath(filter.sharedMesh)) &&
                             filter.GetComponent<Renderer>().sharedMaterials.All(m => m && m.shader),
                             "Unsaved geometry or missing material: " + filter.name);
+                    ValidateFinishesAndScales(tap, book.Number);
                     var player = tap.animationPlayer;
                     Check(player && player.clip && !player.playAutomatically && Mathf.Abs(player.clip.length - 12) < .05f,
                         "Missing single-run Class 10 procedure animation");
@@ -99,7 +100,7 @@ public static class Class10Review
         finally { if (setup.Length > 0) EditorSceneManager.RestoreSceneManagerSetup(setup); }
         Check(verified == 24, "Expected twelve Class 10 models in both scenes");
         Directory.CreateDirectory("../docs/class-10");
-        string result = "PASS: 12 Class 10 book targets and animated, labelled apparatus in both scenes; all 13 Class 9 targets preserved; 25 mobile observers; metre scene widths, saved meshes/materials, valid 12-second timelines, Snell/reflection laws, parallel telescope rays, galvanometer half deflection, one collider per new apparatus. Printed-width calibration and physical-device tracking remain unverified.";
+        string result = "PASS: 12 Class 10 book targets and animated, labelled apparatus in both scenes; all 13 Class 9 targets preserved; 25 mobile observers; metre scene widths, textured geometry with UVs, numbered measurement scales, valid 12-second timelines, Snell/reflection laws, parallel telescope rays, galvanometer half deflection, one collider per new apparatus. Printed-width calibration and physical-device tracking remain unverified.";
         File.WriteAllText("../docs/class-10/validation-results.txt", result);
         Debug.Log("CLASS10_VALIDATION_OK: " + result);
     }
@@ -132,6 +133,7 @@ public static class Class10Review
                 key.transform.rotation = Quaternion.Euler(45, -35, 0);
                 RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
                 RenderSettings.ambientLight = new Color(.6f, .62f, .66f);
+                ApparatusMaterials.StudioReflections(); // same reflections as the AR scenes
                 var camera = new GameObject("Preview camera").AddComponent<Camera>();
                 camera.orthographic = true;
                 camera.nearClipPlane = .001f; camera.farClipPlane = 10;
@@ -150,13 +152,31 @@ public static class Class10Review
                 try
                 {
                     camera.targetTexture = target;
-                    // Warm the pipeline after loading a new preview scene before capturing its material colours.
-                    camera.Render();
-                    camera.Render();
-                    RenderTexture.active = target;
-                    image.ReadPixels(new Rect(0, 0, 1200, 900), 0, 0);
-                    image.Apply();
-                    File.WriteAllBytes("../docs/class-10/models/experiment-" + book.Number.ToString("00") + ".png", image.EncodeToPNG());
+                    void Capture(string file)
+                    {
+                        // Warm the pipeline after loading a new preview scene before capturing its material colours.
+                        camera.Render();
+                        camera.Render();
+                        RenderTexture.active = target;
+                        image.ReadPixels(new Rect(0, 0, 1200, 900), 0, 0);
+                        image.Apply();
+                        File.WriteAllBytes("../docs/class-10/models/" + file + ".png", image.EncodeToPNG());
+                    }
+                    Capture("experiment-" + book.Number.ToString("00"));
+                    // Close-ups of every meter dial before the key closes, mid-procedure and at the end.
+                    foreach (var pivot in clone.GetComponentsInChildren<Transform>(true).Where(t => t.name == "Needle pivot"))
+                    {
+                        var meter = pivot.parent;
+                        var dial = meter.GetComponentsInChildren<MeshRenderer>().Select(r => r.bounds).Aggregate((a, b) => { a.Encapsulate(b); return a; });
+                        camera.transform.position = dial.center - meter.forward * dial.size.magnitude * 3 + meter.up * dial.size.magnitude * .4f;
+                        camera.transform.LookAt(dial.center);
+                        camera.orthographicSize = dial.extents.y * 1.25f;
+                        foreach (float time in new[] { 0f, 6f, 12f })
+                        {
+                            tap.animationPlayer.clip.SampleAnimation(clone, time);
+                            Capture($"meter-{book.Number:00}-{meter.name}-{time:0}s");
+                        }
+                    }
                 }
                 finally
                 {
@@ -174,6 +194,32 @@ public static class Class10Review
 
     static T[] Components<T>(Scene scene) where T : Component =>
         scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<T>(true)).ToArray();
+
+    static void ValidateFinishesAndScales(ExperimentTapAnimation model, int number)
+    {
+        var textured = model.GetComponentsInChildren<MeshFilter>(true).Where(f => !f.GetComponent<TMP_Text>())
+            .Where(f => AssetDatabase.GetAssetPath(f.GetComponent<Renderer>().sharedMaterial.GetTexture("_BaseMap"))
+                .Contains("/Surface Textures/")).ToArray();
+        Check(textured.Length > 0 && textured.All(f => f.sharedMesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.TexCoord0)),
+            "Missing finish or texture coordinates: " + model.name);
+        var parts = model.GetComponentsInChildren<Transform>(true);
+        if (number >= 8 && number <= 11)
+        {
+            var meters = parts.Where(p => p.name == "Meter Scale").ToArray();
+            Check(meters.Length == (number == 11 ? 1 : 2) && meters.All(m => m.GetComponentsInChildren<TMP_Text>(true).Length >= 5 && m.childCount >= 30),
+                "Missing major labels or minor graduations: " + model.name);
+            return;
+        }
+        var ruler = parts.Single(p => p.name == "Measurement Scale");
+        var labels = ruler.GetComponentsInChildren<TMP_Text>(true).Select(t => t.text).ToArray();
+        Check(labels.Length >= 6 && labels.Contains("0") && labels.Contains("mm"), "Missing millimetre scale: " + model.name);
+        if (number == 1 || number == 3 || number == 4)
+            Check(parts.Single(p => p.name == "Protractor Scale").GetComponentsInChildren<TMP_Text>(true).Any(t => t.text == "45°"),
+                "Missing degree markings: " + model.name);
+        if (number == 12)
+            Check(parts.Single(p => p.name == "Compass Scale").GetComponentsInChildren<TMP_Text>(true).Length == 4,
+                "Missing compass headings");
+    }
 
     static void ValidatePhysics(ExperimentTapAnimation tap, int number)
     {
@@ -199,6 +245,29 @@ public static class Class10Review
             var rays = tap.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("Eyepiece telescope ray")).ToArray();
             Check(rays.Length == 3 && rays.All(ray => Vector3.Dot(ray.up, rays[0].up) > .9999f),
                 "The focused astronomical telescope must emit parallel rays");
+        }
+        if (number >= 8 && number <= 11)
+        {
+            // Every meter rests on zero, swings when the key closes and settles on the reading the circuit gives.
+            var clip = tap.animationPlayer.clip;
+            Check(clip.legacy && tap.animationPlayer[clip.name] != null, "A tap cannot start this clip: " + tap.name);
+            float[] expected = number == 8 ? new[] { .8f, .8f } : number == 9 ? new[] { .6f, .6f } : number == 10 ? new[] { (2f / 2 + 2f / 3 + 2f / 4) / 3, 2f / 3 } : new[] { .4f };
+            var needles = tap.GetComponentsInChildren<Transform>(true).Where(t => t.name == "Needle pivot").ToArray();
+            Check(needles.Length == expected.Length, "Expected " + expected.Length + " meters: " + tap.name);
+            for (int i = 0; i < needles.Length; i++)
+            {
+                var readings = Enumerable.Range(0, 25).Select(f =>
+                {
+                    clip.SampleAnimation(tap.gameObject, f * .5f);
+                    return Mathf.InverseLerp(65, -65, Mathf.DeltaAngle(0, needles[i].localEulerAngles.z));
+                }).ToArray();
+                string meter = needles[i].parent.name;
+                Check(readings[0] < .01f, meter + " is not on zero before the key closes");
+                Check(readings.Max() - readings[0] > .3f, meter + " needle does not move");
+                Check(Mathf.Abs(readings.Last() - expected[i]) < .01f, meter + " ends on " + readings.Last() + ", expected " + expected[i]);
+                Debug.Log($"CLASS10_METER {number} {meter}: " + string.Join(" ", readings.Select(r => r.ToString("0.00"))));
+            }
+            clip.SampleAnimation(tap.gameObject, 0);
         }
         if (number == 11)
         {

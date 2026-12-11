@@ -13,6 +13,9 @@ if (!globalThis.FileReader) globalThis.FileReader = class {
 };
 
 const output = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../assets/class10/three');
+const mobileOnly = process.argv.includes('--mobile-only');
+let mobile = false;
+const detail = (full, reduced) => mobile ? reduced : full;
 const material = (color, metalness = 0, roughness = 0.65, opacity = 1) =>
   new THREE.MeshStandardMaterial({ color, metalness, roughness, transparent: opacity < 1, opacity, side: THREE.DoubleSide });
 const M = {
@@ -28,16 +31,17 @@ function mesh(parent, geometry, mat, x=0, y=0, z=0, name='') {
   parent.add(item); return item;
 }
 function box(p, w,h,d, mat, x=0,y=0,z=0, name='') { return mesh(p,new THREE.BoxGeometry(w,h,d),mat,x,y,z,name); }
-function cylinder(p,r,h,mat,x=0,y=0,z=0,segments=24) { return mesh(p,new THREE.CylinderGeometry(r,r,h,segments),mat,x,y,z); }
-function sphere(p,r,mat,x=0,y=0,z=0) { return mesh(p,new THREE.SphereGeometry(r,12,8),mat,x,y,z); }
+function cylinder(p,r,h,mat,x=0,y=0,z=0,segments=24) { return mesh(p,new THREE.CylinderGeometry(r,r,h,detail(segments,Math.min(segments,10))),mat,x,y,z); }
+function sphere(p,r,mat,x=0,y=0,z=0) { return mesh(p,new THREE.SphereGeometry(r,detail(12,8),detail(8,5)),mat,x,y,z); }
 function rod(p,a,b,r,mat,name='') {
   const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),mid=start.clone().add(end).multiplyScalar(.5);
-  const item=mesh(p,new THREE.CylinderGeometry(r,r,start.distanceTo(end),10),mat,...mid.toArray(),name);
+  const item=mesh(p,new THREE.CylinderGeometry(r,r,start.distanceTo(end),detail(10,5)),mat,...mid.toArray(),name);
   item.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),end.sub(start).normalize()); return item;
 }
 function wire(p,points,mat=M.copper,r=.013) {
   const curve=new THREE.CatmullRomCurve3(points.map(v=>new THREE.Vector3(...v)));
-  return mesh(p,new THREE.TubeGeometry(curve,Math.max(12,points.length*8),r,6,false),mat);
+  const segments=detail(Math.max(12,points.length*8),Math.max(4,points.length*2));
+  return mesh(p,new THREE.TubeGeometry(curve,segments,r,detail(6,4),false),mat);
 }
 function board(p,w=3.5,d=2.5) { box(p,w,.09,d,M.wood,0,-.67,0); box(p,w-.08,.009,d-.08,M.paper,0,-.62,0); }
 function ruler(p,x,z,length=2) {
@@ -93,9 +97,9 @@ function prismDeviation() {
   return [s,[markerPath(s,'PrismPhoton',[[-1.5,-.25,.05],[-.35,-.25,.05],[.25,-.25,.15],[1.48,-.25,.4]])]];
 }
 function lens(p,x) {
-  const glass=mesh(p,new THREE.SphereGeometry(.36,24,16,0,Math.PI*2,0,Math.PI),M.glass,x,.15,0);
+  const glass=mesh(p,new THREE.SphereGeometry(.36,detail(24,12),detail(16,8),0,Math.PI*2,0,Math.PI),M.glass,x,.15,0);
   glass.scale.set(.26,1,1);glass.rotation.z=Math.PI/2;
-  const rim=mesh(p,new THREE.TorusGeometry(.37,.04,8,32),M.dark,x,.15,0);rim.rotation.y=Math.PI/2;
+  const rim=mesh(p,new THREE.TorusGeometry(.37,.04,detail(8,5),detail(32,16)),M.dark,x,.15,0);rim.rotation.y=Math.PI/2;
   rod(p,[x,-.55,0],[x,-.22,0],.035,M.steel);box(p,.3,.08,.35,M.red,x,-.54,0);
 }
 function opticalRail(p) { box(p,3.4,.16,.42,M.wood,0,-.65,0);ruler(p,0,.27,3.1); }
@@ -118,10 +122,10 @@ function microscope() {
   const s=base();box(s,2.5,.18,2,M.dark,0,-.65,0);box(s,.8,.08,.7,M.steel,0,-.25,0);
   rod(s,[.83,-.55,.1],[.83,1.1,.1],.08,M.dark);rod(s,[.83,1.05,.1],[.3,1.3,.1],.1,M.dark);
   rod(s,[.28,1.2,.1],[-.35,.24,.1],.12,M.dark);cylinder(s,.17,.07,M.steel,-.37,.2,.1);
-  const ocular=mesh(s,new THREE.TorusGeometry(.27,.04,8,24),M.dark,.25,1.26,.1);ocular.rotation.x=Math.PI/2;
+  const ocular=mesh(s,new THREE.TorusGeometry(.27,.04,detail(8,5),detail(24,14)),M.dark,.25,1.26,.1);ocular.rotation.x=Math.PI/2;
   const stage=box(s,.9,.055,.73,M.dark,0,-.09,.1);
   box(s,.48,.017,.38,M.glass,0,-.05,.1);
-  const objective=mesh(s,new THREE.TorusGeometry(.24,.03,8,24),M.gold,-.25,.36,.1);objective.rotation.x=Math.PI/2;
+  const objective=mesh(s,new THREE.TorusGeometry(.24,.03,detail(8,5),detail(24,14)),M.gold,-.25,.36,.1);objective.rotation.x=Math.PI/2;
   [-.3,-.15,0,.15,.3].forEach(x=>rod(s,[x,.49,.1],[x,-.02,.1],.008,M.gold));
   ray(s,[[0,-.16,.1],[-.3,.22,.1],[.28,1.25,.1]],M.blue);
   sphere(s,.18,M.steel,.95,.4,.1);
@@ -207,12 +211,19 @@ function magnetField() {
 }
 const builders=[glassSlab,waterMirror,criticalAngle,prismDeviation,lensParallax,telescope,microscope,
   ()=>electrical(8),()=>electrical(9),()=>electrical(10),()=>electrical(11),magnetField];
-await mkdir(output,{recursive:true});
+if (!mobileOnly) await mkdir(output,{recursive:true});
 const exporter=new GLTFExporter();
-for(let i=0;i<builders.length;i++){
-  const [scene,animations]=builders[i]();
-  const binary=await exporter.parseAsync(scene,{binary:true,animations,trs:true,onlyVisible:true});
-  const name=`experiment-${String(i+1).padStart(2,'0')}.glb`;
-  await writeFile(path.join(output,name),Buffer.from(binary));
-  console.log(`${name}: ${binary.byteLength} bytes, ${animations.length} animation`);
+const mobileEntries=[];
+for(const target of mobileOnly ? ['mobile'] : ['web','mobile']){
+  mobile=target==='mobile';
+  for(let i=0;i<builders.length;i++){
+    const [scene,animations]=builders[i]();
+    const binary=Buffer.from(await exporter.parseAsync(scene,{binary:true,animations,trs:true,onlyVisible:true}));
+    const name=`experiment-${String(i+1).padStart(2,'0')}.glb`;
+    if(mobile) mobileEntries.push(`  ${101+i}: '${binary.toString('base64')}',`);
+    else await writeFile(path.join(output,name),binary);
+    console.log(`${target} ${name}: ${binary.length} bytes, ${animations.length} animation`);
+  }
 }
+await writeFile(new URL('../src/data/class10ModelBytes.native.js',import.meta.url),
+  `// Generated by scripts/build-class10-models.mjs --mobile-only.\nexport const class10ModelBytes = {\n${mobileEntries.join('\n')}\n};\n`);

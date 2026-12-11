@@ -1,0 +1,35 @@
+Finger flange	PBR F4F6F2FF	Assets/Experiments/Models/PBR F4F6F2FF.mat	Universal Render Pipeline/Lit	RGBA(0.957, 0.965, 0.949, 1.000)	M0.00 S0.72	-
+Graduation	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Graduation 2	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Graduation 3	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Graduation 4	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Graduation 5	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Graduation 6	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Graduation 7	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Graduation 8	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Graduation 9	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Graduation 10	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Graduation 11	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Graduation 12	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Graduation 13	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Graduation 14	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Graduation 15	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Graduation 16	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Graduation 17	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Graduation 18	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Graduation 19	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Graduation 20	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Graduation 21	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Graduation 22	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Graduation 23	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Graduation 24	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Graduation 25	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Graduation 26	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Plunger cross rib	PBR F4F6F2FF	Assets/Experiments/Models/PBR F4F6F2FF.mat	Universal Render Pipeline/Lit	RGBA(0.957, 0.965, 0.949, 1.000)	M0.00 S0.72	-
+Plunger rib	PBR F4F6F2FF	Assets/Experiments/Models/PBR F4F6F2FF.mat	Universal Render Pipeline/Lit	RGBA(0.957, 0.965, 0.949, 1.000)	M0.00 S0.72	-
+Syringe rubber piston	PBR 212327FF	Assets/Experiments/Models/PBR 212327FF.mat	Universal Render Pipeline/Lit	RGBA(0.129, 0.137, 0.153, 1.000)	M0.00 S0.14	-
+Thumb pad	PBR F4F6F2FF	Assets/Experiments/Models/PBR F4F6F2FF.mat	Universal Render Pipeline/Lit	RGBA(0.957, 0.965, 0.949, 1.000)	M0.00 S0.72	-
+Syringe barrel	PBR BEDCE637	Assets/Experiments/Models/PBR BEDCE637.mat	Universal Render Pipeline/Lit	RGBA(0.745, 0.863, 0.902, 0.216)	M0.00 S0.96	-
+Syringe barrel rim	PBR BEDCE637	Assets/Experiments/Models/PBR BEDCE637.mat	Universal Render Pipeline/Lit	RGBA(0.745, 0.863, 0.902, 0.216)	M0.00 S0.96	-
+Syringe nozzle	PBR F4F6F2FF	Assets/Experiments/Models/PBR F4F6F2FF.mat	Universal Render Pipeline/Lit	RGBA(0.957, 0.965, 0.949, 1.000)	M0.00 S0.72	-
+Syringe water	PBR 50AAD764	Assets/Experiments/Models/PBR 50AAD764.mat	Universal Render Pipeline/Lit	RGBA(0.314, 0.667, 0.843, 0.706)	M0.00 S0.90	-

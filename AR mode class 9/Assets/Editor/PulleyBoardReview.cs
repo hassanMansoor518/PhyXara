@@ -47,7 +47,8 @@ try
         Check(model.Cast<Transform>().Count(t => t.name == "Pulley P1" || t.name == "Pulley P2") == 2,
             "Expected two pulley groups");
         foreach (var name in new[] { "Pulley P1", "Pulley P2" })
-            Check(model.Find(name + "/Wheel"), "Missing wheel geometry: " + name);
+            Check(model.Find(name).Cast<Transform>().Any(w => w.name.StartsWith("Wheel") && !w.name.StartsWith("Wheel back")), // FBX export numbers repeated names ("Wheel 1")
+                "Missing wheel geometry: " + name);
         Check(!model.Find("Hanging weight") && !model.Find("Hanging thread"), "Obsolete right-hand hanging mass remains");
         var wood = model.Find("Vertical board").GetComponent<Renderer>().sharedMaterial;
         Check(wood && wood.GetTexture("_BaseMap"), "Missing board wood grain");
@@ -102,7 +103,7 @@ try
     File.WriteAllText("../docs/model-validation/pulley-validation.txt", result);
     return result;
 }
-finally { EditorSceneManager.RestoreSceneManagerSetup(original); }
+finally { if (original.Length > 0) EditorSceneManager.RestoreSceneManagerSetup(original); } // batch mode starts with no scene to restore
 
 }
 static string Render() {
@@ -130,6 +131,7 @@ try
     key.transform.rotation = Quaternion.Euler(45, -35, 0);
     RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
     RenderSettings.ambientLight = new Color(.65f, .65f, .65f);
+ApparatusMaterials.StudioReflections(); // same reflections as the AR scenes
     var camera = new GameObject("Pulley preview").AddComponent<Camera>();
     camera.tag = "MainCamera";
     camera.orthographic = true;
@@ -144,10 +146,13 @@ try
     try
     {
         camera.targetTexture = target;
-        foreach (string view in new[] { "front", "angle" })
+        camera.Render(); // warm-up: the first batch-mode render draws before materials are loaded
+        // two stills at rest, then the tap animation: bar swinging (4 s), bob falling (6.75 s), finished (12 s)
+        foreach (var (view, time) in new[] { ("front", 0f), ("angle", 0f), ("anim-4s", 4f), ("anim-6.75s", 6.75f), ("anim-12s", 12f) })
         {
+            tap.animationPlayer.clip.SampleAnimation(clone, time);
             var center = new Vector3(-.008f, .068f, 0);
-            camera.transform.position = center + (view == "front" ? new Vector3(0, .015f, -.8f) : new Vector3(.17f, .09f, -.8f));
+            camera.transform.position = center + (view != "angle" ? new Vector3(0, .015f, -.8f) : new Vector3(.17f, .09f, -.8f));
             camera.transform.LookAt(center);
             tap.UpdateLabels(camera);
             foreach (var label in clone.GetComponentsInChildren<TMP_Text>(true)) label.ForceMeshUpdate(true);
@@ -167,7 +172,7 @@ try
     }
     return "Rendered front and angled previews of the saved pulley board.";
 }
-finally { EditorSceneManager.RestoreSceneManagerSetup(original); }
+finally { if (original.Length > 0) EditorSceneManager.RestoreSceneManagerSetup(original); } // batch mode starts with no scene to restore
 
 }
 }

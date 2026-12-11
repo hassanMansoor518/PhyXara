@@ -1,0 +1,10 @@
+Higher_Support	AC683E	Assets/Experiments/Models/AC683E.mat	Universal Render Pipeline/Lit	RGBA(1.000, 1.000, 1.000, 1.000)	M0.00 S0.20	Assets/Experiments/Models/WoodGrain.png
+Lower_Support	AC683E	Assets/Experiments/Models/AC683E.mat	Universal Render Pipeline/Lit	RGBA(1.000, 1.000, 1.000, 1.000)	M0.00 S0.20	Assets/Experiments/Models/WoodGrain.png
+Lower_Support_Step	AC683E	Assets/Experiments/Models/AC683E.mat	Universal Render Pipeline/Lit	RGBA(1.000, 1.000, 1.000, 1.000)	M0.00 S0.20	Assets/Experiments/Models/WoodGrain.png
+Angle_Iron_Back_Arm_with_Scale_Base	3 Steel	Assets/Experiments/Models/Imported Finishes/3 Steel.mat	Universal Render Pipeline/Lit	RGBA(0.400, 0.420, 0.450, 1.000)	M0.00 S0.55	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Angle_Iron_Front_Arm	3 Steel	Assets/Experiments/Models/Imported Finishes/3 Steel.mat	Universal Render Pipeline/Lit	RGBA(0.400, 0.420, 0.450, 1.000)	M0.00 S0.55	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+End_Stop	3 Steel	Assets/Experiments/Models/Imported Finishes/3 Steel.mat	Universal Render Pipeline/Lit	RGBA(0.400, 0.420, 0.450, 1.000)	M0.00 S0.55	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Initial_Position_Marker	3 Red	Assets/Experiments/Models/Imported Finishes/3 Red.mat	Universal Render Pipeline/Lit	RGBA(0.850, 0.200, 0.180, 1.000)	M0.00 S0.55	-
+Iron_Ball	3 Iron	Assets/Experiments/Models/Imported Finishes/3 Iron.mat	Universal Render Pipeline/Lit	RGBA(0.300, 0.310, 0.330, 1.000)	M0.00 S0.90	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Measurement_Scale_0-300mm	3 Scale	Assets/Experiments/Models/Imported Finishes/3 Scale.mat	Universal Render Pipeline/Lit	RGBA(0.880, 0.890, 0.900, 1.000)	M0.50 S0.45	Assets/model/texture/0.png
+Steel_Ball_Path_Arrow	3 Arrow	Assets/Experiments/Models/Imported Finishes/3 Arrow.mat	Universal Render Pipeline/Lit	RGBA(0.200, 0.200, 0.220, 1.000)	M0.00 S0.55	-

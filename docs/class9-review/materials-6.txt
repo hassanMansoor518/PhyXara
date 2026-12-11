@@ -1,0 +1,36 @@
+Clamp screw	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Clamp screw pad	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Clamp thumb screw	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Hanging cord	PBR ECE8DEFF	Assets/Experiments/Models/PBR ECE8DEFF.mat	Universal Render Pipeline/Lit	RGBA(0.925, 0.910, 0.871, 1.000)	M0.00 S0.72	-
+Pan	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Pan ring	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Pan string	PBR ECE8DEFF	Assets/Experiments/Models/PBR ECE8DEFF.mat	Universal Render Pipeline/Lit	RGBA(0.925, 0.910, 0.871, 1.000)	M0.00 S0.72	-
+Pan string 2	PBR ECE8DEFF	Assets/Experiments/Models/PBR ECE8DEFF.mat	Universal Render Pipeline/Lit	RGBA(0.925, 0.910, 0.871, 1.000)	M0.00 S0.72	-
+Pan string 3	PBR ECE8DEFF	Assets/Experiments/Models/PBR ECE8DEFF.mat	Universal Render Pipeline/Lit	RGBA(0.925, 0.910, 0.871, 1.000)	M0.00 S0.72	-
+Slotted mass disc	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Slotted mass slot	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Slotted mass 2 disc	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Slotted mass 2 slot	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Slotted mass 3 disc	PBR 707771FF	Assets/Experiments/Models/PBR 707771FF.mat	Universal Render Pipeline/Lit	RGBA(0.439, 0.467, 0.443, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Slotted mass 3 slot	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Leg	PBR ECE2DCFF	Assets/Experiments/Models/PBR ECE2DCFF.mat	Universal Render Pipeline/Lit	RGBA(0.925, 0.886, 0.863, 1.000)	M0.00 S0.72	-
+Leg 2	PBR ECE2DCFF	Assets/Experiments/Models/PBR ECE2DCFF.mat	Universal Render Pipeline/Lit	RGBA(0.925, 0.886, 0.863, 1.000)	M0.00 S0.72	-
+Leg 3	PBR ECE2DCFF	Assets/Experiments/Models/PBR ECE2DCFF.mat	Universal Render Pipeline/Lit	RGBA(0.925, 0.886, 0.863, 1.000)	M0.00 S0.72	-
+Leg 4	PBR ECE2DCFF	Assets/Experiments/Models/PBR ECE2DCFF.mat	Universal Render Pipeline/Lit	RGBA(0.925, 0.886, 0.863, 1.000)	M0.00 S0.72	-
+Axle	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Spoke	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Wheel	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Wheel back	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Pulley arm	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Pulley clamp	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Roller axle cap	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Roller axle cap 2	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Roller body	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Rotation marker	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Roller yoke bar	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Roller yoke side	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Roller yoke side 2	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+String eye	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Table apron	PBR ECE2DCFF	Assets/Experiments/Models/PBR ECE2DCFF.mat	Universal Render Pipeline/Lit	RGBA(0.925, 0.886, 0.863, 1.000)	M0.00 S0.72	-
+Table cord	PBR ECE8DEFF	Assets/Experiments/Models/PBR ECE8DEFF.mat	Universal Render Pipeline/Lit	RGBA(0.925, 0.910, 0.871, 1.000)	M0.00 S0.72	-
+Tabletop	PBR ECE2DCFF	Assets/Experiments/Models/PBR ECE2DCFF.mat	Universal Render Pipeline/Lit	RGBA(0.925, 0.886, 0.863, 1.000)	M0.00 S0.72	-

@@ -1,0 +1,7 @@
+Beaker water	enabled=True	active=True	shown=True	bounds=(0.2580, 0.0257, 0.5100)/(0.0396, 0.0058, 0.0396)	lossy=(0.0010, 0.0010, 0.0010)	verts=388	tris=288
+Beaker water 2	enabled=True	active=True	shown=True	bounds=(0.3150, 0.0459, 0.5100)/(0.0396, 0.0428, 0.0396)	lossy=(0.0010, 0.0010, 0.0010)	verts=388	tris=288
+Beaker water 3	enabled=True	active=True	shown=True	bounds=(0.3720, 0.0459, 0.5100)/(0.0396, 0.0428, 0.0396)	lossy=(0.0010, 0.0010, 0.0010)	verts=388	tris=288
+Inner cone	enabled=True	active=True	shown=True	bounds=(0.3720, 0.0154, 0.5100)/(0.0064, 0.0087, 0.0064)	lossy=(0.0010, 0.0010, 0.0010)	verts=295	tris=448
+Outer flame	enabled=True	active=True	shown=True	bounds=(0.3720, 0.0189, 0.5100)/(0.0116, 0.0159, 0.0116)	lossy=(0.0010, 0.0010, 0.0010)	verts=295	tris=448
+Leader Beaker water 3	enabled=False	active=True	shown=False	bounds=(0.2821, 0.0573, 0.4945)/(1.1797, 1.0228, 1.0309)	lossy=(0.0010, 0.0010, 0.0010)	verts=-1	tris=-1
+Leader Burner flame	enabled=False	active=True	shown=False	bounds=(0.2861, 0.0286, 0.4945)/(1.1717, 1.0191, 1.0309)	lossy=(0.0010, 0.0010, 0.0010)	verts=-1	tris=-1

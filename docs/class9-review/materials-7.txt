@@ -1,0 +1,18 @@
+D1_Bar	7 M_Dimension	Assets/Experiments/Models/Imported Finishes/7 M_Dimension.mat	Universal Render Pipeline/Lit	RGBA(0.310, 0.629, 0.836, 1.000)	M0.00 S0.55	-
+D1_Label	7 M_Dimension	Assets/Experiments/Models/Imported Finishes/7 M_Dimension.mat	Universal Render Pipeline/Lit	RGBA(0.310, 0.629, 0.836, 1.000)	M0.00 S0.55	-
+D2_Bar	7 M_Dimension	Assets/Experiments/Models/Imported Finishes/7 M_Dimension.mat	Universal Render Pipeline/Lit	RGBA(0.310, 0.629, 0.836, 1.000)	M0.00 S0.55	-
+D2_Label	7 M_Dimension	Assets/Experiments/Models/Imported Finishes/7 M_Dimension.mat	Universal Render Pipeline/Lit	RGBA(0.310, 0.629, 0.836, 1.000)	M0.00 S0.55	-
+D2_TickEnd	7 M_Dimension	Assets/Experiments/Models/Imported Finishes/7 M_Dimension.mat	Universal Render Pipeline/Lit	RGBA(0.310, 0.629, 0.836, 1.000)	M0.00 S0.55	-
+D2_TickO	7 M_Dimension	Assets/Experiments/Models/Imported Finishes/7 M_Dimension.mat	Universal Render Pipeline/Lit	RGBA(0.310, 0.629, 0.836, 1.000)	M0.00 S0.55	-
+MeterRod	7 M_Ruler	Assets/Experiments/Models/Imported Finishes/7 M_Ruler.mat	Universal Render Pipeline/Lit	RGBA(1.000, 1.000, 1.000, 1.000)	M0.00 S0.35	Assets/model/texture/principal of moments/1 1.png
+O_Label	7 M_Marker	Assets/Experiments/Models/Imported Finishes/7 M_Marker.mat	Universal Render Pipeline/Lit	RGBA(0.898, 0.310, 0.378, 1.000)	M0.00 S0.55	-
+O_Line	7 M_Line	Assets/Experiments/Models/Imported Finishes/7 M_Line.mat	Universal Render Pipeline/Lit	RGBA(0.378, 0.378, 0.378, 1.000)	M0.00 S0.55	-
+W1_Mass	7 M_Metal	Assets/Experiments/Models/Imported Finishes/7 M_Metal.mat	Universal Render Pipeline/Lit	RGBA(0.360, 0.390, 0.390, 1.000)	M0.00 S0.50	Assets/model/texture/principal of moments/2 1.png
+W1_Pointer	7 M_Line	Assets/Experiments/Models/Imported Finishes/7 M_Line.mat	Universal Render Pipeline/Lit	RGBA(0.378, 0.378, 0.378, 1.000)	M0.00 S0.55	-
+W1_PointLabel	7 M_Label	Assets/Experiments/Models/Imported Finishes/7 M_Label.mat	Universal Render Pipeline/Lit	RGBA(0.269, 0.332, 0.443, 1.000)	M0.00 S0.55	-
+W1_Text	7 M_Label	Assets/Experiments/Models/Imported Finishes/7 M_Label.mat	Universal Render Pipeline/Lit	RGBA(0.269, 0.332, 0.443, 1.000)	M0.00 S0.55	-
+W2_Mass	7 M_Metal	Assets/Experiments/Models/Imported Finishes/7 M_Metal.mat	Universal Render Pipeline/Lit	RGBA(0.360, 0.390, 0.390, 1.000)	M0.00 S0.50	Assets/model/texture/principal of moments/2 1.png
+W2_Pointer	7 M_Line	Assets/Experiments/Models/Imported Finishes/7 M_Line.mat	Universal Render Pipeline/Lit	RGBA(0.378, 0.378, 0.378, 1.000)	M0.00 S0.55	-
+W2_PointLabel	7 M_Label	Assets/Experiments/Models/Imported Finishes/7 M_Label.mat	Universal Render Pipeline/Lit	RGBA(0.269, 0.332, 0.443, 1.000)	M0.00 S0.55	-
+W2_Text	7 M_Label	Assets/Experiments/Models/Imported Finishes/7 M_Label.mat	Universal Render Pipeline/Lit	RGBA(0.269, 0.332, 0.443, 1.000)	M0.00 S0.55	-
+Wedge	AC683E	Assets/Experiments/Models/AC683E.mat	Universal Render Pipeline/Lit	RGBA(1.000, 1.000, 1.000, 1.000)	M0.00 S0.20	Assets/Experiments/Models/WoodGrain.png

@@ -15,7 +15,6 @@ public static class Class10Setup
 {
     const string Folder = "Assets/Experiments/Class10";
     const string SourceScene = "Assets/Scenes/SampleScene.unity";
-    static readonly Dictionary<Color32, Material> materials = new Dictionary<Color32, Material>();
 
     [Serializable]
     sealed class BookManifest
@@ -40,7 +39,14 @@ public static class Class10Setup
         Directory.CreateDirectory(Folder);
         Directory.CreateDirectory("Library/BeforeClass10");
         AssetDatabase.Refresh();
-        materials.Clear();
+        var normalPath = Folder + "/Surface Textures/Cast instrument normal.png";
+        if (AssetImporter.GetAtPath(normalPath) is TextureImporter normal && normal.textureType != TextureImporterType.NormalMap)
+        {
+            normal.textureType = TextureImporterType.NormalMap;
+            normal.SaveAndReimport();
+        }
+        materialFactory = null;
+        ApparatusMeshes.ClearCache();
         var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
         if (!font) throw new InvalidOperationException("The existing label font is missing.");
 
@@ -58,31 +64,36 @@ public static class Class10Setup
                 var manager = Components<ReferenceImageExperiments>(scene).Single();
                 var data = new SerializedObject(manager);
                 var entries = data.FindProperty("experiments");
-                for (int i = entries.arraySize - 1; i >= 0; i--)
+                var existingEntries = new Dictionary<int, int>();
+                for (int i = 0; i < entries.arraySize; i++)
                 {
                     var entry = entries.GetArrayElementAtIndex(i);
                     int number = entry.FindPropertyRelative("Number").intValue;
-                    if (number >= 101 && number <= 112) entries.DeleteArrayElementAtIndex(i);
+                    if (number >= 101 && number <= 112) existingEntries.Add(number, i);
                 }
-                data.ApplyModifiedPropertiesWithoutUndo();
-                foreach (var target in targets.Where(t => Class10Book.IsTarget(t.TargetName)))
-                    UnityEngine.Object.DestroyImmediate(target.gameObject);
-                var oldGroup = scene.GetRootGameObjects().SingleOrDefault(g => g.name == "Class 10 Book");
-                if (oldGroup)
-                {
-                    if (oldGroup.transform.childCount != 0)
-                        throw new InvalidOperationException("Class 10 Book contains unrecognized objects; preserve them before rebuilding.");
-                    UnityEngine.Object.DestroyImmediate(oldGroup);
-                }
-                var group = new GameObject("Class 10 Book").transform;
-                int offset = entries.arraySize;
-                entries.arraySize += Class10Book.Entries.Length;
+                var group = scene.GetRootGameObjects().SingleOrDefault(g => g.name == "Class 10 Book") ?? new GameObject("Class 10 Book");
                 foreach (var book in Class10Book.Entries)
                 {
-                    var targetObject = new GameObject("Class 10 - " + book.Title + " Image Target");
-                    targetObject.transform.SetParent(group, false);
-                    targetObject.transform.localPosition = new Vector3((book.Number - 1) % 4 * .30f, 0, 1 + (book.Number - 1) / 4 * .30f);
-                    var target = targetObject.AddComponent<ImageTargetBehaviour>();
+                    var target = targets.SingleOrDefault(t => t.TargetName == book.TargetName);
+                    if (!target)
+                    {
+                        var targetObject = new GameObject("Class 10 - " + book.Title + " Image Target");
+                        targetObject.transform.SetParent(group.transform, false);
+                        targetObject.transform.localPosition = new Vector3((book.Number - 1) % 4 * .30f, 0, 1 + (book.Number - 1) / 4 * .30f);
+                        target = targetObject.AddComponent<ImageTargetBehaviour>();
+                    }
+                    // Mobile targets start inactive, but the mesh and animation bakers need active children.
+                    target.gameObject.SetActive(true);
+                    int number = 100 + book.Number;
+                    if (!existingEntries.TryGetValue(number, out int index))
+                    {
+                        index = entries.arraySize;
+                        entries.arraySize++;
+                    }
+                    var entry = entries.GetArrayElementAtIndex(index);
+                    var previous = existingEntries.ContainsKey(number) ? entry.FindPropertyRelative("Model").objectReferenceValue as Animation : null;
+                    if (previous && previous.GetComponentInParent<ImageTargetBehaviour>(true) != target)
+                        throw new InvalidOperationException("The existing model belongs to another target: " + book.Title);
                     var targetData = new SerializedObject(target);
                     var image = database.Descendants("ImageTarget").Single(e => (string)e.Attribute("name") == book.TargetName);
                     var size = ((string)image.Attribute("size")).Split(' ').Select(v => float.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
@@ -98,6 +109,7 @@ public static class Class10Setup
                     var model = new GameObject(book.Title);
                     model.transform.SetParent(target.transform, false);
                     model.transform.localScale = Vector3.one * .001f;
+                    ApparatusMeshes.ClearCache();
                     var apparatus = new Class10ExperimentModel(model.transform, MaterialFor);
                     var pose = apparatus.Build(book.Number);
                     pose(0);
@@ -119,7 +131,7 @@ public static class Class10Setup
                     player.playAutomatically = false;
                     player.cullingType = AnimationCullingType.AlwaysAnimate;
                     var tap = model.AddComponent<ExperimentTapAnimation>();
-                    tap.referenceNumber = 100 + book.Number;
+                    tap.referenceNumber = number;
                     tap.animationPlayer = player;
                     tap.duration = 12;
                     tap.procedureSteps = book.Steps;
@@ -129,11 +141,11 @@ public static class Class10Setup
                     hitArea.center = bounds.center;
                     hitArea.size = Vector3.Max(bounds.size, Vector3.one);
                     AddLabels(model.transform, book.Title, tap, apparatus, bounds, font);
-                    model.SetActive(false);
-                    var entry = entries.GetArrayElementAtIndex(offset + book.Number - 1);
-                    entry.FindPropertyRelative("Number").intValue = 100 + book.Number;
+                    model.SetActive(path == SourceScene);
+                    entry.FindPropertyRelative("Number").intValue = number;
                     entry.FindPropertyRelative("Target").objectReferenceValue = target;
                     entry.FindPropertyRelative("Model").objectReferenceValue = player;
+                    if (previous) UnityEngine.Object.DestroyImmediate(previous.gameObject);
                 }
                 data.ApplyModifiedPropertiesWithoutUndo();
                 if (Components<ImageTargetBehaviour>(scene).Length != 25)
@@ -150,6 +162,7 @@ public static class Class10Setup
                     foreach (var target in allTargets) target.gameObject.SetActive(false);
                 }
                 AssetDatabase.SaveAssets();
+                ApparatusMaterials.ClassroomLighting();
                 if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save " + path);
             }
             File.WriteAllText(Folder + "/Class10Book.json", JsonUtility.ToJson(new BookManifest(), true));
@@ -159,48 +172,19 @@ public static class Class10Setup
         Debug.Log("CLASS10_BUILD_OK: twelve book experiments added alongside all thirteen Class 9 experiments in both scenes.");
     }
 
-    static Material MaterialFor(Color32 color)
-    {
-        if (materials.TryGetValue(color, out var cached)) return cached;
-        string path = Folder + "/" + ColorUtility.ToHtmlStringRGBA(color) + ".mat";
-        var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-        if (!material)
-        {
-            material = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = color };
-            material.SetFloat("_Smoothness", color.a < 255 ? .8f : .4f);
-            if (color.a < 255)
-            {
-                material.SetFloat("_Surface", 1);
-                material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-                material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-                material.SetFloat("_ZWrite", 0);
-                material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-                material.renderQueue = (int)RenderQueue.Transparent;
-            }
-            AssetDatabase.CreateAsset(material, path);
-        }
-        materials.Add(color, material);
-        return material;
-    }
+    static Func<Color32, Material> materialFactory;
+
+    static Material MaterialFor(Color32 color) =>
+        (materialFactory ??= ApparatusMaterials.Factory(Folder))(color);
 
     static void SaveMeshes(Transform model, int number)
     {
-        int index = 0;
-        foreach (var filter in model.GetComponentsInChildren<MeshFilter>())
-        {
-            if (filter.GetComponent<TMP_Text>()) continue;
-            var mesh = filter.sharedMesh;
-            if (!mesh || !string.IsNullOrEmpty(AssetDatabase.GetAssetPath(mesh))) continue;
-            string path = Folder + "/Class 10 " + number.ToString("00") + " Mesh " + index++ + ".asset";
-            var saved = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-            if (saved)
-            {
-                EditorUtility.CopySerialized(mesh, saved);
-                filter.sharedMesh = saved;
-                UnityEngine.Object.DestroyImmediate(mesh);
-            }
-            else AssetDatabase.CreateAsset(mesh, path);
-        }
+        // Older builds saved one file per mesh; the rounded geometry now lives in one container per experiment.
+        foreach (var old in AssetDatabase.FindAssets("t:Mesh", new[] { Folder })
+            .Select(AssetDatabase.GUIDToAssetPath)
+            .Where(p => Path.GetFileName(p).StartsWith("Class 10 " + number.ToString("00") + " Mesh ")).ToArray())
+            AssetDatabase.DeleteAsset(old);
+        ApparatusMaterials.SaveMeshes(model, Folder + "/Class 10 " + number.ToString("00") + " Meshes.asset");
     }
 
     static Bounds ModelBounds(Transform model, AnimationClip clip)
@@ -240,7 +224,9 @@ public static class Class10Setup
         tap.labelledParts = apparatus.LabelledParts.ToArray();
         tap.leaderLines = new LineRenderer[tap.labelledParts.Length];
         tap.labels = new TextMeshPro[tap.labelledParts.Length + 2];
-        tap.labels[0] = Label("Class 10 - " + title, new Vector3(bounds.center.x, bounds.max.y + height * 2, bounds.min.z), size * 1.7f, height * 1.25f);
+        // Above the back edge: from the front and side views the billboarded title then projects above the apparatus
+        // instead of across the meters and parts at the front of the board.
+        tap.labels[0] = Label("Class 10 - " + title, new Vector3(bounds.center.x, bounds.max.y + height * 2, bounds.max.z), size * 1.4f, height);
         tap.labels[1] = Label("Tap the model to start", new Vector3(bounds.center.x, bounds.min.y - height * 2.5f, bounds.min.z), size * 1.9f, height);
         tap.procedureLabel = tap.labels[1];
         for (int i = 0; i < tap.labelledParts.Length; i++)
@@ -259,6 +245,8 @@ public static class Class10Setup
             line.sharedMaterial = MaterialFor(new Color32(36, 49, 66, 255));
             line.SetPosition(0, label.transform.position);
             line.SetPosition(1, tap.labelledParts[i].position);
+            label.gameObject.SetActive(false);
+            line.gameObject.SetActive(false);
             tap.leaderLines[i] = line;
         }
         tap.UpdateLabels(ExperimentTapAnimation.ActiveCamera());

@@ -1,0 +1,51 @@
+Beam	VernierSteel	Assets/model/Vernier/VernierSteel.mat	Universal Render Pipeline/Lit	RGBA(0.900, 0.910, 0.930, 1.000)	M0.00 S0.84	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+BeamEdgeTop	VernierPlate	Assets/model/Vernier/VernierPlate.mat	Universal Render Pipeline/Lit	RGBA(0.860, 0.870, 0.890, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+EndBlock	VernierPlate	Assets/model/Vernier/VernierPlate.mat	Universal Render Pipeline/Lit	RGBA(0.860, 0.870, 0.890, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+EndScrewBottom	VernierDark	Assets/model/Vernier/VernierDark.mat	Universal Render Pipeline/Lit	RGBA(0.200, 0.210, 0.230, 1.000)	M0.00 S0.55	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+EndScrewTop	VernierDark	Assets/model/Vernier/VernierDark.mat	Universal Render Pipeline/Lit	RGBA(0.200, 0.210, 0.230, 1.000)	M0.00 S0.55	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+FixedLowerJaw	VernierSteel	Assets/model/Vernier/VernierSteel.mat	Universal Render Pipeline/Lit	RGBA(0.900, 0.910, 0.930, 1.000)	M0.00 S0.84	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+FixedLowerTip	VernierPlate	Assets/model/Vernier/VernierPlate.mat	Universal Render Pipeline/Lit	RGBA(0.860, 0.870, 0.890, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+FixedUpperJaw	VernierSteel	Assets/model/Vernier/VernierSteel.mat	Universal Render Pipeline/Lit	RGBA(0.900, 0.910, 0.930, 1.000)	M0.00 S0.84	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+InchScale	VernierInk	Assets/model/Vernier/VernierInk.mat	Universal Render Pipeline/Lit	RGBA(0.020, 0.020, 0.025, 1.000)	M0.00 S0.25	-
+MmScale	VernierInk	Assets/model/Vernier/VernierInk.mat	Universal Render Pipeline/Lit	RGBA(0.020, 0.020, 0.025, 1.000)	M0.00 S0.25	-
+BackPlate	VernierSteel	Assets/model/Vernier/VernierSteel.mat	Universal Render Pipeline/Lit	RGBA(0.900, 0.910, 0.930, 1.000)	M0.00 S0.84	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+DepthBlade	VernierSteel	Assets/model/Vernier/VernierSteel.mat	Universal Render Pipeline/Lit	RGBA(0.900, 0.910, 0.930, 1.000)	M0.00 S0.84	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+DepthRod	VernierSteel	Assets/model/Vernier/VernierSteel.mat	Universal Render Pipeline/Lit	RGBA(0.900, 0.910, 0.930, 1.000)	M0.00 S0.84	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+InchVernierScale	VernierInk	Assets/model/Vernier/VernierInk.mat	Universal Render Pipeline/Lit	RGBA(0.020, 0.020, 0.025, 1.000)	M0.00 S0.25	-
+InchWindowLine	VernierInk	Assets/model/Vernier/VernierInk.mat	Universal Render Pipeline/Lit	RGBA(0.020, 0.020, 0.025, 1.000)	M0.00 S0.25	-
+KnurlRidge0	VernierDark	Assets/model/Vernier/VernierDark.mat	Universal Render Pipeline/Lit	RGBA(0.200, 0.210, 0.230, 1.000)	M0.00 S0.55	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+KnurlRidge1	VernierDark	Assets/model/Vernier/VernierDark.mat	Universal Render Pipeline/Lit	RGBA(0.200, 0.210, 0.230, 1.000)	M0.00 S0.55	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+KnurlRidge2	VernierDark	Assets/model/Vernier/VernierDark.mat	Universal Render Pipeline/Lit	RGBA(0.200, 0.210, 0.230, 1.000)	M0.00 S0.55	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+KnurlRidge3	VernierDark	Assets/model/Vernier/VernierDark.mat	Universal Render Pipeline/Lit	RGBA(0.200, 0.210, 0.230, 1.000)	M0.00 S0.55	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+KnurlRidge4	VernierDark	Assets/model/Vernier/VernierDark.mat	Universal Render Pipeline/Lit	RGBA(0.200, 0.210, 0.230, 1.000)	M0.00 S0.55	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+KnurlRidge5	VernierDark	Assets/model/Vernier/VernierDark.mat	Universal Render Pipeline/Lit	RGBA(0.200, 0.210, 0.230, 1.000)	M0.00 S0.55	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+KnurlRidge6	VernierDark	Assets/model/Vernier/VernierDark.mat	Universal Render Pipeline/Lit	RGBA(0.200, 0.210, 0.230, 1.000)	M0.00 S0.55	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+KnurlRidge7	VernierDark	Assets/model/Vernier/VernierDark.mat	Universal Render Pipeline/Lit	RGBA(0.200, 0.210, 0.230, 1.000)	M0.00 S0.55	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+KnurlRidge8	VernierDark	Assets/model/Vernier/VernierDark.mat	Universal Render Pipeline/Lit	RGBA(0.200, 0.210, 0.230, 1.000)	M0.00 S0.55	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+KnurlRidge9	VernierDark	Assets/model/Vernier/VernierDark.mat	Universal Render Pipeline/Lit	RGBA(0.200, 0.210, 0.230, 1.000)	M0.00 S0.55	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+KnurlRidge10	VernierDark	Assets/model/Vernier/VernierDark.mat	Universal Render Pipeline/Lit	RGBA(0.200, 0.210, 0.230, 1.000)	M0.00 S0.55	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+KnurlRidge11	VernierDark	Assets/model/Vernier/VernierDark.mat	Universal Render Pipeline/Lit	RGBA(0.200, 0.210, 0.230, 1.000)	M0.00 S0.55	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+KnurlRidge12	VernierDark	Assets/model/Vernier/VernierDark.mat	Universal Render Pipeline/Lit	RGBA(0.200, 0.210, 0.230, 1.000)	M0.00 S0.55	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+KnurlRidge13	VernierDark	Assets/model/Vernier/VernierDark.mat	Universal Render Pipeline/Lit	RGBA(0.200, 0.210, 0.230, 1.000)	M0.00 S0.55	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+KnurlRidge14	VernierDark	Assets/model/Vernier/VernierDark.mat	Universal Render Pipeline/Lit	RGBA(0.200, 0.210, 0.230, 1.000)	M0.00 S0.55	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+KnurlRidge15	VernierDark	Assets/model/Vernier/VernierDark.mat	Universal Render Pipeline/Lit	RGBA(0.200, 0.210, 0.230, 1.000)	M0.00 S0.55	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+KnurlRidge16	VernierDark	Assets/model/Vernier/VernierDark.mat	Universal Render Pipeline/Lit	RGBA(0.200, 0.210, 0.230, 1.000)	M0.00 S0.55	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+KnurlRidge17	VernierDark	Assets/model/Vernier/VernierDark.mat	Universal Render Pipeline/Lit	RGBA(0.200, 0.210, 0.230, 1.000)	M0.00 S0.55	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+KnurlRidge18	VernierDark	Assets/model/Vernier/VernierDark.mat	Universal Render Pipeline/Lit	RGBA(0.200, 0.210, 0.230, 1.000)	M0.00 S0.55	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+KnurlRidge19	VernierDark	Assets/model/Vernier/VernierDark.mat	Universal Render Pipeline/Lit	RGBA(0.200, 0.210, 0.230, 1.000)	M0.00 S0.55	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+KnurlRidge20	VernierDark	Assets/model/Vernier/VernierDark.mat	Universal Render Pipeline/Lit	RGBA(0.200, 0.210, 0.230, 1.000)	M0.00 S0.55	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+KnurlRidge21	VernierDark	Assets/model/Vernier/VernierDark.mat	Universal Render Pipeline/Lit	RGBA(0.200, 0.210, 0.230, 1.000)	M0.00 S0.55	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+KnurlRidge22	VernierDark	Assets/model/Vernier/VernierDark.mat	Universal Render Pipeline/Lit	RGBA(0.200, 0.210, 0.230, 1.000)	M0.00 S0.55	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+KnurlRidge23	VernierDark	Assets/model/Vernier/VernierDark.mat	Universal Render Pipeline/Lit	RGBA(0.200, 0.210, 0.230, 1.000)	M0.00 S0.55	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+LockKnob	VernierKnurl	Assets/model/Vernier/VernierKnurl.mat	Universal Render Pipeline/Lit	RGBA(0.550, 0.560, 0.580, 1.000)	M0.00 S0.60	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+LockScrew	VernierDark	Assets/model/Vernier/VernierDark.mat	Universal Render Pipeline/Lit	RGBA(0.200, 0.210, 0.230, 1.000)	M0.00 S0.55	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+SlidingLowerJaw	VernierSteel	Assets/model/Vernier/VernierSteel.mat	Universal Render Pipeline/Lit	RGBA(0.900, 0.910, 0.930, 1.000)	M0.00 S0.84	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+SlidingLowerTip	VernierPlate	Assets/model/Vernier/VernierPlate.mat	Universal Render Pipeline/Lit	RGBA(0.860, 0.870, 0.890, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+SlidingUpperJaw	VernierSteel	Assets/model/Vernier/VernierSteel.mat	Universal Render Pipeline/Lit	RGBA(0.900, 0.910, 0.930, 1.000)	M0.00 S0.84	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+ThumbRoller	VernierSteel	Assets/model/Vernier/VernierSteel.mat	Universal Render Pipeline/Lit	RGBA(0.900, 0.910, 0.930, 1.000)	M0.00 S0.84	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+TopBlock	VernierSteel	Assets/model/Vernier/VernierSteel.mat	Universal Render Pipeline/Lit	RGBA(0.900, 0.910, 0.930, 1.000)	M0.00 S0.84	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+TopBlockBevel	VernierPlate	Assets/model/Vernier/VernierPlate.mat	Universal Render Pipeline/Lit	RGBA(0.860, 0.870, 0.890, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+VernierPlate	VernierPlate	Assets/model/Vernier/VernierPlate.mat	Universal Render Pipeline/Lit	RGBA(0.860, 0.870, 0.890, 1.000)	M0.00 S0.58	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+VernierScale	VernierInk	Assets/model/Vernier/VernierInk.mat	Universal Render Pipeline/Lit	RGBA(0.020, 0.020, 0.025, 1.000)	M0.00 S0.25	-
+VernierWindowLine	VernierInk	Assets/model/Vernier/VernierInk.mat	Universal Render Pipeline/Lit	RGBA(0.020, 0.020, 0.025, 1.000)	M0.00 S0.25	-
+Bar	Workpiece	Assets/model/Vernier/Workpiece.mat	Universal Render Pipeline/Lit	RGBA(0.930, 0.720, 0.420, 1.000)	M0.00 S0.72	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png

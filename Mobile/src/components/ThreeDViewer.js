@@ -1,5 +1,7 @@
 import * as THREE from "three";
+import { toByteArray } from 'base64-js';
 import { Asset } from 'expo-asset';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import React, { Suspense, useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import {
   View,
@@ -15,6 +17,7 @@ import {
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   useAnimatedStyle,
+  useAnimatedReaction,
   useSharedValue,
   withSpring,
   withTiming,
@@ -40,9 +43,11 @@ import { CircuitViewerSvg } from './illustrations/CircuitViewerSvg';
 import { MechanicalGearViewerSvg } from './illustrations/MechanicalGearViewerSvg';
 import { Class9ApparatusSvg } from './illustrations/Class9ApparatusSvg';
 import { class10ModelPreviews } from '../data/class10Images';
+import { class10ModelBytes } from '../data/class10ModelBytes';
 import { class9ProceduralModelIds, isProceduralDiagramModel } from '../data/diagramModelRegistry';
 import { Canvas, useFrame, useThree, OrbitControls, useGLTF } from './threeRenderer';
 import { changeOrbitCameraDistance, fitPerspectiveCameraToBounds } from './viewer/modelFraming';
+import { ProjectedDiagramModel } from './viewer/ProjectedDiagramModel';
 
 const isFiberSupported = Boolean(Canvas && OrbitControls && useGLTF && useThree);
 
@@ -70,6 +75,7 @@ const INERTIA_THRESHOLD = 0.05;
 const IDLE_RESUME_MS = 2000;
 const ENTRY_DURATION_MS = 600;
 const RESET_DURATION_MS = 400;
+const MOBILE_PROJECTION_INTERVAL_MS = 66;
 const SCREEN_WIDTH = Dimensions.get('window').width;
 
 /**
@@ -103,8 +109,13 @@ function PhysicsFallbackMesh({ autoRotate = true } = {}) {
  * 3D Model Renderer using useGLTF with memory cleanup and AnimationMixer support.
  * Plays embedded GLTF animation clips if present.
  */
+function UrlModelMesh({ uri, ...props }) {
+  const gltf = useGLTF(uri);
+  return <ModelMesh gltf={gltf} {...props} />;
+}
+
 function ModelMesh({
-  uri,
+  gltf,
   scale = 1,
   position = [0, 0, 0],
   rotation = [0, 0, 0],
@@ -115,7 +126,6 @@ function ModelMesh({
   animationState, // { playing: bool, clipIndex: number } ref
   controlledAnimation = false,
 } = {}) {
-  const gltf = useGLTF ? useGLTF(uri) : null;
   const { camera, size } = useThree();
   const modelBounds = useMemo(() => gltf?.scene ? new THREE.Box3().setFromObject(gltf.scene) : null, [gltf]);
   const modelCenter = useMemo(() => modelBounds?.getCenter(new THREE.Vector3()) || new THREE.Vector3(), [modelBounds]);
@@ -251,13 +261,15 @@ export const ThreeDViewer = ({
 
   // WebGL loading state with strict safety timeout
   const isProceduralModel = isProceduralDiagramModel(diagramId);
-  const [loadingWebGL, setLoadingWebGL] = useState(isFiberSupported && !isProceduralModel);
-  const [webGLFailed, setWebGLFailed] = useState(!isFiberSupported || isProceduralModel);
+  const class10Model = /^10[1-9]$|^11[0-2]$/.test(String(diagramId));
+  const localClass10 = class10Model && Platform.OS === 'android';
+  // On Android, run the small Class 10 scenes without starting an Expo GL surface.
+  const [loadingWebGL, setLoadingWebGL] = useState(localClass10 || (isFiberSupported && !isProceduralModel));
+  const [webGLFailed, setWebGLFailed] = useState(!isFiberSupported || isProceduralModel || localClass10);
   const orbitRef = useRef(null);
   const webGLReadyRef = useRef(false);
   const modelLoadedRef = useRef(false);
   const animationStateRef = useRef({ playing: true, clipIndex: 0 });
-  const class10Model = /^10[1-9]$|^11[0-2]$/.test(String(diagramId));
   const windowSize = Dimensions.get('window');
   const fullscreenCameraScale = isFullscreen
     ? Math.max(1, windowSize.height / 320 * (windowSize.width - 32) / windowSize.width)
@@ -357,7 +369,14 @@ export const ThreeDViewer = ({
   const lastAutoRotateTime = useRef(0);
 
   useEffect(() => {
-    if (!webGLFailed) return; // WebGL uses useFrame instead
+    if (!webGLFailed || !autoRotateProp) return; // WebGL uses useFrame instead
+    if (localClass10) {
+      const timer = setInterval(() => {
+        if (!autoRotateActive.current || isTouching.value) return;
+        yawAngle.value = (yawAngle.value + autoRotateSpeed * MOBILE_PROJECTION_INTERVAL_MS * .03) % 360;
+      }, MOBILE_PROJECTION_INTERVAL_MS);
+      return () => clearInterval(timer);
+    }
 
     const autoRotateTick = (timestamp) => {
       if (!autoRotateActive.current || isTouching.value) {
@@ -384,7 +403,7 @@ export const ThreeDViewer = ({
         autoRotateRafRef.current = null;
       }
     };
-  }, [webGLFailed, autoRotateSpeed]);
+  }, [webGLFailed, localClass10, autoRotateProp, autoRotateSpeed]);
 
   // ─── Cleanup on unmount ───
   useEffect(() => {
@@ -409,9 +428,9 @@ export const ThreeDViewer = ({
 
   const onTouchEnd = useCallback(() => {
     startIdleTimer();
-    startInertiaLoop();
+    if (!localClass10) startInertiaLoop();
     if (onInteractionEnd) onInteractionEnd();
-  }, [onInteractionEnd, startIdleTimer, startInertiaLoop]);
+  }, [localClass10, onInteractionEnd, startIdleTimer, startInertiaLoop]);
 
   // One-finger drag → rotate (yaw + pitch)
   // Uses delta-from-start so the model tracks the finger exactly and
@@ -504,38 +523,32 @@ export const ThreeDViewer = ({
   }));
 
   // JS-thread readable copies of shared values for passing to SVG prop callbacks.
-  const [svgYaw, setSvgYaw] = useState(0);
-  const [svgPitch, setSvgPitch] = useState(0);
-
-  // Sync shared values → React state so SVG viewers re-render with correct angles.
-  // IMPORTANT: only call setState when the value actually changed.
-  // Calling setState unconditionally every rAF frame causes React to schedule
-  // a re-render on every frame → which fires the effect again → infinite loop.
-  const svgSyncRef = useRef(null);
-  const prevYawRef = useRef(0);
-  const prevPitchRef = useRef(0);
-  useEffect(() => {
-    if (!webGLFailed) return;
-    let alive = true;
-    const sync = () => {
-      if (!alive) return;
-      const y = Number.isFinite(yawAngle.value) ? yawAngle.value : 0;
-      const p = Number.isFinite(pitchAngle.value) ? pitchAngle.value : 0;
-      // Only call setState when something actually changed
-      if (y !== prevYawRef.current || p !== prevPitchRef.current) {
-        prevYawRef.current = y;
-        prevPitchRef.current = p;
-        setSvgYaw(y);
-        setSvgPitch(p);
-      }
-      svgSyncRef.current = requestAnimationFrame(sync);
-    };
-    svgSyncRef.current = requestAnimationFrame(sync);
-    return () => {
-      alive = false;
-      if (svgSyncRef.current) cancelAnimationFrame(svgSyncRef.current);
-    };
-  }, [webGLFailed]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [[svgYaw, svgPitch], setSvgRotation] = useState([0, 0]);
+  const nextSvgRotation = useRef(null);
+  const svgUpdateTimer = useRef(null);
+  const setSvgAngles = useCallback((yaw, pitch) => {
+    if (!localClass10) {
+      setSvgRotation([yaw, pitch]);
+      return;
+    }
+    // Keep just the most recent drag position while the native SVG is drawing.
+    nextSvgRotation.current = [yaw, pitch];
+    if (svgUpdateTimer.current !== null) return;
+    svgUpdateTimer.current = setTimeout(() => {
+      svgUpdateTimer.current = null;
+      setSvgRotation(nextSvgRotation.current);
+    }, MOBILE_PROJECTION_INTERVAL_MS);
+  }, [localClass10]);
+  useEffect(() => () => clearTimeout(svgUpdateTimer.current), []);
+  useAnimatedReaction(() => {
+    if (!webGLFailed) return null;
+    const step = localClass10 ? 2 : 1;
+    return [Math.round(yawAngle.value / step) * step, Math.round(pitchAngle.value / step) * step];
+  }, (angles, previous) => {
+    if (angles && (angles[0] !== previous?.[0] || angles[1] !== previous?.[1])) {
+      runOnJS(setSvgAngles)(angles[0], angles[1]);
+    }
+  }, [webGLFailed, localClass10, setSvgAngles]);
 
 
   // ─── Animation system ───────────────────────────────────────────────────
@@ -577,6 +590,7 @@ export const ThreeDViewer = ({
   useEffect(() => {
     if (animationMode && !prevAnimMode.current) {
       // Entering animation mode: reset to beginning
+      animProgressRef.current = 0;
       setAnimProgress(0);
       setAnimPlaying(false);
       setAnimPose({ slide: 0, yawTarget: -24, pitchTarget: 10, zoomTarget: 1, caption: '', formula: null, label: '', stepIndex: 0 });
@@ -595,7 +609,20 @@ export const ThreeDViewer = ({
   const animProgressRef = useRef(0); // mirror of animProgress, readable inside rAF without closure stale
 
   useEffect(() => {
-    if (!animationMode || !animPlaying || !animEntryRef.current?.available) {
+    if (!animationMode || !animPlaying) return;
+    if (localClass10) {
+      let previous = Date.now();
+      const timer = setInterval(() => {
+        const now = Date.now();
+        const next = Math.min(1, animProgressRef.current + (now - previous) * animSpeedRef.current / 3000);
+        previous = now;
+        animProgressRef.current = next;
+        setAnimProgress(next);
+        if (next === 1) setAnimPlaying(false);
+      }, 100);
+      return () => clearInterval(timer);
+    }
+    if (!animEntryRef.current?.available) {
       if (animTickRef.current) {
         cancelAnimationFrame(animTickRef.current);
         animTickRef.current = null;
@@ -654,7 +681,7 @@ export const ThreeDViewer = ({
       if (animTickRef.current) cancelAnimationFrame(animTickRef.current);
       animTickRef.current = null;
     };
-  }, [animationMode, animPlaying]); // speed is read via ref, entry via ref
+  }, [animationMode, animPlaying, localClass10]); // speed is read via ref, entry via ref
 
   // When scrubbing / stepping (not playing), update pose immediately without a tick loop.
   useEffect(() => {
@@ -789,13 +816,23 @@ export const ThreeDViewer = ({
 
   // Resolve Asset URI
   const [resolvedUri, setResolvedUri] = useState(null);
+  const [nativeModel, setNativeModel] = useState(null);
+  const nativeGltf = nativeModel?.id === diagramId ? nativeModel.gltf : null;
   useEffect(() => {
     let active = true;
     modelLoadedRef.current = false;
     if (!modelPath) return () => { active = false; };
     const resolveModel = async () => {
       try {
-        if (typeof modelPath === 'number' && Platform.OS !== 'web') {
+        if (localClass10) {
+          const model = class10ModelBytes[diagramId];
+          if (!model) throw new Error('The Class 10 model is missing from the app bundle');
+          const gltf = await new GLTFLoader().parseAsync(toByteArray(model).buffer, '');
+          if (active) {
+            setNativeModel({ id: diagramId, gltf });
+            setLoadingWebGL(false);
+          }
+        } else if (typeof modelPath === 'number' && Platform.OS !== 'web') {
           // Android packages GLBs as raw resources. GLTFLoader needs an actual
           // readable file URI, which Expo Asset copies from the APK locally.
           const asset = await Asset.fromModule(modelPath).downloadAsync();
@@ -817,7 +854,7 @@ export const ThreeDViewer = ({
     };
     void resolveModel();
     return () => { active = false; };
-  }, [modelPath, onError]);
+  }, [diagramId, localClass10, modelPath, onError]);
 
   useEffect(() => {
     if (!resolvedUri || webGLFailed) return;
@@ -871,6 +908,13 @@ export const ThreeDViewer = ({
   // (that caused the flat-paper / sliver bug).
   const renderDiagramVisual = () => {
     if (class10Model) {
+      if (nativeGltf) return (
+        <ProjectedDiagramModel scene={nativeGltf.scene} yaw={svgYaw} pitch={svgPitch}
+          clip={nativeGltf.animations[0]} progress={animationMode ? animProgress : 0}
+          width={Math.max(160, Math.min(viewportLayout.width - 48, 640))}
+          height={Math.max(140, Math.min(viewportLayout.height * 0.76, 360))} />
+      );
+      if (localClass10 && loadingWebGL) return null;
       return (
         <View style={{ alignItems: 'center', gap: 8 }}>
           <Image
@@ -970,7 +1014,7 @@ export const ThreeDViewer = ({
     );
   };
 
-  const totalDurationMs = animEntry?.totalMs || 45000;
+  const totalDurationMs = localClass10 ? 3000 : animEntry?.totalMs || 45000;
 
   return (
     <View style={[styles.container, style]}>
@@ -993,7 +1037,7 @@ export const ThreeDViewer = ({
         />
 
         {/* 1. WebGL 3D Canvas (If Fiber is available without errors) */}
-        {isFiberSupported && !webGLFailed ? (
+        {!localClass10 && isFiberSupported && !webGLFailed ? (
           <ModelCanvasErrorBoundary onError={(error) => {
             console.warn('[ThreeDViewer] 3D canvas failed:', error?.message || error);
             setLoadingWebGL(false);
@@ -1039,7 +1083,7 @@ export const ThreeDViewer = ({
 
             <Suspense fallback={null}>
               {resolvedUri ? (
-                <ModelMesh
+                <UrlModelMesh
                   uri={resolvedUri}
                   controlsRef={orbitRef}
                   scale={initialScale}

@@ -33,6 +33,7 @@ public class VernierCaliperController : MonoBehaviour, IExperimentController
     bool animating, practical;
     int animPhase;                   // 0 opening, 1 closing, 2 holding
     float holdTimer;
+    float phaseTime, phaseFrom;      // eased jaw travel: same phase lengths as a steady animationSpeedMmPerSec
     float lastQuantizedMm = -1f;
     Vector3 sliderStart;
     string lang = "en";
@@ -70,18 +71,30 @@ public class VernierCaliperController : MonoBehaviour, IExperimentController
         switch (animPhase)
         {
             case 0:
-                SetOpeningMm(openingMm + animationSpeedMmPerSec * Time.deltaTime);
-                if (openingMm >= animationOpenMm - 0.001f) animPhase = 1;
+                if (Travel(animationOpenMm)) { animPhase = 1; phaseFrom = openingMm; }
                 break;
             case 1:
-                SetOpeningMm(openingMm - animationSpeedMmPerSec * Time.deltaTime);
-                if (Clamped) { animPhase = 2; holdTimer = 0f; SetState("jaws_clamped"); }
+                // Eases off and comes to rest on the workpiece, at the same moment the steady close used to reach it.
+                if (Travel(targetWidthMm)) { SetOpeningMm(targetWidthMm); animPhase = 2; holdTimer = 0f; SetState("jaws_clamped"); }
                 break;
             default:
                 holdTimer += Time.deltaTime;
-                if (holdTimer >= animationHoldSeconds) { animPhase = 0; SetState("animation_playing"); }
+                if (holdTimer >= animationHoldSeconds) { animPhase = 0; phaseTime = 0f; phaseFrom = openingMm; SetState("animation_playing"); }
                 break;
         }
+    }
+
+    /// Moves the jaw from phaseFrom toward <paramref name="toMm"/> with a smoothstep ease (starts and stops gently);
+    /// the phase lasts as long as a steady move at animationSpeedMmPerSec. Returns true when the phase is complete.
+    bool Travel(float toMm)
+    {
+        float duration = Mathf.Abs(toMm - phaseFrom) / Mathf.Max(animationSpeedMmPerSec, 0.01f);
+        phaseTime += Time.deltaTime;
+        float u = duration > 0f ? Mathf.Clamp01(phaseTime / duration) : 1f;
+        SetOpeningMm(Mathf.Lerp(phaseFrom, toMm, u * u * (3f - 2f * u)));
+        if (u < 1f) return false;
+        phaseTime = Mathf.Max(0f, phaseTime - duration); // carry the leftover frame time into the next phase
+        return true;
     }
 
     // ------------------------------------------------------------------ public API
@@ -114,6 +127,8 @@ public class VernierCaliperController : MonoBehaviour, IExperimentController
         animPhase = 0;
         SetWorkpiece(animationWorkpieceMm);
         SetOpeningMm(animationWorkpieceMm + 2f);
+        phaseTime = 0f;
+        phaseFrom = openingMm;
         SetState("animation_playing");
     }
 

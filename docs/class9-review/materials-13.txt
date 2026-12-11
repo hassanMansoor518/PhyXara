@@ -1,0 +1,94 @@
+Beaker water	PBR 2A95CD50	Assets/Experiments/Models/PBR 2A95CD50.mat	Universal Render Pipeline/Lit	RGBA(0.165, 0.584, 0.804, 0.706)	M0.00 S0.90	-
+Beaker water 2	PBR 2A95CD50	Assets/Experiments/Models/PBR 2A95CD50.mat	Universal Render Pipeline/Lit	RGBA(0.165, 0.584, 0.804, 0.706)	M0.00 S0.90	-
+Beaker water 3	PBR 2A95CD50	Assets/Experiments/Models/PBR 2A95CD50.mat	Universal Render Pipeline/Lit	RGBA(0.165, 0.584, 0.804, 0.706)	M0.00 S0.90	-
+Burner base	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Inner cone	PBR FFE18CAA	Assets/Experiments/Models/PBR FFE18CAA.mat	Universal Render Pipeline/Lit	RGBA(1.000, 0.882, 0.549, 0.550)	M0.00 S0.20	-
+Outer flame	PBR FF963C78	Assets/Experiments/Models/PBR FF963C78.mat	Universal Render Pipeline/Lit	RGBA(1.000, 0.588, 0.235, 0.550)	M0.00 S0.20	-
+Burner tube	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Ceramic centre	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Ceramic centre 2	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Ceramic centre 3	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Ice piece 1	PBR DEEEF8AA	Assets/Experiments/Models/PBR DEEEF8AA.mat	Universal Render Pipeline/Lit	RGBA(0.871, 0.933, 0.973, 0.800)	M0.00 S0.90	-
+Ice piece 2 1	PBR DEEEF8AA	Assets/Experiments/Models/PBR DEEEF8AA.mat	Universal Render Pipeline/Lit	RGBA(0.871, 0.933, 0.973, 0.800)	M0.00 S0.90	-
+Ice piece 3 1	PBR DEEEF8AA	Assets/Experiments/Models/PBR DEEEF8AA.mat	Universal Render Pipeline/Lit	RGBA(0.871, 0.933, 0.973, 0.800)	M0.00 S0.90	-
+Ice piece 4 1	PBR DEEEF8AA	Assets/Experiments/Models/PBR DEEEF8AA.mat	Universal Render Pipeline/Lit	RGBA(0.871, 0.933, 0.973, 0.800)	M0.00 S0.90	-
+Ice piece 5 1	PBR DEEEF8AA	Assets/Experiments/Models/PBR DEEEF8AA.mat	Universal Render Pipeline/Lit	RGBA(0.871, 0.933, 0.973, 0.800)	M0.00 S0.90	-
+Ice piece	PBR DEEEF8AA	Assets/Experiments/Models/PBR DEEEF8AA.mat	Universal Render Pipeline/Lit	RGBA(0.871, 0.933, 0.973, 0.800)	M0.00 S0.90	-
+Ice piece 2	PBR DEEEF8AA	Assets/Experiments/Models/PBR DEEEF8AA.mat	Universal Render Pipeline/Lit	RGBA(0.871, 0.933, 0.973, 0.800)	M0.00 S0.90	-
+Ice piece 3	PBR DEEEF8AA	Assets/Experiments/Models/PBR DEEEF8AA.mat	Universal Render Pipeline/Lit	RGBA(0.871, 0.933, 0.973, 0.800)	M0.00 S0.90	-
+Ice piece 4	PBR DEEEF8AA	Assets/Experiments/Models/PBR DEEEF8AA.mat	Universal Render Pipeline/Lit	RGBA(0.871, 0.933, 0.973, 0.800)	M0.00 S0.90	-
+Ice piece 5	PBR DEEEF8AA	Assets/Experiments/Models/PBR DEEEF8AA.mat	Universal Render Pipeline/Lit	RGBA(0.871, 0.933, 0.973, 0.800)	M0.00 S0.90	-
+Ice piece 6	PBR DEEEF8AA	Assets/Experiments/Models/PBR DEEEF8AA.mat	Universal Render Pipeline/Lit	RGBA(0.871, 0.933, 0.973, 0.800)	M0.00 S0.90	-
+Ice piece 7	PBR DEEEF8AA	Assets/Experiments/Models/PBR DEEEF8AA.mat	Universal Render Pipeline/Lit	RGBA(0.871, 0.933, 0.973, 0.800)	M0.00 S0.90	-
+Ice piece 8	PBR DEEEF8AA	Assets/Experiments/Models/PBR DEEEF8AA.mat	Universal Render Pipeline/Lit	RGBA(0.871, 0.933, 0.973, 0.800)	M0.00 S0.90	-
+Ice piece 9	PBR DEEEF8AA	Assets/Experiments/Models/PBR DEEEF8AA.mat	Universal Render Pipeline/Lit	RGBA(0.871, 0.933, 0.973, 0.800)	M0.00 S0.90	-
+Ice piece 10	PBR DEEEF8AA	Assets/Experiments/Models/PBR DEEEF8AA.mat	Universal Render Pipeline/Lit	RGBA(0.871, 0.933, 0.973, 0.800)	M0.00 S0.90	-
+Ice piece 11	PBR DEEEF8AA	Assets/Experiments/Models/PBR DEEEF8AA.mat	Universal Render Pipeline/Lit	RGBA(0.871, 0.933, 0.973, 0.800)	M0.00 S0.90	-
+Ice piece 12	PBR DEEEF8AA	Assets/Experiments/Models/PBR DEEEF8AA.mat	Universal Render Pipeline/Lit	RGBA(0.871, 0.933, 0.973, 0.800)	M0.00 S0.90	-
+Ice piece 13	PBR DEEEF8AA	Assets/Experiments/Models/PBR DEEEF8AA.mat	Universal Render Pipeline/Lit	RGBA(0.871, 0.933, 0.973, 0.800)	M0.00 S0.90	-
+Stand top	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Stand top 2	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Stand top 3	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Vapour	PBR F0F5FA5A	Assets/Experiments/Models/PBR F0F5FA5A.mat	Universal Render Pipeline/Lit	RGBA(0.941, 0.961, 0.980, 0.353)	M0.00 S0.96	-
+Vapour 2	PBR F0F5FA5A	Assets/Experiments/Models/PBR F0F5FA5A.mat	Universal Render Pipeline/Lit	RGBA(0.941, 0.961, 0.980, 0.353)	M0.00 S0.96	-
+Vapour 3	PBR F0F5FA5A	Assets/Experiments/Models/PBR F0F5FA5A.mat	Universal Render Pipeline/Lit	RGBA(0.941, 0.961, 0.980, 0.353)	M0.00 S0.96	-
+Bulb liquid	PBR EE4C36FF	Assets/Experiments/Models/PBR EE4C36FF.mat	Universal Render Pipeline/Lit	RGBA(0.933, 0.298, 0.212, 1.000)	M0.00 S0.72	-
+Capillary	PBR BAC4CCFF	Assets/Experiments/Models/PBR BAC4CCFF.mat	Universal Render Pipeline/Lit	RGBA(0.729, 0.769, 0.800, 1.000)	M0.00 S0.72	-
+Enamel strip	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Thermometer column	PBR EE4C36FF	Assets/Experiments/Models/PBR EE4C36FF.mat	Universal Render Pipeline/Lit	RGBA(0.933, 0.298, 0.212, 1.000)	M0.00 S0.72	-
+Thermometer glass	PBR 8DD9E65A	Assets/Experiments/Models/PBR 8DD9E65A.mat	Universal Render Pipeline/Lit	RGBA(0.553, 0.851, 0.902, 0.353)	M0.00 S0.96	-
+Thermometer graduation	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Thermometer ring	PBR 8DD9E65A	Assets/Experiments/Models/PBR 8DD9E65A.mat	Universal Render Pipeline/Lit	RGBA(0.553, 0.851, 0.902, 0.353)	M0.00 S0.96	-
+Bulb liquid 1	PBR EE4C36FF	Assets/Experiments/Models/PBR EE4C36FF.mat	Universal Render Pipeline/Lit	RGBA(0.933, 0.298, 0.212, 1.000)	M0.00 S0.72	-
+Capillary 1	PBR BAC4CCFF	Assets/Experiments/Models/PBR BAC4CCFF.mat	Universal Render Pipeline/Lit	RGBA(0.729, 0.769, 0.800, 1.000)	M0.00 S0.72	-
+Enamel strip 1	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Thermometer column 1	PBR EE4C36FF	Assets/Experiments/Models/PBR EE4C36FF.mat	Universal Render Pipeline/Lit	RGBA(0.933, 0.298, 0.212, 1.000)	M0.00 S0.72	-
+Thermometer glass 1	PBR 8DD9E65A	Assets/Experiments/Models/PBR 8DD9E65A.mat	Universal Render Pipeline/Lit	RGBA(0.553, 0.851, 0.902, 0.353)	M0.00 S0.96	-
+Thermometer graduation 1	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Thermometer ring 1	PBR 8DD9E65A	Assets/Experiments/Models/PBR 8DD9E65A.mat	Universal Render Pipeline/Lit	RGBA(0.553, 0.851, 0.902, 0.353)	M0.00 S0.96	-
+Bulb liquid 2	PBR EE4C36FF	Assets/Experiments/Models/PBR EE4C36FF.mat	Universal Render Pipeline/Lit	RGBA(0.933, 0.298, 0.212, 1.000)	M0.00 S0.72	-
+Capillary 2	PBR BAC4CCFF	Assets/Experiments/Models/PBR BAC4CCFF.mat	Universal Render Pipeline/Lit	RGBA(0.729, 0.769, 0.800, 1.000)	M0.00 S0.72	-
+Enamel strip 2	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Thermometer column 2	PBR EE4C36FF	Assets/Experiments/Models/PBR EE4C36FF.mat	Universal Render Pipeline/Lit	RGBA(0.933, 0.298, 0.212, 1.000)	M0.00 S0.72	-
+Thermometer glass 2	PBR 8DD9E65A	Assets/Experiments/Models/PBR 8DD9E65A.mat	Universal Render Pipeline/Lit	RGBA(0.553, 0.851, 0.902, 0.353)	M0.00 S0.96	-
+Thermometer graduation 2	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Thermometer ring 2	PBR 8DD9E65A	Assets/Experiments/Models/PBR 8DD9E65A.mat	Universal Render Pipeline/Lit	RGBA(0.553, 0.851, 0.902, 0.353)	M0.00 S0.96	-
+Bulb liquid 3	PBR EE4C36FF	Assets/Experiments/Models/PBR EE4C36FF.mat	Universal Render Pipeline/Lit	RGBA(0.933, 0.298, 0.212, 1.000)	M0.00 S0.72	-
+Capillary 3	PBR BAC4CCFF	Assets/Experiments/Models/PBR BAC4CCFF.mat	Universal Render Pipeline/Lit	RGBA(0.729, 0.769, 0.800, 1.000)	M0.00 S0.72	-
+Enamel strip 3	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Thermometer column 3	PBR EE4C36FF	Assets/Experiments/Models/PBR EE4C36FF.mat	Universal Render Pipeline/Lit	RGBA(0.933, 0.298, 0.212, 1.000)	M0.00 S0.72	-
+Thermometer glass 3	PBR 8DD9E65A	Assets/Experiments/Models/PBR 8DD9E65A.mat	Universal Render Pipeline/Lit	RGBA(0.553, 0.851, 0.902, 0.353)	M0.00 S0.96	-
+Thermometer graduation 3	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Thermometer ring 3	PBR 8DD9E65A	Assets/Experiments/Models/PBR 8DD9E65A.mat	Universal Render Pipeline/Lit	RGBA(0.553, 0.851, 0.902, 0.353)	M0.00 S0.96	-
+Bulb liquid 4	PBR EE4C36FF	Assets/Experiments/Models/PBR EE4C36FF.mat	Universal Render Pipeline/Lit	RGBA(0.933, 0.298, 0.212, 1.000)	M0.00 S0.72	-
+Capillary 4	PBR BAC4CCFF	Assets/Experiments/Models/PBR BAC4CCFF.mat	Universal Render Pipeline/Lit	RGBA(0.729, 0.769, 0.800, 1.000)	M0.00 S0.72	-
+Enamel strip 4	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Thermometer column 4	PBR EE4C36FF	Assets/Experiments/Models/PBR EE4C36FF.mat	Universal Render Pipeline/Lit	RGBA(0.933, 0.298, 0.212, 1.000)	M0.00 S0.72	-
+Thermometer glass 4	PBR 8DD9E65A	Assets/Experiments/Models/PBR 8DD9E65A.mat	Universal Render Pipeline/Lit	RGBA(0.553, 0.851, 0.902, 0.353)	M0.00 S0.96	-
+Thermometer graduation 4	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Thermometer ring 4	PBR 8DD9E65A	Assets/Experiments/Models/PBR 8DD9E65A.mat	Universal Render Pipeline/Lit	RGBA(0.553, 0.851, 0.902, 0.353)	M0.00 S0.96	-
+Bulb liquid 5	PBR EE4C36FF	Assets/Experiments/Models/PBR EE4C36FF.mat	Universal Render Pipeline/Lit	RGBA(0.933, 0.298, 0.212, 1.000)	M0.00 S0.72	-
+Capillary 5	PBR BAC4CCFF	Assets/Experiments/Models/PBR BAC4CCFF.mat	Universal Render Pipeline/Lit	RGBA(0.729, 0.769, 0.800, 1.000)	M0.00 S0.72	-
+Enamel strip 5	PBR EBF3F6FF	Assets/Experiments/Models/PBR EBF3F6FF.mat	Universal Render Pipeline/Lit	RGBA(0.922, 0.953, 0.965, 1.000)	M0.00 S0.16	Assets/Experiments/Class10/Surface Textures/Paper fibre.png
+Thermometer column 5	PBR EE4C36FF	Assets/Experiments/Models/PBR EE4C36FF.mat	Universal Render Pipeline/Lit	RGBA(0.933, 0.298, 0.212, 1.000)	M0.00 S0.72	-
+Thermometer glass 5	PBR 8DD9E65A	Assets/Experiments/Models/PBR 8DD9E65A.mat	Universal Render Pipeline/Lit	RGBA(0.553, 0.851, 0.902, 0.353)	M0.00 S0.96	-
+Thermometer graduation 5	PBR 2D3B4DFF	Assets/Experiments/Models/PBR 2D3B4DFF.mat	Universal Render Pipeline/Lit	RGBA(0.176, 0.231, 0.302, 1.000)	M0.00 S0.42	Assets/Experiments/Class10/Surface Textures/Cast instrument finish.png
+Thermometer ring 5	PBR 8DD9E65A	Assets/Experiments/Models/PBR 8DD9E65A.mat	Universal Render Pipeline/Lit	RGBA(0.553, 0.851, 0.902, 0.353)	M0.00 S0.96	-
+Thermometer clip	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Thermometer clip 2	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Thermometer clip 3	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Tripod leg	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Tripod leg 2	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Tripod leg 3	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Tripod leg 4	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Tripod leg 5	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Tripod leg 6	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Tripod leg 7	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Tripod leg 8	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Tripod leg 9	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Vessel base	PBR 8DD9E65A	Assets/Experiments/Models/PBR 8DD9E65A.mat	Universal Render Pipeline/Lit	RGBA(0.553, 0.851, 0.902, 0.353)	M0.00 S0.96	-
+Vessel base 2	PBR 8DD9E65A	Assets/Experiments/Models/PBR 8DD9E65A.mat	Universal Render Pipeline/Lit	RGBA(0.553, 0.851, 0.902, 0.353)	M0.00 S0.96	-
+Vessel base 3	PBR 8DD9E65A	Assets/Experiments/Models/PBR 8DD9E65A.mat	Universal Render Pipeline/Lit	RGBA(0.553, 0.851, 0.902, 0.353)	M0.00 S0.96	-
+Wire gauze	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Wire gauze 2	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png
+Wire gauze 3	PBR B1C1D2FF	Assets/Experiments/Models/PBR B1C1D2FF.mat	Universal Render Pipeline/Lit	RGBA(0.808, 0.831, 0.863, 1.000)	M0.00 S0.70	Assets/Experiments/Class10/Surface Textures/Brushed alloy.png

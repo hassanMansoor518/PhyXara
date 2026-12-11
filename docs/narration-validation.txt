@@ -1,0 +1,1 @@
+PASS: 25 narration records, 100 cues and clips; both scenes resolve every ID; every clip fits its window.

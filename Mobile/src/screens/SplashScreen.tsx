@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -7,7 +6,6 @@ import Animated, {
   Easing,
   useAnimatedStyle,
   useSharedValue,
-  withDelay,
   withRepeat,
   withSequence,
   withTiming,
@@ -17,99 +15,32 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { AtomSplashVisual } from '../components/illustrations/AtomSplashVisual';
 
 interface SplashScreenProps {
-  /** Go to onboarding after the animation. Off while the root layout shows this as a loading state
-   *  (the navigator is not mounted yet, so router.replace would throw). */
-  autoNavigate?: boolean;
+  onLayout?: () => void;
 }
 
-export const SplashScreen: React.FC<SplashScreenProps> = ({ autoNavigate = true }) => {
+export const SplashScreen: React.FC<SplashScreenProps> = ({ onLayout }) => {
   const { width, height } = useWindowDimensions();
-
-  // Visual size — nicely centered
   const visualSize = Math.min(width * 0.75, height * 0.38, 280);
-
-  // --- Animation shared values ---
-  const logoScale = useSharedValue(0.6);
-  const logoOpacity = useSharedValue(0);
-
-  const atomScale = useSharedValue(0.7);
-  const atomOpacity = useSharedValue(0);
-
-  const textOpacity = useSharedValue(0);
-  const textTranslateY = useSharedValue(24);
-
-  const barOpacity = useSharedValue(0);
-  const shimmerX = useSharedValue(-width);
+  const shimmerX = useSharedValue(-120);
 
   useEffect(() => {
-    // 1. Logo badge fades + scales in first
-    logoOpacity.value = withTiming(1, { duration: 300, easing: Easing.out(Easing.ease) });
-    logoScale.value = withTiming(1, { duration: 300, easing: Easing.out(Easing.back(1.4)) });
-
-    // 2. Atom visual
-    atomOpacity.value = withDelay(200, withTiming(1, { duration: 300, easing: Easing.out(Easing.ease) }));
-    atomScale.value = withDelay(200, withTiming(1, { duration: 300, easing: Easing.out(Easing.back(1.2)) }));
-
-    // 3. Text block
-    textOpacity.value = withDelay(450, withTiming(1, { duration: 550, easing: Easing.out(Easing.ease) }));
-    textTranslateY.value = withDelay(450, withTiming(0, { duration: 550, easing: Easing.out(Easing.ease) }));
-
-    // 4. Shimmer bar
-    barOpacity.value = withDelay(700, withTiming(1, { duration: 400 }));
-    shimmerX.value = withDelay(
-      900,
-      withRepeat(
-        withSequence(
-          withTiming(width + 120, { duration: 1200, easing: Easing.inOut(Easing.ease) }),
-          withTiming(-width, { duration: 0 })
-        ),
-        -1,
-        false
-      )
+    shimmerX.value = withRepeat(
+      withSequence(
+        withTiming(180, { duration: 1200, easing: Easing.inOut(Easing.ease) }),
+        withTiming(-120, { duration: 0 })
+      ),
+      -1,
+      false
     );
-
-    return () => {
-      [logoOpacity, logoScale, atomOpacity, atomScale, textOpacity, textTranslateY, barOpacity, shimmerX]
-        .forEach(cancelAnimation);
-    };
-  }, [logoOpacity, logoScale, atomOpacity, atomScale, textOpacity, textTranslateY, barOpacity, shimmerX, width]);
-
-  useEffect(() => {
-    if (!autoNavigate) return;
-    // Auto-navigate after 2.2 seconds
-    const timer = setTimeout(() => {
-      router.replace('/onboarding');
-    }, 2200);
-
-    return () => clearTimeout(timer);
-  }, [autoNavigate]);
-
-  // --- Animated styles ---
-  const logoStyle = useAnimatedStyle(() => ({
-    opacity: logoOpacity.value,
-    transform: [{ scale: logoScale.value }],
-  }));
-
-  const atomStyle = useAnimatedStyle(() => ({
-    opacity: atomOpacity.value,
-    transform: [{ scale: atomScale.value }],
-  }));
-
-  const textStyle = useAnimatedStyle(() => ({
-    opacity: textOpacity.value,
-    transform: [{ translateY: textTranslateY.value }],
-  }));
-
-  const barStyle = useAnimatedStyle(() => ({
-    opacity: barOpacity.value,
-  }));
+    return () => cancelAnimation(shimmerX);
+  }, [shimmerX]);
 
   const shimmerStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: shimmerX.value }],
   }));
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} onLayout={onLayout}>
       <StatusBar style="dark" />
       {/* Background Soft Glows */}
       <View style={styles.glowCenter} />
@@ -119,32 +50,32 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ autoNavigate = true 
       {/* Main centered layout */}
       <View style={styles.content}>
         {/* Logo Badge */}
-        <Animated.View style={[styles.logoBadge, logoStyle]}>
+        <View style={styles.logoBadge}>
           <View style={styles.logoBadgeInner}>
             <Text style={styles.logoLetter}>Phy</Text>
             <Text style={styles.logoAccent}>X</Text>
             <Text style={styles.logoLetter}>ara</Text>
           </View>
-        </Animated.View>
+        </View>
 
         {/* Atom Visual */}
-        <Animated.View style={[styles.atomWrapper, atomStyle]}>
+        <View style={styles.atomWrapper}>
           <AtomSplashVisual size={visualSize} />
-        </Animated.View>
+        </View>
 
         {/* App Name + Tagline */}
-        <Animated.View style={[styles.textBlock, textStyle]}>
+        <View style={styles.textBlock}>
           <Text style={styles.appName}>Physics AR</Text>
           <Text style={styles.appSubName}>3D Learning Lab</Text>
           <View style={styles.divider} />
           <Text style={styles.tagline}>
             SCAN → EXPLORE → UNDERSTAND{'\n'}Sindh Textbook Board Physics
           </Text>
-        </Animated.View>
+        </View>
       </View>
 
       {/* Bottom Loading Bar */}
-      <Animated.View style={[styles.loaderContainer, barStyle]}>
+      <View style={styles.loaderContainer}>
         <View style={styles.loaderTrack}>
           {/* Shimmer highlight */}
           <Animated.View style={[styles.shimmer, shimmerStyle]}>
@@ -161,7 +92,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ autoNavigate = true 
           </Animated.View>
         </View>
         <Text style={styles.loaderLabel}>Loading Physics Engine...</Text>
-      </Animated.View>
+      </View>
     </SafeAreaView>
   );
 };
